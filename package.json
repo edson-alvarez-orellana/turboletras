@@ -1,0 +1,37 @@
+{
+  "name": "lectura-veloz",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "TurboLetras: app para leer mejor, jugando. Datos solo en el dispositivo.",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "vite",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "lint": "biome check .",
+    "test:unit": "vitest run",
+    "test:contenido": "node scripts/validar-contenido.mjs",
+    "build": "vite build",
+    "test:e2e": "playwright test",
+    "check:rapido": "npm run typecheck && npm run lint && npm run test:unit && npm run test:contenido",
+    "check": "npm run check:rapido && npm run build && npm run test:e2e"
+  },
+  "dependencies": {
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.11",
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^22.20.8",
+    "@types/react": "^18.3.33",
+    "@types/react-dom": "^18.3.7",
+    "@vitejs/plugin-react": "^4.7.0",
+    "typescript": "^7.1.2",
+    "vite": "^6.4.6",
+    "vitest": "^4.1.12"
+  }
+}

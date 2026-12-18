@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TurboLetras · Tablero de identidad (fase 1)</title>
+<meta name="claude:search" content="Tablero de identidad visual de una app de lectura con estilo de juego. Se pueden comparar tres paletas de colores, activar el modo oscuro, ver un zorro mascota en cinco poses, botones, tipografía y una vista previa de tres pantallas con un lector de punto rojo. Es una guía de estilo o muestra de diseño, parecida a un moodboard o style guide.">
+<style>
+:root{
+  --primary:#6D3FD6;--primary-dark:#4F2AA8;--primary-ink:#fff;
+  --accent:#14B8A6;--accent-dark:#0E8A7C;--accent-ink:#052E2B;
+  --text:#2A1B4D;--muted:#5B4B7A;--bg:#FAF7FF;--card:#fff;--border:#E3DAF5;--soft:#EEE7FB;
+  --dot:#E11D48;--ok:#15803D;--ok-bg:#DCFCE7;--near:#92400E;--near-bg:#FEF3C7;--bad:#9F1239;--bad-bg:#FFE4E6;
+  --font:"Nunito","Arial Rounded MT Bold","Segoe UI",system-ui,sans-serif;
+  --serif:"Literata",Georgia,"Times New Roman",serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font);font-size:17px;line-height:1.5}
+header{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:2px solid var(--border);padding:10px 16px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.logo{display:flex;align-items:center;gap:10px;font-weight:900;font-size:24px;letter-spacing:-.3px}
+.logo .ic{width:42px;height:42px;border-radius:12px;background:var(--primary);box-shadow:0 4px 0 var(--primary-dark);display:grid;place-items:center;color:var(--primary-ink);font-size:26px;position:relative}
+.logo .ic i{position:absolute;right:6px;bottom:6px;width:9px;height:9px;border-radius:50%;background:var(--dot);border:2px solid #fff}
+.logo b{color:var(--primary)}
+.controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.seg{display:flex;border:2px solid var(--border);border-radius:14px;overflow:hidden}
+.seg button{border:0;background:var(--card);color:var(--text);font:inherit;font-weight:800;padding:8px 14px;cursor:pointer;min-height:44px}
+.seg button[aria-pressed=true]{background:var(--primary);color:var(--primary-ink)}
+main{max-width:1000px;margin:0 auto;padding:16px}
+section{margin:28px 0}
+h2{font-size:26px;margin:0 0 4px}
+.sub{color:var(--muted);margin:0 0 14px}
+.card{background:var(--card);border:2px solid var(--border);border-radius:20px;box-shadow:0 4px 0 var(--border);padding:16px}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.g5{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.hero{display:flex;flex-wrap:wrap;gap:20px;align-items:center;justify-content:center;text-align:center}
+.hero .big{font-size:clamp(38px,8vw,64px);font-weight:900;letter-spacing:-1px}
+.hero .big b{color:var(--primary)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.chip{border:2px solid var(--border);background:var(--card);color:var(--text);border-radius:999px;padding:8px 14px;font:inherit;font-weight:700;cursor:pointer;min-height:44px}
+.chip[aria-pressed=true]{background:var(--soft);border-color:var(--primary);color:var(--primary-dark)}
+.sw{border-radius:14px;padding:12px;min-height:92px;display:flex;flex-direction:column;justify-content:space-between;font-weight:800;font-size:15px;border:2px solid rgba(0,0,0,.08)}
+.sw small{font-weight:600;opacity:.95}
+.pairs{width:100%;border-collapse:collapse;font-size:15px}
+.pairs td{padding:6px 8px;border-bottom:1px solid var(--border)}
+.pill{display:inline-block;padding:2px 10px;border-radius:999px;font-weight:800;font-size:13px}
+.p-ok{background:var(--ok-bg);color:var(--ok)}.p-no{background:var(--bad-bg);color:var(--bad)}
+.btn{font:inherit;font-weight:900;font-size:18px;border:0;border-radius:16px;padding:12px 22px;min-height:48px;cursor:pointer;transition:transform .08s,box-shadow .08s;text-transform:uppercase;letter-spacing:.4px}
+.btn:active{transform:translateY(4px);box-shadow:none!important}
+.btn.pri{background:var(--primary);color:var(--primary-ink);box-shadow:0 4px 0 var(--primary-dark)}
+.btn.acc{background:var(--accent);color:var(--accent-ink);box-shadow:0 4px 0 var(--accent-dark)}
+.btn.sec{background:var(--card);color:var(--primary);border:2px solid var(--border);box-shadow:0 4px 0 var(--border)}
+.btn.dis{background:var(--border);color:var(--muted);box-shadow:none;cursor:not-allowed}
+.btn:focus-visible,.chip:focus-visible,.seg button:focus-visible{outline:4px solid var(--accent);outline-offset:2px}
+.state{border-radius:16px;padding:12px 14px;font-weight:800;display:flex;gap:10px;align-items:center}
+.s-ok{background:var(--ok-bg);color:var(--ok)}.s-near{background:var(--near-bg);color:var(--near)}.s-bad{background:var(--bad-bg);color:var(--bad)}
+.fox{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px}
+.fox svg{width:130px;height:130px}
+.fox span{font-weight:800}.fox small{color:var(--muted)}
+.phones{display:flex;gap:20px;flex-wrap:wrap;justify-content:center;align-items:flex-start}
+.phone{width:290px;border:3px solid var(--text);border-radius:34px;background:var(--bg);overflow:hidden;box-shadow:0 8px 0 var(--border)}
+.phone .top{display:flex;justify-content:space-around;padding:10px 6px;background:var(--card);border-bottom:2px solid var(--border);font-weight:900;font-size:15px}
+.phone .body{padding:14px;min-height:430px;position:relative}
+.phone .nav{display:flex;justify-content:space-around;padding:10px;background:var(--card);border-top:2px solid var(--border);font-weight:800;font-size:13px;color:var(--muted)}
+.phone .nav .on{color:var(--primary)}
+.unit{background:var(--primary);color:var(--primary-ink);border-radius:16px;padding:10px 14px;box-shadow:0 4px 0 var(--primary-dark);font-weight:900}
+.unit small{display:block;font-weight:700;opacity:.95}
+.path{position:relative;display:flex;flex-direction:column;gap:14px;margin-top:18px}
+.node{width:62px;height:62px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:22px;border:0}
+.node.done{background:var(--accent);color:var(--accent-ink);box-shadow:0 5px 0 var(--accent-dark)}
+.node.cur{background:var(--primary);color:var(--primary-ink);box-shadow:0 5px 0 var(--primary-dark);outline:5px solid var(--soft)}
+.node.lock{background:var(--border);color:var(--muted);box-shadow:0 5px 0 rgba(0,0,0,.08)}
+.n1{margin-left:30px}.n2{margin-left:100px}.n3{margin-left:140px}.n4{margin-left:90px}
+.bubble{position:absolute;right:6px;top:96px;background:var(--card);border:2px solid var(--border);border-radius:14px;padding:6px 10px;font-size:13px;font-weight:700;max-width:120px}
+.res{text-align:center}
+.res h3{margin:6px 0 10px;font-size:22px}
+.stat{display:flex;justify-content:space-between;background:var(--soft);border-radius:14px;padding:10px 14px;margin:8px 0;font-weight:800}
+.reader{font-family:var(--serif);font-size:20px;line-height:2.1;padding:6px 4px;text-align:left}
+.reader .ln{display:block;white-space:nowrap}
+.reader .g{display:inline-block;position:relative;padding:0 3px;margin-right:2px}
+.reader .g.on::after{content:"";position:absolute;left:50%;top:-6px;width:13px;height:13px;margin-left:-6.5px;border-radius:50%;background:var(--dot)}
+.rbar{display:flex;justify-content:space-between;align-items:center;font-family:var(--font);font-weight:800;color:var(--muted);font-size:15px;margin-bottom:6px}
+.prog{height:10px;background:var(--border);border-radius:99px;flex:1;margin:0 10px;overflow:hidden}.prog i{display:block;height:100%;width:40%;background:var(--accent);border-radius:99px}
+.note{background:var(--soft);border-radius:14px;padding:10px 14px;font-size:15px;color:var(--text)}
+ul.dec{margin:0;padding-left:20px}
+footer{padding:24px 16px;text-align:center;color:var(--muted);font-size:14px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo"><span class="ic">T<i></i></span><span><b>Turbo</b>Letras</span></div>
+  <div class="controls">
+    <div class="seg" role="group" aria-label="Paleta" id="segPal">
+      <button data-pal="A" aria-pressed="false">A · Bosque</button>
+      <button data-pal="B" aria-pressed="false">B · Cielo</button>
+      <button data-pal="C" aria-pressed="true">C · Violeta</button>
+    </div>
+    <div class="seg" role="group" aria-label="Tema">
+      <button id="tgDark" aria-pressed="false">🌙 Modo oscuro</button>
+    </div>
+  </div>
+</header>
+
+<main>
+<section>
+  <div class="card hero">
+    <svg viewBox="0 0 220 200" width="150" height="150" role="img" aria-label="Zorro con lupa" id="heroFox"></svg>
+    <div>
+      <div class="big"><b>Turbo</b>Letras</div>
+      <p class="sub" id="lema">Lee mejor, jugando.</p>
+      <div class="chips" id="lemas" role="group" aria-label="Lema">
+        <button class="chip" aria-pressed="true" data-l="Lee mejor, jugando.">Lee mejor, jugando.</button>
+        <button class="chip" aria-pressed="false" data-l="Cada letra, un nivel.">Cada letra, un nivel.</button>
+        <button class="chip" aria-pressed="false" data-l="Lee con ritmo, entiende más.">Lee con ritmo, entiende más.</button>
+      </div>
+    </div>
+  </div>
+  <p class="note" style="margin-top:12px"><b>Nombre provisional.</b> “Turbo” sugiere velocidad; la app promete <i>leer mejor</i>, no leer a velocidades extremas. Por eso el lema acompaña al nombre. Falta comprobar que no exista otra marca igual (no verificado).</p>
+</section>
+
+<section>
+  <h2>1. Paleta</h2>
+  <p class="sub">Cambia entre A, B y C arriba. El rojo del punto de lectura es único y no se usa en botones.</p>
+  <div class="grid g5" id="swatches"></div>
+  <div class="card" style="margin-top:14px">
+    <b>Contrastes (WCAG)</b> — mínimo 4,5:1 para texto
+    <table class="pairs" id="pairs"></table>
+  </div>
+</section>
+
+<section>
+  <h2>2. Tipografía</h2>
+  <p class="sub">Definitivas: <b>Nunito</b> (títulos y botones) y <b>Literata</b> (lectura), alojadas dentro de la app. En esta página de muestra se usa la fuente instalada en tu equipo o una parecida.</p>
+  <div class="grid g2">
+    <div class="card"><div style="font-weight:900;font-size:32px">Aa Títulos 32</div><div style="font-weight:800;font-size:20px">Subtítulos y botones 18–20</div><div style="color:var(--muted)">Texto de apoyo 16–17, color atenuado.</div></div>
+    <div class="card"><div style="font-family:var(--serif);font-size:22px;line-height:1.6">Había una vez en una colmena una abeja que no quería trabajar. <small style="font-family:var(--font);color:var(--muted);font-size:14px">(texto de lectura, 18–22 px, ajustable)</small></div></div>
+  </div>
+</section>
+
+<section>
+  <h2>3. Botones, tarjetas y estados</h2>
+  <p class="sub">Botones con relieve que se hunde al tocar. Objetivo táctil mínimo de 48 px.</p>
+  <div class="card">
+    <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:14px">
+      <button class="btn pri">Empezar</button><button class="btn acc">Continuar</button><button class="btn sec">Importar respaldo</button><button class="btn dis" disabled>Bloqueado</button>
+    </div>
+    <div class="grid g3">
+      <div class="state s-ok">✓ ¡Muy bien! Así se lee.</div>
+      <div class="state s-near">◐ Casi. Mira la pista y sigue.</div>
+      <div class="state s-bad">✕ Hoy costó. Lee esto otra vez.</div>
+    </div>
+    <p class="sub" style="margin-top:12px">Los estados llevan icono y texto además del color. El error no usa el rojo del punto.</p>
+  </div>
+</section>
+
+<section>
+  <h2>4. Mascota: zorro con lupa</h2>
+  <p class="sub">Dibujo propio en SVG. Cinco poses. Elige cómo se llama:</p>
+  <div class="chips" id="names" role="group" aria-label="Nombre de la mascota" style="justify-content:flex-start;margin-bottom:12px">
+    <button class="chip" aria-pressed="true" data-n="Lupo">Lupo</button>
+    <button class="chip" aria-pressed="false" data-n="Fito">Fito</button>
+    <button class="chip" aria-pressed="false" data-n="Zoro">Zoro</button>
+  </div>
+  <div class="grid g5" id="poses"></div>
+</section>
+
+<section>
+  <h2>5. Vista previa de pantallas</h2>
+  <p class="sub">Solo para sentir el estilo: las pantallas reales se diseñan en la fase 2.</p>
+  <div class="phones">
+    <div class="phone" aria-label="Ruta del curso">
+      <div class="top"><span>🔥 7</span><span>⭐ 240</span><span>🎯 3/5 min</span></div>
+      <div class="body">
+        <div class="unit"><small>UNIDAD 1</small>Guía visual</div>
+        <div class="path">
+          <button class="node done n1" aria-label="Lección 1 hecha">★</button>
+          <button class="node cur n2" aria-label="Lección 2 actual">2</button>
+          <button class="node lock n3" aria-label="Lección 3 bloqueada">🔒</button>
+          <button class="node lock n4" aria-label="Lección 4 bloqueada">🔒</button>
+        </div>
+        <div class="bubble"><b class="nm">Lupo</b>: ¡Vamos, tú puedes!</div>
+        <svg viewBox="0 0 220 200" width="80" height="80" id="pathFox" style="position:absolute;left:6px;bottom:6px" aria-hidden="true"></svg>
+      </div>
+      <div class="nav"><span class="on">🏠 Ruta</span><span>🏅 Logros</span><span>👤 Perfil</span></div>
+    </div>
+
+    <div class="phone" aria-label="Resultados">
+      <div class="body res">
+        <svg viewBox="0 0 220 200" width="130" height="130" id="resFox" aria-hidden="true"></svg>
+        <h3>¡Lección completa!</h3>
+        <div class="stat"><span>Comprensión</span><span>4 / 5</span></div>
+        <div class="stat"><span>PPM efectiva</span><span>182</span></div>
+        <div class="stat"><span>XP</span><span>+20 ⭐</span></div>
+        <div class="stat"><span>Racha</span><span>8 días 🔥</span></div>
+        <button class="btn pri" style="width:100%;margin-top:8px">Continuar</button>
+        <p style="font-size:13px;color:var(--muted);margin:8px 0 0">La velocidad siempre va junto a la comprensión.</p>
+      </div>
+    </div>
+
+    <div class="phone" aria-label="Lector">
+      <div class="body">
+        <div class="rbar"><span>✕</span><div class="prog"><i></i></div><span>Aa ⏸</span></div>
+        <div class="reader" id="reader" aria-live="polite"></div>
+        <button class="btn pri" id="next" style="width:100%;position:absolute;left:0;right:0;bottom:0;border-radius:0;box-shadow:none">Siguiente ▶</button>
+      </div>
+    </div>
+  </div>
+  <p class="note" style="margin-top:14px"><b>El lector es calmado:</b> sin mascota, sin confeti y sin colores fuertes. Lo único que se mueve es el punto rojo (toca “Siguiente”).</p>
+</section>
+
+<section>
+  <h2>6. Para decidir en este Bolt</h2>
+  <div class="card"><ul class="dec">
+    <li><b>Paleta:</b> A (Bosque), B (Cielo) o C (Violeta, recomendada).</li>
+    <li><b>Nombre del zorro (P-02):</b> Lupo, Fito o Zoro.</li>
+    <li><b>Lema:</b> uno de los tres, u otro.</li>
+    <li><b>Nombre de la app (P-01):</b> TurboLetras queda como provisional.</li>
+    <li>Qué cambiarías del estilo: formas, colores, tono, mascota.</li>
+  </ul></div>
+</section>
+</main>
+<footer>TurboLetras · tablero de identidad · fase 1 · propuesta, no definitivo · sin recursos externos</footer>
+
+<script>
+"use strict";
+var PAL={
+ A:{name:"Bosque",l:{primary:"#1F7A5C",dark:"#155A43",ink:"#FFFFFF",accent:"#F59E0B",accentDark:"#B97A06",accentInk:"#3B2A00",text:"#1F2937",muted:"#4B5563",bg:"#FFFDF7",card:"#FFFFFF",border:"#E5E0D0",soft:"#E6F4EE"},
+   d:{primary:"#34D399",dark:"#10936B",ink:"#052E1F"}},
+ B:{name:"Cielo",l:{primary:"#2563EB",dark:"#1A47A8",ink:"#FFFFFF",accent:"#FACC15",accentDark:"#B8960A",accentInk:"#1E293B",text:"#1E293B",muted:"#475569",bg:"#F5F9FF",card:"#FFFFFF",border:"#D6E2F5",soft:"#E3ECFD"},
+   d:{primary:"#60A5FA",dark:"#2F6FD0",ink:"#0B1B3A"}},
+ C:{name:"Violeta",l:{primary:"#6D3FD6",dark:"#4F2AA8",ink:"#FFFFFF",accent:"#14B8A6",accentDark:"#0E8A7C",accentInk:"#052E2B",text:"#2A1B4D",muted:"#5B4B7A",bg:"#FAF7FF",card:"#FFFFFF",border:"#E3DAF5",soft:"#EEE7FB"},
+   d:{primary:"#A78BFA",dark:"#7C5CE0",ink:"#1E1147"}}
+};
+var DARKBASE={text:"#E5E7EB",muted:"#A3AAB8",bg:"#111827",card:"#1F2937",border:"#374151",soft:"#273244",dot:"#FF4D5E",ok:"#4ADE80","ok-bg":"#14532D",near:"#FCD34D","near-bg":"#4A3A0A",bad:"#FDA4AF","bad-bg":"#5B1424"};
+var LIGHTSTATE={dot:"#E11D48",ok:"#15803D","ok-bg":"#DCFCE7",near:"#92400E","near-bg":"#FEF3C7",bad:"#9F1239","bad-bg":"#FFE4E6"};
+var cur="C",dark=false,petName="Lupo";
+function lum(h){h=h.replace("#","");var c=[0,2,4].map(function(i){var v=parseInt(h.substr(i,2),16)/255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4)});return .2126*c[0]+.7152*c[1]+.0722*c[2]}
+function cr(a,b){var x=lum(a),y=lum(b);if(x<y){var t=x;x=y;y=t}return (x+.05)/(y+.05)}
+function tokens(){
+ var p=PAL[cur],t=Object.assign({},p.l);
+ if(dark){t=Object.assign(t,DARKBASE,{primary:p.d.primary,dark:p.d.dark,ink:p.d.ink});}
+ else{t=Object.assign(t,LIGHTSTATE);}
+ return t;
+}
+function apply(){
+ var t=tokens(),r=document.documentElement.style;
+ var map={primary:"--primary",dark:"--primary-dark",ink:"--primary-ink",accent:"--accent",accentDark:"--accent-dark",accentInk:"--accent-ink",text:"--text",muted:"--muted",bg:"--bg",card:"--card",border:"--border",soft:"--soft",dot:"--dot",ok:"--ok","ok-bg":"--ok-bg",near:"--near","near-bg":"--near-bg",bad:"--bad","bad-bg":"--bad-bg"};
+ for(var k in map){if(t[k])r.setProperty(map[k],t[k]);}
+ document.querySelectorAll("#segPal button").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.pal===cur)});
+ document.getElementById("tgDark").setAttribute("aria-pressed",dark);
+ var sw=[["Principal",t.primary,t.ink],["Acento",t.accent,t.accentInk],["Texto",t.text,t.bg],["Fondo",t.bg,t.text],["Punto rojo",t.dot,"#FFFFFF"]];
+ document.getElementById("swatches").innerHTML=sw.map(function(s){return '<div class="sw" style="background:'+s[1]+';color:'+s[2]+'">'+s[0]+'<small>'+s[1]+'</small></div>'}).join("");
+ var pairs=[["Texto sobre fondo",t.text,t.bg,4.5],["Texto atenuado sobre fondo",t.muted,t.bg,4.5],["Texto del botón principal",t.ink,t.primary,4.5],["Texto del botón de acento",t.accentInk,t.accent,4.5],["Punto rojo sobre fondo (elemento gráfico)",t.dot,t.bg,3],["Punto rojo sobre tarjeta (elemento gráfico)",t.dot,t.card,3]];
+ document.getElementById("pairs").innerHTML=pairs.map(function(p){var v=cr(p[1],p[2]);var ok=v>=p[3];return "<tr><td>"+p[0]+"</td><td>"+v.toFixed(1).replace(".",",")+":1</td><td><span class='pill "+(ok?"p-ok":"p-no")+"'>"+(ok?"cumple":"no cumple")+" ("+String(p[3]).replace(".",",")+":1)</span></td></tr>"}).join("");
+}
+document.querySelectorAll("#segPal button").forEach(function(b){b.onclick=function(){cur=b.dataset.pal;apply()}});
+document.getElementById("tgDark").onclick=function(){dark=!dark;apply()};
+document.querySelectorAll("#lemas .chip").forEach(function(b){b.onclick=function(){document.querySelectorAll("#lemas .chip").forEach(function(x){x.setAttribute("aria-pressed",x===b)});document.getElementById("lema").textContent=b.dataset.l}});
+
+/* Zorro: dibujo propio */
+function fox(pose){
+ var eyes,mouth,extra="",rot=0;
+ var open='<circle cx="78" cy="108" r="9" fill="#1F2937"/><circle cx="122" cy="108" r="9" fill="#1F2937"/><circle cx="81" cy="105" r="3" fill="#fff"/><circle cx="125" cy="105" r="3" fill="#fff"/>';
+ var happy='<path d="M66 112 Q78 96 90 112" fill="none" stroke="#1F2937" stroke-width="6" stroke-linecap="round"/><path d="M110 112 Q122 96 134 112" fill="none" stroke="#1F2937" stroke-width="6" stroke-linecap="round"/>';
+ var shut='<path d="M66 106 Q78 118 90 106" fill="none" stroke="#1F2937" stroke-width="6" stroke-linecap="round"/><path d="M110 106 Q122 118 134 106" fill="none" stroke="#1F2937" stroke-width="6" stroke-linecap="round"/>';
+ var up='<circle cx="78" cy="108" r="9" fill="#1F2937"/><circle cx="122" cy="108" r="9" fill="#1F2937"/><circle cx="82" cy="103" r="3.5" fill="#fff"/><circle cx="126" cy="103" r="3.5" fill="#fff"/><path d="M64 92 L90 96" stroke="#7C2D12" stroke-width="5" stroke-linecap="round"/>';
+ var worry=open+'<path d="M64 94 L90 88" stroke="#7C2D12" stroke-width="5" stroke-linecap="round"/><path d="M136 94 L110 88" stroke="#7C2D12" stroke-width="5" stroke-linecap="round"/>';
+ var smile='<path d="M86 164 Q100 176 114 164" fill="none" stroke="#1F2937" stroke-width="5" stroke-linecap="round"/>';
+ var wide='<path d="M84 162 Q100 190 116 162 Z" fill="#7F1D1D" stroke="#1F2937" stroke-width="4" stroke-linejoin="round"/>';
+ var flat='<path d="M90 167 L110 167" stroke="#1F2937" stroke-width="5" stroke-linecap="round"/>';
+ var small='<path d="M89 170 Q100 161 111 170" fill="none" stroke="#1F2937" stroke-width="5" stroke-linecap="round"/>';
+ if(pose==="saludo"){eyes=open;mouth=smile;extra='<path d="M20 60 Q8 40 24 28 M12 70 Q-2 50 12 36" fill="none" stroke="#F97316" stroke-width="0"/>';}
+ if(pose==="pensando"){eyes=up;mouth=flat;extra='<g><circle cx="176" cy="36" r="5" fill="#9CA3AF"/><circle cx="190" cy="22" r="8" fill="#9CA3AF"/><ellipse cx="203" cy="-6" rx="0" ry="0"/><text x="168" y="20" font-size="30" font-weight="900" fill="#fff" font-family="sans-serif" transform="translate(30 20)">?</text></g>';}
+ if(pose==="celebrando"){eyes=happy;mouth=wide;extra='<g fill="#FACC15"><path d="M26 40 l4 10 10 4 -10 4 -4 10 -4 -10 -10 -4 10 -4z"/><path d="M180 34 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3z"/></g><circle cx="40" cy="14" r="4" fill="#14B8A6"/><circle cx="170" cy="10" r="4" fill="#A78BFA"/><circle cx="12" cy="90" r="4" fill="#F43F5E"/><circle cx="208" cy="80" r="4" fill="#FACC15"/>';}
+ if(pose==="animo"){eyes=worry;mouth=small;extra='<path d="M160 58 q8 12 0 20 q-8 -8 0 -20z" fill="#7DD3FC"/>';}
+ if(pose==="durmiendo"){eyes=shut;mouth=small;extra='<g fill="#9CA3AF" font-family="sans-serif" font-weight="900"><text x="164" y="52" font-size="26">Z</text><text x="184" y="30" font-size="20">z</text><text x="198" y="14" font-size="14">z</text></g>';}
+ var s='<svg viewBox="0 0 220 200" xmlns="http://www.w3.org/2000/svg">';
+ s+='<polygon points="38,86 52,14 96,52" fill="#F97316"/><polygon points="162,86 148,14 104,52" fill="#F97316"/>';
+ s+='<polygon points="55,62 58,34 82,54" fill="#FDBA74"/><polygon points="145,62 142,34 118,54" fill="#FDBA74"/>';
+ s+='<path d="M28 92 Q100 26 172 92 Q180 150 100 180 Q20 150 28 92Z" fill="#F97316"/>';
+ s+='<path d="M44 116 Q100 98 156 116 Q152 162 100 180 Q48 162 44 116Z" fill="#FFF7ED"/>';
+ s+=eyes+'<ellipse cx="100" cy="146" rx="10" ry="7.5" fill="#1F2937"/>'+mouth;
+ s+='<g transform="rotate('+rot+' 150 150)"><circle cx="156" cy="150" r="24" fill="rgba(186,230,253,.55)" stroke="#1F2937" stroke-width="6"/><line x1="174" y1="168" x2="196" y2="192" stroke="#1F2937" stroke-width="8" stroke-linecap="round"/></g>';
+ return s+extra+'</svg>';
+}
+var POSES=[["saludo","Saludo","al abrir la app"],["pensando","Pensando","antes de una pregunta"],["celebrando","Celebrando","lección completa"],["animo","Ánimo","cuando algo no salió"],["durmiendo","Durmiendo","racha en pausa"]];
+document.getElementById("poses").innerHTML=POSES.map(function(p){return '<div class="card fox">'+fox(p[0])+'<span>'+p[1]+'</span><small>'+p[2]+'</small></div>'}).join("");
+["heroFox","pathFox","resFox"].forEach(function(id,i){var e=document.getElementById(id);var h=fox(i===2?"celebrando":"saludo");e.innerHTML=h.replace(/^<svg[^>]*>/,"").replace(/<\/svg>$/,"")});
+document.querySelectorAll("#names .chip").forEach(function(b){b.onclick=function(){document.querySelectorAll("#names .chip").forEach(function(x){x.setAttribute("aria-pressed",x===b)});petName=b.dataset.n;document.querySelectorAll(".nm").forEach(function(n){n.textContent=petName})}});
+
+/* Lector de muestra: renglones fijos y punto en el centro del grupo */
+var LINES=[["Había una","vez en una"],["colmena una","abeja que no"],["quería trabajar,","es decir,"],["recorría los","árboles uno"]];
+var flat=[];var rd=document.getElementById("reader");
+rd.innerHTML=LINES.map(function(l,i){return '<span class="ln">'+l.map(function(g,j){flat.push(i+"-"+j);return '<span class="g" data-k="'+i+'-'+j+'">'+g+'</span>'}).join(" ")+'</span>'}).join("");
+var idx=0;function mark(){rd.querySelectorAll(".g").forEach(function(g){g.classList.toggle("on",g.dataset.k===flat[idx])})}
+document.getElementById("next").onclick=function(){idx=(idx+1)%flat.length;mark()};mark();
+apply();
+</script>
+</body>
+</html>

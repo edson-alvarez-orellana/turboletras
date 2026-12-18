@@ -1,0 +1,1333 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TurboLetras · Maqueta (Bolt 002: entrada y perfiles)</title>
+<meta name="claude:search" content="Maqueta navegable de la entrada de una app de lectura con estilo de juego: bienvenida con un zorro mascota, crear un perfil con apodo y avatar de animal, elegir perfil en un equipo compartido e importar un respaldo. Se puede tocar y navegar, es responsive y tiene modo oscuro. Parecida a un prototipo de pantallas de onboarding.">
+<style>
+:root{
+  --primary:#6D3FD6;--primary-dark:#4F2AA8;--primary-ink:#fff;
+  --accent:#14B8A6;--accent-dark:#0E8A7C;--accent-ink:#052E2B;
+  --text:#2A1B4D;--muted:#5B4B7A;--bg:#FAF7FF;--card:#fff;--border:#E3DAF5;--soft:#EEE7FB;
+  --dot:#E11D48;--ok:#15803D;--ok-bg:#DCFCE7;--near:#92400E;--near-bg:#FEF3C7;
+  --focus:#0E8A7C;
+  --font:"Nunito","Arial Rounded MT Bold","Segoe UI",system-ui,sans-serif;
+}
+:root.dark{
+  --primary:#A78BFA;--primary-dark:#7C5CE0;--primary-ink:#1E1147;
+  --text:#E5E7EB;--muted:#B4BBC8;--bg:#111827;--card:#1F2937;--border:#374151;--soft:#273244;
+  --focus:#2DD4BF;
+  --dot:#FF4D5E;--ok:#4ADE80;--ok-bg:#14532D;--near:#FCD34D;--near-bg:#4A3A0A;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--text);font-family:var(--font);font-size:17px;line-height:1.5;min-height:100vh;padding-bottom:170px}
+.top{display:flex;align-items:center;justify-content:center;gap:10px;padding:14px 16px 0;font-weight:900;font-size:22px}
+.top .ic{width:36px;height:36px;border-radius:11px;background:var(--primary);box-shadow:0 4px 0 var(--primary-dark);display:grid;place-items:center;color:var(--primary-ink);font-size:22px;position:relative}
+.top .ic i{position:absolute;right:5px;bottom:5px;width:8px;height:8px;border-radius:50%;background:var(--dot);border:2px solid var(--card)}
+.top b{color:var(--primary)}
+main{max-width:480px;margin:0 auto;padding:12px 16px 24px}
+.screen{display:none}
+.screen.on{display:block;animation:in .25s ease-out}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+h1{font-size:30px;line-height:1.15;margin:8px 0 6px;text-align:center}
+h2{font-size:26px;line-height:1.2;margin:6px 0 10px;text-align:center}
+.lead{text-align:center;color:var(--muted);margin:0 0 16px}
+.center{text-align:center}
+.btn{font:inherit;font-weight:900;font-size:18px;border:0;border-radius:16px;padding:12px 22px;min-height:52px;cursor:pointer;transition:transform .08s,box-shadow .08s;text-transform:uppercase;letter-spacing:.4px;width:100%;display:block;margin:10px 0}
+.btn:active:not(:disabled){transform:translateY(4px);box-shadow:none!important}
+.btn.pri{background:var(--primary);color:var(--primary-ink);box-shadow:0 4px 0 var(--primary-dark)}
+.btn.sec{background:var(--card);color:var(--primary);border:2px solid var(--border);box-shadow:0 4px 0 var(--border)}
+.btn:disabled{background:var(--border);color:var(--muted);box-shadow:none;cursor:not-allowed}
+.link{background:none;border:0;font:inherit;font-weight:800;color:var(--primary);cursor:pointer;padding:10px;min-height:44px;text-decoration:underline;display:block;margin:0 auto}
+.back{background:none;border:0;font:inherit;font-weight:800;color:var(--muted);cursor:pointer;min-height:44px;padding:8px 4px;display:inline-flex;gap:6px;align-items:center}
+button:focus-visible,input:focus-visible,label:focus-within{outline:4px solid var(--focus);outline-offset:2px}
+.card{background:var(--card);border:2px solid var(--border);border-radius:20px;box-shadow:0 4px 0 var(--border);padding:16px;margin:12px 0}
+.note{background:var(--soft);border-radius:14px;padding:10px 14px;font-size:15px}
+.safy{display:block;margin:0 auto}
+.bounce{animation:bounce 2.4s ease-in-out infinite}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+/* avatares */
+.avs{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:10px 0 14px;border:0;padding:0}
+.av{position:relative;aspect-ratio:1;border:3px solid var(--border);border-radius:20px;background:var(--card);padding:4px;cursor:pointer;min-width:44px;min-height:44px;display:block}
+.av input{position:absolute;opacity:0;inset:0;cursor:pointer;margin:0}
+.av svg{width:100%;height:100%;display:block;border-radius:50%}
+.av input:checked+svg{box-shadow:0 0 0 3px var(--primary)}
+.av:has(input:checked){border-color:var(--primary);background:var(--soft);box-shadow:0 4px 0 var(--primary-dark);transform:translateY(-2px)}
+.av:has(input:focus-visible){outline:4px solid var(--focus);outline-offset:2px}
+.big-av{width:120px;height:120px;margin:0 auto 6px}
+.big-av svg{width:100%;height:100%}
+label.f{display:block;font-weight:800;margin:6px 0 4px}
+input[type=text]{width:100%;font:inherit;font-size:20px;font-weight:700;padding:12px 14px;border-radius:14px;border:2px solid var(--border);background:var(--card);color:var(--text);min-height:52px}
+.hint{font-size:15px;color:var(--muted);margin:6px 2px;min-height:22px}
+.hint.bad{color:var(--near);font-weight:800}
+/* perfiles */
+.prof{display:flex;align-items:center;gap:14px;width:100%;text-align:left;font:inherit;color:var(--text);background:var(--card);border:2px solid var(--border);border-radius:20px;box-shadow:0 4px 0 var(--border);padding:12px;margin:12px 0;cursor:pointer;min-height:76px}
+.prof .pa{width:60px;height:60px;flex:none}.prof .pa svg{width:100%;height:100%}
+.prof b{font-size:20px;display:block}
+.prof small{color:var(--muted);font-weight:700;font-size:15px}
+.prof[aria-pressed=true]{border-color:var(--primary);background:var(--soft);box-shadow:0 4px 0 var(--primary-dark)}
+.tag{margin-left:auto;background:var(--ok-bg);color:var(--ok);font-weight:900;font-size:13px;padding:3px 10px;border-radius:99px}
+/* importar */
+.drop{position:relative;display:block;border:3px dashed var(--border);border-radius:20px;padding:18px;text-align:center;cursor:pointer;background:var(--card);font-weight:800;min-height:90px}
+.drop input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;margin:0}
+.sum{display:grid;grid-template-columns:1fr auto;gap:6px 12px;font-weight:700;font-size:16px}
+.sum span:nth-child(even){font-weight:900}
+.opt{display:flex;gap:12px;align-items:flex-start;border:2px solid var(--border);border-radius:16px;padding:12px;margin:8px 0;background:var(--card);cursor:pointer;min-height:56px}
+.opt input{margin-top:5px;width:22px;height:22px;accent-color:var(--primary);flex:none}
+.opt b{display:block}.opt small{color:var(--muted);font-size:15px}
+.opt:has(input:checked){border-color:var(--primary);background:var(--soft)}
+.toast{position:fixed;left:50%;bottom:156px;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:10px 18px;border-radius:14px;font-weight:800;max-width:92vw;text-align:center;display:none;z-index:9}
+.toast.on{display:block}
+/* barra de revisión */
+.rev{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:2px solid var(--border);padding:8px 8px calc(8px + env(safe-area-inset-bottom));display:flex;gap:6px;justify-content:center;flex-wrap:wrap;z-index:8}
+.rev span{width:100%;text-align:center;font-size:12px;color:var(--muted);font-weight:700;margin-top:-2px}
+.rev button{font:inherit;font-weight:800;font-size:14px;border:2px solid var(--border);background:var(--card);color:var(--text);border-radius:12px;padding:6px 10px;min-height:44px;cursor:pointer}
+.rev button[aria-current=page]{background:var(--primary);color:var(--primary-ink);border-color:var(--primary)}
+@media (min-width:1024px){
+  main{max-width:480px;padding-top:28px}
+  h1{font-size:36px}
+  .avs{gap:14px}
+}
+/* ---------- Bolt 003: ruta, lección, punto de partida ---------- */
+:root{--rev-h:84px;--star:#B45309}
+:root.dark{--star:#FCD34D}
+[tabindex="-1"]:focus{outline:none}
+.btn[hidden]{display:none}
+body.leccion .top{display:none}
+.lbar{display:none;align-items:center;gap:10px;margin:2px 0 12px}
+body.leccion .lbar{display:flex}
+.lbar .back{flex:none}
+.bar{flex:1;height:16px;border-radius:99px;background:var(--soft);border:2px solid var(--border);overflow:hidden}
+.bar[hidden]{display:none}
+.bar i{display:block;height:100%;width:0;background:var(--primary);border-radius:99px;transition:width .3s}
+.bar-t{flex:none;margin-left:auto;font-size:14px;font-weight:800;color:var(--muted)}
+.q{font-size:24px;line-height:1.25;text-align:left;margin:6px 0 12px}
+.opciones{display:grid;gap:10px;margin:12px 0}
+.op{display:flex;gap:12px;align-items:center;text-align:left;font:inherit;font-weight:800;font-size:18px;color:var(--text);background:var(--card);border:2px solid var(--border);border-radius:16px;box-shadow:0 4px 0 var(--border);padding:10px 14px;min-height:56px;cursor:pointer;width:100%}
+.op .k{flex:none;width:32px;height:32px;border-radius:10px;background:var(--soft);display:grid;place-items:center;font-weight:900;color:var(--primary)}
+.op .m{margin-left:auto;padding-left:8px;font-size:13px;font-weight:900;white-space:nowrap}
+.op:active:not([aria-disabled=true]){transform:translateY(3px);box-shadow:none}
+.op[aria-disabled=true]{cursor:default}
+.op.ok{border-color:var(--ok);background:var(--ok-bg)}.op.ok .m{color:var(--ok)}
+.op.mal{border-color:var(--near);background:var(--near-bg)}.op.mal .m{color:var(--near)}
+.fb{border-radius:16px;padding:12px 14px;margin:10px 0;font-weight:700;background:var(--soft)}
+.fb:empty{display:none}
+.fb b{display:block;font-size:18px}
+.draft{font-size:13px;color:var(--muted);text-align:center;margin:8px 0}
+.renglon{background:var(--card);border:2px solid var(--border);border-radius:16px;padding:14px 16px;margin:10px 0;font-size:21px;font-weight:700;line-height:1.35;min-height:62px}
+.renglon.oculto{color:var(--muted);border-style:dashed}
+.renglon mark{background:var(--soft);color:var(--text);border-radius:6px;padding:0 4px;font-weight:900}
+.dot{display:inline-block;width:16px;height:16px;border-radius:50%;background:var(--dot);vertical-align:-2px;margin-left:8px;box-shadow:0 0 0 3px rgba(225,29,72,.18)}
+.pasaje .renglon{min-height:0;margin:6px 0;padding:8px 14px}
+.crono{font-size:34px;font-weight:900;text-align:center;font-variant-numeric:tabular-nums;color:var(--primary)}
+.texto{max-width:32ch;margin:10px auto;font-size:21px;line-height:1.6}
+.texto p{margin:0 0 14px}
+.lista-p{margin:8px 0 14px;padding-left:22px}
+.lista-p li{margin:6px 0}
+.ov{position:fixed;inset:0;background:rgba(17,12,40,.6);display:grid;place-items:center;padding:16px;z-index:20}
+.ov[hidden]{display:none}
+.dlg{background:var(--card);border:2px solid var(--border);border-radius:22px;padding:20px;max-width:380px;width:100%}
+.dlg h2{margin-top:0}
+/* ruta */
+.stats{display:flex;gap:8px;margin:4px 0 10px}
+.stat{flex:1;background:var(--card);border:2px solid var(--border);border-radius:16px;padding:8px 6px;text-align:center;font-weight:900;font-size:16px}
+.stat small{display:block;font-weight:700;color:var(--muted);font-size:12px}
+.franja{display:flex;align-items:center;gap:8px;width:100%;font:inherit;font-weight:800;color:var(--ok);background:var(--ok-bg);border:2px solid var(--border);border-radius:14px;padding:8px 12px;min-height:44px;cursor:pointer;text-align:left}
+.franja span:last-child{margin-left:auto}
+.camino{display:flex;flex-direction:column;align-items:center;gap:14px;margin:14px 0 8px}
+.nrow{display:flex;align-items:center;gap:6px;transform:translateX(var(--dx,0))}
+.nodo{display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:0;font:inherit;color:var(--text);cursor:pointer;padding:4px;min-width:130px;max-width:150px;text-align:center}
+.nodo .c{width:76px;height:76px;border-radius:50%;display:grid;place-items:center;font-size:32px;font-weight:900;border:3px solid var(--border)}
+.nodo .t{font-weight:800;font-size:15px;line-height:1.2}
+.nodo .e{font-size:13px;font-weight:800;color:var(--muted)}
+.nodo .e .s{color:var(--star)}
+.nodo.hecha .c{background:var(--primary);color:var(--primary-ink);border-color:var(--primary-dark);box-shadow:0 5px 0 var(--primary-dark)}
+.nodo.actual .c{background:var(--accent);color:var(--accent-ink);border-color:var(--accent-dark);box-shadow:0 5px 0 var(--accent-dark),0 0 0 7px var(--soft)}
+.nodo.bloq .c,.nodo.repaso .c{background:var(--soft);color:var(--muted);border-style:dashed}
+.nodo.repaso .c{border-radius:24px}
+.safy-lado{flex:none;width:96px;text-align:center}
+.safy-lado svg{width:72px;height:66px;display:block;margin:0 auto}
+.safy-lado .burb{display:block;font-size:13px;font-weight:800;background:var(--card);border:2px solid var(--border);border-radius:12px;padding:4px 6px;line-height:1.2}
+.aside{display:none}
+.tabs{display:none;position:fixed;left:0;right:0;bottom:var(--rev-h);background:var(--card);border-top:2px solid var(--border);justify-content:center;gap:6px;padding:6px;z-index:7}
+body.enruta .tabs{display:flex}
+.tabs button,.menu-lat button{font:inherit;font-weight:800;border:0;background:none;color:var(--muted);border-radius:12px;cursor:pointer;min-height:48px}
+.tabs button{flex:1;max-width:160px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:13px}
+.menu-lat button{display:flex;gap:10px;align-items:center;width:100%;padding:8px 14px;font-size:18px;text-align:left}
+.tabs button[aria-current=page],.menu-lat button[aria-current=page]{color:var(--primary);background:var(--soft)}
+.meta-bar{height:14px;border-radius:99px;background:var(--soft);border:2px solid var(--border);overflow:hidden;margin:6px 0}
+.meta-bar i{display:block;height:100%;width:60%;background:var(--accent);border-radius:99px}
+/* panel de revisión */
+.rev #panel{position:absolute;left:0;right:0;bottom:100%;background:var(--card);border-top:2px solid var(--border);padding:8px;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px;max-height:60vh;overflow:auto}
+.rev #panel[hidden]{display:none}
+.rev #panel b{grid-column:1/-1;font-size:12px;color:var(--muted)}
+/* ---------- Bolt 004: lector y resultados ---------- */
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.ltit{font-size:17px;color:var(--muted);margin:2px 0 6px;font-weight:800}
+.lest{font-size:15px;font-weight:800;color:var(--muted);text-align:center;margin:0 0 10px}
+.lectura{position:relative;font-family:Literata,Georgia,"Times New Roman",serif;font-size:20px;line-height:2.3;color:var(--text);margin:6px 0 20px;cursor:default}
+.lectura .lin{display:block;width:max-content;white-space:nowrap}
+.lectura .lin.pp{margin-top:.8em}
+.punto{position:absolute;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--dot);box-shadow:0 0 0 3px rgba(225,29,72,.22);transition:left .12s ease-out,top .12s ease-out;pointer-events:none}
+.punto[hidden]{display:none}
+body.enlector{padding-bottom:300px}
+.lctl{display:none;position:fixed;left:0;right:0;bottom:var(--rev-h);background:var(--card);border-top:2px solid var(--border);padding:8px 12px;z-index:7}
+body.enlector .lctl{display:block}
+.lctl>div{max-width:480px;margin:0 auto}
+.lcfg{display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap;margin-bottom:6px}
+.lcfg[hidden],.lvel[hidden]{display:none}
+.seg{display:flex;border:2px solid var(--border);border-radius:14px;overflow:hidden}
+.seg button{font:inherit;font-weight:800;font-size:15px;border:0;background:var(--card);color:var(--text);min-height:44px;min-width:44px;padding:0 12px;cursor:pointer}
+.seg button+button{border-left:2px solid var(--border)}
+.seg button[aria-pressed=true]{background:var(--primary);color:var(--primary-ink)}
+.lvel{display:flex;align-items:center;gap:10px;margin-bottom:6px;font-weight:800;font-size:15px}
+.lvel input{flex:1;height:44px;min-width:0;accent-color:var(--primary)}
+.lvel output{min-width:74px;text-align:right}
+.lact{display:flex;gap:8px}
+.lact .btn{margin:0;flex:1;font-size:16px;padding:8px 10px}
+.lact .btn.mini{flex:0 0 auto;width:auto;min-width:96px}
+.rcard{background:var(--card);border:2px solid var(--border);border-radius:20px;box-shadow:0 4px 0 var(--border);padding:16px;margin:12px 0}
+.rfila{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:6px 0;font-weight:800}
+.rfila+.rfila{border-top:2px solid var(--soft)}
+.rfila .v{font-size:22px;font-weight:900;text-align:right}
+.rfila .v.big{font-size:34px;color:var(--primary)}
+.rcuenta{font-size:15px;color:var(--muted);font-weight:700;text-align:right;margin:0 0 2px}
+.note:empty,#res-comp:empty{display:none}
+.rchips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0}
+.chip{background:var(--soft);border-radius:99px;padding:6px 14px;font-weight:900}
+@media (min-width:600px) and (max-width:1023.98px){body.ancha main{max-width:640px}}
+@media (min-width:1024px){
+  body.ancha main{max-width:1040px}
+  body.ancha .rgrid{display:grid;grid-template-columns:200px minmax(0,600px) 220px;gap:24px;justify-content:center;align-items:start}
+  .aside{display:block}
+  body.enruta .tabs{display:none}
+  .stats{display:none}
+}
+/* ---------- Bolt 005: logros, perfil, ajustes, respaldo ---------- */
+:root{--danger:#B91C1C}
+:root.dark{--danger:#FCA5A5}
+.btn.dan{background:var(--card);color:var(--danger);border:2px solid var(--danger);box-shadow:0 4px 0 var(--danger)}
+.btn.dan:disabled{background:var(--border);color:var(--muted);border-color:var(--border);box-shadow:none}
+select{font:inherit;font-weight:700;font-size:18px;min-height:52px;width:100%;padding:8px 12px;border-radius:14px;border:2px solid var(--border);background:var(--card);color:var(--text)}
+select:focus-visible{outline:4px solid var(--focus);outline-offset:2px}
+.card h3{font-size:18px;line-height:1.25;margin:0 0 8px}
+.nom{overflow-wrap:anywhere}
+.rgrid.dos{display:block}
+.medallas{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.med{background:var(--card);border:2px solid var(--border);border-radius:18px;padding:12px 8px;text-align:center;box-shadow:0 4px 0 var(--border)}
+.med .mi{font-size:38px;line-height:1.15;display:block}
+.med b{display:block;font-size:16px;line-height:1.2;margin-top:2px}
+.med small{display:block;color:var(--muted);font-size:14px;font-weight:700;line-height:1.3;margin-top:2px}
+.med .est{display:block;font-weight:900;font-size:13px;margin-top:6px;color:var(--ok)}
+.med.no{border-style:dashed;box-shadow:none}
+.med.no .mi{filter:grayscale(1)}
+.med.no .est{color:var(--muted)}
+.pstats{display:flex;gap:8px;margin:8px 0 10px}
+.pst-av{width:96px;height:96px;margin:4px auto 0}
+.pst-av svg{width:100%;height:100%;display:block}
+.evo{display:flex;align-items:flex-end;gap:6px;height:150px;margin:8px 0 0;border-bottom:2px solid var(--border)}
+.evo .col{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center}
+.evo .col span{font-size:12px;font-weight:900;line-height:1.3}
+.evo .col i{display:block;width:100%;background:var(--primary);border-radius:8px 8px 0 0;min-height:4px}
+.evo-c{display:flex;gap:6px;margin:4px 0 0}
+.evo-c span{flex:1;min-width:0;text-align:center;font-size:12px;color:var(--muted);font-weight:800}
+.evo-n{font-size:14px;color:var(--muted);font-weight:700;margin:6px 0 0}
+.tabla{width:100%;border-collapse:collapse;font-size:15px;margin-top:8px}
+.tabla th,.tabla td{text-align:left;padding:6px 8px;border-bottom:2px solid var(--soft)}
+.tabla th{color:var(--muted);font-weight:800}
+details.det summary{cursor:pointer;font-weight:800;color:var(--primary);min-height:44px;display:flex;align-items:center}
+details.det summary:focus-visible{outline:4px solid var(--focus);outline-offset:2px}
+.set{margin:14px 0}
+.set>b,.set>label.f{display:block;margin-bottom:6px;font-weight:800}
+.seg.full{display:flex}
+.seg.full button{flex:1}
+.lista-p{margin:6px 0 0;padding-left:22px}
+.lista-p li{margin:4px 0}
+.code{font-family:ui-monospace,Consolas,monospace;font-size:14px;background:var(--soft);border-radius:10px;padding:8px 10px;overflow-wrap:anywhere;display:block}
+.rec{border-color:var(--primary)}
+.rec p{margin:4px 0 8px}
+.rec .btn{display:inline-block;width:auto;min-width:130px;margin:4px 8px 4px 0;font-size:15px;padding:8px 14px;min-height:48px}
+@media (min-width:1024px){
+  body.ancha .rgrid.dos{display:grid;grid-template-columns:200px minmax(0,600px);gap:24px;justify-content:center;align-items:start}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="top"><span class="ic">T<i></i></span><span><b>Turbo</b>Letras</span></div>
+<main>
+
+<!-- Barra de lección (salir y progreso) -->
+<div class="lbar" id="lbar">
+  <button class="back" id="lx" type="button" aria-label="Salir">✕ Salir</button>
+  <div class="bar" id="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Progreso"><i id="bar-i"></i></div>
+  <span class="bar-t" id="bar-t"></span>
+</div>
+
+<!-- 1. Bienvenida -->
+<section class="screen" id="s-bienvenida" aria-labelledby="t-bienvenida">
+  <div class="safy bounce" data-fox="saludo" data-size="190" aria-hidden="true" style="width:190px;height:171px"></div>
+  <h1 id="t-bienvenida">Hola, soy Safy</h1>
+  <p class="lead">Lee mejor, jugando.</p>
+  <button class="btn pri" data-go="crear">Empezar</button>
+  <button class="btn sec" data-go="importar">Ya tengo un respaldo</button>
+  <button class="link" data-go="elegir">Ya tengo un perfil en este equipo</button>
+  <p class="note center">Tu progreso se guarda solo en este dispositivo. No pedimos correo ni contraseña.</p>
+</section>
+
+<!-- 2. Crear perfil -->
+<section class="screen" id="s-crear" aria-labelledby="t-crear">
+  <button class="back" data-go="bienvenida">← Volver</button>
+  <h2 id="t-crear">Crea tu perfil</h2>
+  <div class="big-av" id="prev" aria-hidden="true"></div>
+  <fieldset class="avs" id="avs"><legend class="lead" style="padding:0;width:100%;text-align:center;margin-bottom:8px">Elige tu avatar</legend></fieldset>
+  <label class="f" for="apodo">Tu apodo</label>
+  <input type="text" id="apodo" maxlength="20" autocomplete="off" placeholder="Por ejemplo: Mateo" aria-describedby="ayuda hint">
+  <p class="hint" id="ayuda" style="margin-bottom:0;min-height:0">Usa un apodo, no tu nombre completo.</p>
+  <p class="hint" id="hint" role="status" aria-live="polite" style="margin-top:0"></p>
+  <button class="btn pri" id="listo" disabled>Listo</button>
+  <p class="note center">Sin correo, sin contraseña y sin edad. Tu perfil vive solo en este dispositivo.</p>
+</section>
+
+<!-- 3. Perfil creado -->
+<section class="screen" id="s-creado" aria-labelledby="t-creado">
+  <div class="safy" data-fox="celebrando" data-size="170" aria-hidden="true" style="width:170px;height:155px"></div>
+  <h2 id="t-creado">¡Perfil creado!</h2>
+  <div class="prof" style="cursor:default" id="nuevo"></div>
+  <p class="lead">Ahora vamos a tu <b>punto de partida</b>: una lectura corta para saber cómo lees hoy. Sin presión: no hay notas malas.</p>
+  <button class="btn pri" id="ir">Ir al punto de partida</button>
+  <button class="link" data-go="elegir">Ver mis perfiles</button>
+</section>
+
+<!-- 4. Elegir perfil -->
+<section class="screen" id="s-elegir" aria-labelledby="t-elegir">
+  <button class="back" data-go="bienvenida">← Inicio</button>
+  <h2 id="t-elegir">¿Quién va a leer hoy?</h2>
+  <div id="lista"></div>
+  <button class="btn sec" data-go="crear">+ Nuevo perfil</button>
+  <button class="link" data-go="importar">Importar un respaldo</button>
+  <p class="note" id="nota-elegir" hidden></p>
+  <button class="btn pri" id="ir-ruta" data-go="ruta" hidden>Ir a mi ruta</button>
+</section>
+
+<!-- 5. Importar -->
+<section class="screen" id="s-importar" aria-labelledby="t-importar">
+  <button class="back" id="imp-back" data-go="bienvenida">← Volver</button>
+  <div class="safy" data-fox="pensando" data-size="120" aria-hidden="true" style="width:120px;height:108px"></div>
+  <h2 id="t-importar">Importar respaldo</h2>
+  <p class="lead">Recupera tu progreso desde el archivo que guardaste.</p>
+  <label class="drop" for="arch"><input type="file" id="arch" accept=".json,application/json"><span id="archnom">📄 Elegir el archivo de respaldo</span></label>
+  <div class="card">
+    <b>Esto contiene el archivo <small style="font-weight:700;color:var(--muted)">(resumen de muestra)</small></b>
+    <div class="sum" style="margin-top:8px">
+      <span>Perfil</span><span>Mateo 🦊</span>
+      <span>Sesiones de lectura</span><span>24</span>
+      <span>XP</span><span>240</span>
+      <span>Medallas</span><span>3</span>
+      <span>Guardado el</span><span>5 dic 2026</span>
+    </div>
+  </div>
+  <fieldset style="border:0;padding:0;margin:0">
+  <legend style="padding:0;font-weight:800;margin-bottom:4px">¿Qué hacemos con él?</legend>
+  <label class="opt"><input type="radio" name="modo" checked><span><b>Reemplazar</b><small>Mi perfil actual se cambia por el del archivo.</small></span></label>
+  <label class="opt"><input type="radio" name="modo"><span><b>Guardar como copia</b><small>Se crea un perfil nuevo y no se toca el que ya tengo.</small></span></label>
+  <label class="opt"><input type="radio" name="modo"><span><b>Omitir</b><small>No importar este perfil.</small></span></label>
+  </fieldset>
+  <button class="btn pri" id="imp">Importar</button>
+  <p class="note">🔒 El archivo se revisa antes de usarlo. Si algo falla, <b>no se cambia nada</b> de tu progreso.</p>
+</section>
+
+<!-- 6. Punto de partida: explicación -->
+<section class="screen" id="s-punto" aria-labelledby="t-punto">
+  <button class="back" data-go="creado">← Volver</button>
+  <div class="safy" data-fox="saludo" data-size="130" aria-hidden="true" style="width:130px;height:117px"></div>
+  <h2 id="t-punto">Tu punto de partida</h2>
+  <p class="lead">Una lectura corta para saber cómo lees hoy.</p>
+  <ul class="lista-p">
+    <li>Lees un texto <b>sin guía</b>, como lees siempre.</li>
+    <li><b>No hay notas malas.</b> Es solo para comparar después.</li>
+    <li>Cuando termines, tocas <b>Terminé</b> y respondes <b>5 preguntas</b>.</li>
+    <li>Con las preguntas ya no puedes volver al texto.</li>
+  </ul>
+  <button class="btn pri" data-go="lectura">Empezar la lectura</button>
+</section>
+
+<!-- 7. Punto de partida: lectura sin guía -->
+<section class="screen" id="s-lectura" aria-labelledby="t-lectura">
+  <h2 id="t-lectura">Lectura de prueba</h2>
+  <div class="crono" id="crono" role="timer" aria-label="Tiempo de lectura">00:00</div>
+  <article class="texto" aria-label="Texto de la lectura">
+    <p>Mateo llegó al colegio con las zapatillas empapadas y una sola idea en la cabeza: el reloj de la plaza se había detenido otra vez. Pero esta vez era distinto. Las manecillas marcaban las 3:17, la misma hora en que, hacía exactamente un año, la biblioteca del barrio se había quedado sin su libro más antiguo.</p>
+    <p>—No es casualidad —susurró Lucía, su mejor amiga, mientras sacaba una libreta con la tapa llena de estrellas—. Alguien quiere que lo notemos.</p>
+    <p>Los dos cruzaron la plaza corriendo. Al pie del reloj, medio escondido entre las hojas mojadas, brillaba un sobre pequeño. No tenía remitente. Solo una frase escrita con tinta plateada: «Si buscas la respuesta, mira donde el tiempo termina».</p>
+    <p>Mateo y Lucía se miraron. Arriba, el reloj dio un chasquido, como si respirara.</p>
+  </article>
+  <button class="btn pri" id="termine">Terminé</button>
+  <p class="note center">Lee como lees siempre. Al tocar Terminé ya no podrás volver al texto.</p>
+</section>
+
+<!-- 8. Mini test (punto de partida y lección) -->
+<section class="screen" id="s-test" aria-label="Mini test de comprensión">
+  <div id="test-cuerpo"></div>
+</section>
+
+<!-- 9. Cierre del punto de partida -->
+<section class="screen" id="s-cierre" aria-labelledby="t-cierre">
+  <div class="safy" data-fox="celebrando" data-size="170" aria-hidden="true" style="width:170px;height:155px"></div>
+  <h2 id="t-cierre">¡Listo! Ya tienes tu punto de partida</h2>
+  <p class="lead">Respondiste las 5 preguntas. Tu <b>PPM efectiva</b> (la velocidad siempre junto con la comprensión) se muestra en los resultados.</p>
+  <button class="btn pri" data-go="res-punto">Ver mis resultados</button>
+</section>
+
+<!-- 10. Ruta del curso -->
+<section class="screen" id="s-ruta" aria-label="Ruta del curso">
+  <div class="rgrid">
+    <nav class="aside menu-lat" aria-label="Menú principal"></nav>
+    <div class="rcentro">
+      <div class="stats" aria-label="Tu racha, tu XP y tu meta de hoy">
+        <div class="stat">🔥 7<small>días de racha</small></div>
+        <div class="stat">⭐ 240<small>XP</small></div>
+        <div class="stat">🎯 <span id="meta-s">3/5</span><small>min de hoy</small></div>
+      </div>
+      <div class="card rec" id="rec" role="region" aria-label="Recordatorio de respaldo" hidden>
+        <h3>💾 Guarda un respaldo</h3>
+        <p id="rec-p"></p>
+        <button class="btn pri" type="button" data-go="respaldo">Guardar respaldo</button>
+        <button class="btn sec" type="button" id="rec-no">Más tarde</button>
+      </div>
+      <button class="franja" id="u0" type="button" aria-expanded="false" aria-controls="u0d"><span aria-hidden="true">✓</span><span>Unidad 0: Punto de partida · completa</span><span aria-hidden="true">▾</span></button>
+      <div class="card" id="u0d" hidden>Test de lectura, Detective de hábitos y Mi meta: <b>completos</b>. <small style="color:var(--muted)">(datos de muestra)</small></div>
+      <button class="prof" id="jdia" type="button" data-go="lector" style="margin-top:12px"><span class="pa" aria-hidden="true" style="display:grid;place-items:center;font-size:34px">⚡</span><span><b>Juego del día</b><small>Luciérnaga: lee un capítulo con el punto rojo</small></span></button>
+      <h2 id="t-ruta" style="margin-top:14px">Unidad 1: Guía visual</h2>
+      <div class="camino" id="camino"></div>
+      <p class="note center">Números y estrellas de muestra: en esta maqueta no se calcula nada.</p>
+    </div>
+    <aside class="aside" aria-label="Racha y metas">
+      <div class="card">
+        <b>Tu racha</b><div style="font-size:26px;font-weight:900">🔥 7 días</div>
+        <b>XP</b><div style="font-size:22px;font-weight:900">⭐ 240</div>
+        <b>Meta de hoy</b><div id="meta-a">3 de 5 minutos</div>
+        <div class="meta-bar" aria-hidden="true"><i id="meta-b"></i></div>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<!-- 11. Lección: explicación -->
+<section class="screen" id="s-expl" aria-labelledby="t-expl">
+  <div class="safy" data-fox="saludo" data-size="110" aria-hidden="true" style="width:110px;height:99px"></div>
+  <h2 id="t-expl">Encuentra tu renglón</h2>
+  <svg viewBox="0 0 240 90" role="img" aria-label="Dibujo: al final de un renglón con un punto rojo, la vista vuelve al inicio del renglón de abajo" style="width:100%;max-width:300px;display:block;margin:6px auto">
+    <rect x="14" y="14" width="190" height="12" rx="6" style="fill:var(--border)"/>
+    <circle cx="214" cy="20" r="8" style="fill:var(--dot)"/>
+    <rect x="14" y="70" width="150" height="12" rx="6" style="fill:var(--border)"/>
+    <path d="M214 32 C214 52 21 42 21 58" fill="none" stroke-width="4" stroke-linecap="round" style="stroke:var(--primary)"/>
+    <polygon points="12,56 30,56 21,68" style="fill:var(--primary)"/>
+  </svg>
+  <p class="lead" style="text-align:left">Al terminar un renglón, la vista tiene que volver al principio del siguiente. A veces nos perdemos y releemos sin darnos cuenta.</p>
+  <p class="lead" style="text-align:left">Hoy practicas sin presión: lees un renglón con el punto rojo y adivinas con qué palabra sigue el de abajo.</p>
+  <button class="btn pri" data-go="juego">Vamos</button>
+</section>
+
+<!-- 12. Lección: juego de ejemplo -->
+<section class="screen" id="s-juego" aria-label="Juego: Encuentra tu renglón">
+  <div id="juego-cuerpo"></div>
+</section>
+
+<!-- 13. Lector -->
+<section class="screen" id="s-lector" aria-label="Lector">
+  <h1 class="sr">Lectura: El reloj que no marcaba la hora</h1>
+  <p class="ltit">«El reloj que no marcaba la hora»</p>
+  <p class="lest" id="lestado" role="status"></p>
+  <div class="lectura" id="lectura" aria-label="Texto de la lectura"><span class="punto" id="punto" hidden aria-hidden="true"></span></div>
+</section>
+
+<!-- 14. Resultados (4 variantes) -->
+<section class="screen" id="s-resultados" aria-labelledby="t-res">
+  <div class="safy" id="res-safy" aria-hidden="true" style="width:150px;height:135px"></div>
+  <h2 id="t-res"></h2>
+  <div class="rcard" id="res-card"></div>
+  <p class="center" id="res-comp" style="font-weight:800"></p>
+  <div class="rchips" id="res-chips"></div>
+  <p class="note center" id="res-nota"></p>
+  <p class="draft" id="res-muestra">Datos de muestra: en la app se calculan con tu lectura.</p>
+  <button class="btn pri" id="res-sig" data-go="ruta">Continuar</button>
+</section>
+
+<!-- 14. Repetir lección -->
+<section class="screen" id="s-repetir" aria-labelledby="t-repetir">
+  <div class="safy" data-fox="pensando" data-size="130" aria-hidden="true" style="width:130px;height:117px"></div>
+  <h2 id="t-repetir">Casi.</h2>
+  <p class="lead">Repetimos con otro texto, sin perder nada.</p>
+  <p class="center" style="font-weight:800">Hoy costó. Mañana va a salir mejor.</p>
+  <p class="center" id="rep-ac" style="font-weight:800"></p>
+  <p class="note center">No se quita XP ni vidas. En la app el texto sería otro; aquí repites el mismo. El mínimo de 3 de 5 es solo un valor de muestra (P-08 sigue pendiente).</p>
+  <button class="btn pri" data-go="juego">Repetir</button>
+  <button class="link" data-go="ruta">Volver a la ruta</button>
+</section>
+<!-- 21. Logros -->
+<section class="screen" id="s-logros" aria-labelledby="t-logros">
+  <div class="rgrid dos">
+    <nav class="aside menu-lat" aria-label="Menú principal"></nav>
+    <div class="rcentro">
+      <h2 id="t-logros">Logros</h2>
+      <p class="lead" id="logros-n"></p>
+      <ul class="medallas" id="medallas"></ul>
+      <p class="note center">Medallas de muestra: en esta maqueta no se calcula nada.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 22. Perfil -->
+<section class="screen" id="s-perfil" aria-labelledby="t-perfil">
+  <div class="rgrid dos">
+    <nav class="aside menu-lat" aria-label="Menú principal"></nav>
+    <div class="rcentro">
+      <div class="pst-av" id="p-av"></div>
+      <h2 id="t-perfil" class="nom"></h2>
+      <div class="pstats" aria-label="Tu racha y tu XP">
+        <div class="stat" id="p-racha"></div>
+        <div class="stat" id="p-max"></div>
+        <div class="stat" id="p-xp"></div>
+      </div>
+      <div class="card">
+        <h3>Meta de hoy</h3>
+        <div id="p-meta"></div>
+        <div class="meta-bar" aria-hidden="true"><i id="p-metab"></i></div>
+      </div>
+      <div class="card">
+        <h3>Tu evolución</h3>
+        <p class="note" id="evo-vacio" hidden>Aún no hay lecturas. Empieza con el Juego del día y aquí verás cómo avanzas.</p>
+        <div id="evo-box">
+          <div class="evo" id="evo" role="img" aria-label="Gráfico de barras"></div>
+          <div class="evo-c" id="evo-c" aria-hidden="true"></div>
+          <p class="evo-n">Altura: <b>PPM efectiva</b> (velocidad × comprensión). Abajo: tu comprensión en cada lectura.</p>
+          <details class="det"><summary>Ver los datos en una tabla</summary>
+            <table class="tabla"><caption class="evo-n" style="text-align:left">Tus últimas lecturas (datos de muestra)</caption>
+              <thead><tr><th scope="col">Fecha</th><th scope="col">Comprensión</th><th scope="col">PPM efectiva</th></tr></thead>
+              <tbody id="evo-t"></tbody></table>
+          </details>
+        </div>
+      </div>
+      <button class="btn sec" id="p-aj" data-go="ajustes"><span aria-hidden="true">⚙</span> Ajustes</button>
+      <button class="link" data-go="elegir">Cambiar de perfil</button>
+    </div>
+  </div>
+</section>
+
+<!-- 23. Ajustes -->
+<section class="screen" id="s-ajustes" aria-labelledby="t-ajustes">
+  <div class="rgrid dos">
+    <nav class="aside menu-lat" aria-label="Menú principal"></nav>
+    <div class="rcentro">
+      <button class="back" data-go="perfil">← Perfil</button>
+      <h2 id="t-ajustes">Ajustes</h2>
+      <div class="card">
+        <h3>Apariencia</h3>
+        <div class="set"><b id="l-tema">Tema</b>
+          <div class="seg full" role="group" aria-labelledby="l-tema">
+            <button type="button" data-seg="tema" data-v="auto" aria-pressed="true">Auto</button>
+            <button type="button" data-seg="tema" data-v="claro" aria-pressed="false">Claro</button>
+            <button type="button" data-seg="tema" data-v="oscuro" aria-pressed="false">Oscuro</button>
+          </div></div>
+        <div class="set"><b id="l-letra">Tamaño de letra</b>
+          <div class="seg full" role="group" aria-labelledby="l-letra">
+            <button type="button" data-seg="letra" data-v="peq" aria-pressed="false" style="font-size:14px">Pequeña</button>
+            <button type="button" data-seg="letra" data-v="nor" aria-pressed="true" style="font-size:17px">Normal</button>
+            <button type="button" data-seg="letra" data-v="gra" aria-pressed="false" style="font-size:20px">Grande</button>
+          </div></div>
+      </div>
+      <div class="card">
+        <h3>Lectura</h3>
+        <div class="set"><b id="l-meta">Meta diaria</b>
+          <div class="seg full" role="group" aria-labelledby="l-meta">
+            <button type="button" data-seg="meta" data-v="5" aria-pressed="true">5 min</button>
+            <button type="button" data-seg="meta" data-v="10" aria-pressed="false">10 min</button>
+            <button type="button" data-seg="meta" data-v="15" aria-pressed="false">15 min</button>
+            <button type="button" data-seg="meta" data-v="20" aria-pressed="false">20 min</button>
+          </div></div>
+        <div class="set"><label class="f" for="gen">Género preferido</label>
+          <select id="gen"><option value="mezclar" selected>Mezclar (un poco de cada uno)</option><option value="misterio">Misterio</option><option value="aventura">Aventura</option><option value="ciencia_ficcion">Ciencia ficción</option></select></div>
+        <label class="opt"><input type="checkbox" role="switch" id="sonidos"><span><b>Sonidos</b><small>Apagados por defecto. Son archivos propios de la app.</small></span></label>
+      </div>
+      <div class="card">
+        <h3>Respaldo y privacidad</h3>
+        <p style="margin:0 0 6px">Último respaldo: <b id="a-ult"></b></p>
+        <label class="opt"><input type="checkbox" role="switch" id="recordar" checked><span><b>Recordarme guardar un respaldo</b><small>Un aviso amable en la ruta cuando pasan 14 días.</small></span></label>
+        <button class="btn sec" data-go="respaldo">Respaldo</button>
+        <button class="btn sec" data-go="privacidad">Privacidad</button>
+      </div>
+      <button class="btn dan" id="a-borrar" data-go="borrar">Borrar perfil</button>
+    </div>
+  </div>
+</section>
+
+<!-- 24. Respaldo -->
+<section class="screen" id="s-respaldo" aria-labelledby="t-respaldo">
+  <div class="rgrid dos">
+    <nav class="aside menu-lat" aria-label="Menú principal"></nav>
+    <div class="rcentro">
+      <button class="back" data-go="ajustes">← Ajustes</button>
+      <h2 id="t-respaldo">Respaldo</h2>
+      <p class="lead">Un archivo con tu progreso, para recuperarlo si cambias de celular o se borran los datos del navegador.</p>
+      <div class="card"><h3>Último respaldo</h3><div id="r-ult" style="font-weight:900;font-size:20px"></div></div>
+      <div class="card">
+        <h3>Qué contiene el archivo</h3>
+        <ul class="lista-p"><li>Tu apodo y tu avatar.</li><li>Tu progreso y tus ajustes.</li><li>Tus lecturas y tus respuestas.</li><li>Tus medallas.</li></ul>
+        <p class="note" style="margin-bottom:0">No lleva correo ni nombre real. <b>La app no lo envía a ningún lado:</b> lo guardas tú donde quieras. Quien tenga el archivo podrá ver tu apodo y tu historial de lectura.</p>
+      </div>
+      <fieldset style="border:0;padding:0;margin:0">
+        <legend style="padding:0;font-weight:800;margin-bottom:4px">¿De quién es el respaldo?</legend>
+        <label class="opt"><input type="radio" name="quien" value="este" checked><span><b id="q-este">Solo este perfil</b><small>El perfil que tienes abierto.</small></span></label>
+        <label class="opt"><input type="radio" name="quien" value="todos"><span><b id="q-todos">Todos los perfiles de este equipo</b><small>Útil si cambias de equipo.</small></span></label>
+      </fieldset>
+      <p class="hint" style="margin-bottom:0">Nombre del archivo:</p>
+      <code class="code" id="r-nombre"></code>
+      <button class="btn pri" id="r-guardar" type="button">Guardar respaldo</button>
+      <button class="btn sec" id="r-imp" data-go="importar">Importar un respaldo</button>
+      <p class="note">💡 Instalar la app en tu celular ayuda a que el navegador no borre tus datos.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 25. Privacidad -->
+<section class="screen" id="s-privacidad" aria-labelledby="t-privacidad">
+  <div class="rgrid dos">
+    <nav class="aside menu-lat" aria-label="Menú principal"></nav>
+    <div class="rcentro">
+      <button class="back" data-go="ajustes">← Ajustes</button>
+      <h2 id="t-privacidad">Privacidad</h2>
+      <p class="lead">En pocas palabras: lo tuyo se queda contigo.</p>
+      <div class="card"><h3>Qué se guarda</h3><p style="margin:0">Tu apodo, tu avatar, tu progreso y tus lecturas. Nada más. No pedimos correo, ni nombre real, ni contraseña.</p></div>
+      <div class="card"><h3>Dónde se guarda</h3><p style="margin:0">Solo en este dispositivo, dentro del navegador. No hay cuentas ni servidores con tus datos.</p></div>
+      <div class="card"><h3>Con quién se comparte</h3><p style="margin:0">Con nadie. La app no usa estadísticas de terceros, ni anuncios, ni recursos de otros sitios.</p></div>
+      <div class="card"><h3>Cómo borrarlo</h3><p style="margin:0">En Ajustes, con <b>Borrar perfil</b>. También se borra si limpias los datos del navegador. Si guardaste un respaldo, ese archivo es tuyo y lo borras tú.</p></div>
+      <p class="note">Texto provisional de la maqueta: el aviso definitivo se redacta más adelante (P-03).</p>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- Pestañas de la app (móvil y tablet) -->
+<nav class="tabs" aria-label="Navegación de la app">
+  <button type="button" data-tab="ruta" aria-current="page"><span aria-hidden="true">🏠</span>Ruta</button>
+  <button type="button" data-tab="logros"><span aria-hidden="true">🏅</span>Logros</button>
+  <button type="button" data-tab="perfil"><span aria-hidden="true">👤</span>Perfil</button>
+</nav>
+
+<!-- Controles del lector -->
+<div class="lctl" id="lctl" role="group" aria-label="Controles del lector">
+  <div class="lcfg" id="lcfg">
+    <div class="seg" role="group" aria-label="Modo de lectura">
+      <button type="button" data-modo="manual" aria-pressed="true">Manual</button>
+      <button type="button" data-modo="auto" aria-pressed="false">Automático</button>
+    </div>
+    <div class="seg" role="group" aria-label="Tamaño de letra">
+      <button type="button" data-letra="peq" aria-pressed="false" aria-label="Letra pequeña" style="font-size:13px">A</button>
+      <button type="button" data-letra="nor" aria-pressed="true" aria-label="Letra normal" style="font-size:17px">A</button>
+      <button type="button" data-letra="gra" aria-pressed="false" aria-label="Letra grande" style="font-size:22px">A</button>
+    </div>
+  </div>
+  <div class="lvel" id="lvel" hidden><label for="vel">Velocidad</label><input type="range" id="vel" min="100" max="500" step="10" value="200"><output id="velo" for="vel">200 PPM</output></div>
+  <div class="lact" id="lact"></div>
+</div>
+
+<!-- Confirmación de salir -->
+<div class="ov" id="ov" hidden>
+  <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="ov-t">
+    <h2 id="ov-t">¿Salir?</h2>
+    <p id="ov-p"></p>
+    <button class="btn pri" id="ov-no" type="button">Seguir aquí</button>
+    <button class="btn sec" id="ov-si" type="button">Salir</button>
+  </div>
+</div>
+
+<!-- Borrar perfil (dos pasos) -->
+<div class="ov" id="bo" hidden>
+  <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="bo-t">
+    <h2 id="bo-t"></h2>
+    <div id="bo-1">
+      <p>Se borran para siempre su progreso, sus lecturas, sus respuestas y sus medallas de este dispositivo. <b>No se puede deshacer.</b></p>
+      <button class="btn pri" id="bo-c1" type="button">Cancelar</button>
+      <button class="btn sec" id="bo-r" type="button">Guardar un respaldo antes</button>
+      <button class="btn dan" id="bo-sig" type="button">Continuar</button>
+    </div>
+    <div id="bo-2" hidden>
+      <p>Para confirmar, escribe el apodo: <b class="nom" id="bo-ap"></b></p>
+      <label class="f" for="bo-in">Apodo</label>
+      <input type="text" id="bo-in" autocomplete="off" maxlength="20">
+      <button class="btn pri" id="bo-c2" type="button">Cancelar</button>
+      <button class="btn dan" id="bo-del" type="button" disabled>Borrar para siempre</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<nav class="rev" aria-label="Navegación de revisión de la maqueta">
+  <button id="mp" type="button" aria-expanded="false" aria-controls="panel">☰ Pantallas</button>
+  <button id="dk" aria-pressed="false">🌙 Oscuro</button>
+  <div id="panel" hidden>
+    <b>Entrada y perfiles</b>
+    <button data-go="bienvenida">Bienvenida</button>
+    <button data-go="crear">Crear perfil</button>
+    <button data-go="creado">Perfil creado</button>
+    <button data-go="elegir">Elegir perfil</button>
+    <button data-go="importar">Importar</button>
+    <b>Punto de partida</b>
+    <button data-go="punto">Explicación</button>
+    <button data-go="lectura">Lectura de prueba</button>
+    <button data-go="preguntas">Preguntas</button>
+    <button data-go="cierre">Cierre</button>
+    <b>Ruta y lección</b>
+    <button data-go="ruta">Ruta del curso</button>
+    <button data-go="expl">Lección: explicación</button>
+    <button data-go="juego">Lección: juego</button>
+    <button data-go="minitest">Lección: mini test</button>
+    <button data-go="repetir">Repetir lección</button>
+    <b>Lector y resultados</b>
+    <button data-go="lector">Lector (Juego del día)</button>
+    <button data-go="testlector">Preguntas del lector</button>
+    <button data-go="res-manual">Resultados: manual</button>
+    <button data-go="res-auto">Resultados: automático</button>
+    <button data-go="res-punto">Resultados: punto de partida</button>
+    <button data-go="res-juego">Resultados: juego</button>
+    <b>Perfil, logros y ajustes</b>
+    <button data-go="logros">Logros</button>
+    <button data-go="perfil">Perfil</button>
+    <button data-go="perfil-vacio">Perfil sin lecturas</button>
+    <button data-go="ajustes">Ajustes</button>
+    <button data-go="respaldo">Respaldo</button>
+    <button data-go="privacidad">Privacidad</button>
+    <button data-go="borrar">Borrar perfil</button>
+  </div>
+  <span>Barra solo para revisar la maqueta: no existe en la app</span>
+</nav>
+
+<script>
+"use strict";
+/* ---------- Safy: dibujo propio ---------- */
+function safy(pose){
+ var open='<circle cx="78" cy="108" r="9" fill="#1F2937"/><circle cx="122" cy="108" r="9" fill="#1F2937"/><circle cx="81" cy="105" r="3" fill="#fff"/><circle cx="125" cy="105" r="3" fill="#fff"/>';
+ var happy='<path d="M66 112 Q78 96 90 112" fill="none" stroke="#1F2937" stroke-width="6" stroke-linecap="round"/><path d="M110 112 Q122 96 134 112" fill="none" stroke="#1F2937" stroke-width="6" stroke-linecap="round"/>';
+ var up='<circle cx="78" cy="108" r="9" fill="#1F2937"/><circle cx="122" cy="108" r="9" fill="#1F2937"/><circle cx="82" cy="103" r="3.5" fill="#fff"/><circle cx="126" cy="103" r="3.5" fill="#fff"/><path d="M64 92 L90 96" stroke="#7C2D12" stroke-width="5" stroke-linecap="round"/>';
+ var smile='<path d="M86 164 Q100 176 114 164" fill="none" stroke="#1F2937" stroke-width="5" stroke-linecap="round"/>';
+ var wide='<path d="M84 162 Q100 190 116 162 Z" fill="#7F1D1D" stroke="#1F2937" stroke-width="4" stroke-linejoin="round"/>';
+ var flat='<path d="M90 167 L110 167" stroke="#1F2937" stroke-width="5" stroke-linecap="round"/>';
+ var eyes=open,mouth=smile,extra="";
+ if(pose==="pensando"){eyes=up;mouth=flat;extra='<circle cx="176" cy="40" r="5" fill="#9CA3AF"/><circle cx="190" cy="24" r="8" fill="#9CA3AF"/>';}
+ if(pose==="celebrando"){eyes=happy;mouth=wide;extra='<g fill="#FACC15"><path d="M26 40 l4 10 10 4 -10 4 -4 10 -4 -10 -10 -4 10 -4z"/><path d="M180 34 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3z"/></g><circle cx="40" cy="14" r="4" fill="#14B8A6"/><circle cx="170" cy="10" r="4" fill="#A78BFA"/><circle cx="12" cy="90" r="4" fill="#F43F5E"/><circle cx="208" cy="80" r="4" fill="#FACC15"/>';}
+ return '<svg viewBox="0 0 220 200" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Safy, el zorro con lupa">'
+ +'<polygon points="38,86 52,14 96,52" fill="#F97316"/><polygon points="162,86 148,14 104,52" fill="#F97316"/><polygon points="55,62 58,34 82,54" fill="#FDBA74"/><polygon points="145,62 142,34 118,54" fill="#FDBA74"/>'
+ +'<path d="M28 92 Q100 26 172 92 Q180 150 100 180 Q20 150 28 92Z" fill="#F97316"/><path d="M44 116 Q100 98 156 116 Q152 162 100 180 Q48 162 44 116Z" fill="#FFF7ED"/>'
+ +eyes+'<ellipse cx="100" cy="146" rx="10" ry="7.5" fill="#1F2937"/>'+mouth
+ +'<circle cx="156" cy="150" r="24" fill="rgba(186,230,253,.55)" stroke="#1F2937" stroke-width="6"/><line x1="174" y1="168" x2="196" y2="192" stroke="#1F2937" stroke-width="8" stroke-linecap="round"/>'+extra+'</svg>';
+}
+document.querySelectorAll("[data-fox]").forEach(function(e){e.innerHTML=safy(e.dataset.fox)});
+
+/* ---------- 12 avatares de animales (dibujos propios) ---------- */
+var D="#1F2937";
+function eyes(y,dx){dx=dx||12;return '<circle cx="'+(50-dx)+'" cy="'+y+'" r="4.5" fill="'+D+'"/><circle cx="'+(50+dx)+'" cy="'+y+'" r="4.5" fill="'+D+'"/><circle cx="'+(51.5-dx)+'" cy="'+(y-1.5)+'" r="1.4" fill="#fff"/><circle cx="'+(51.5+dx)+'" cy="'+(y-1.5)+'" r="1.4" fill="#fff"/>';}
+var smileP='<path d="M43 70 Q50 76 57 70" fill="none" stroke="'+D+'" stroke-width="3" stroke-linecap="round"/>';
+var AV=[
+{id:"zorro",n:"Zorro",bg:"#FFEDD5",s:'<polygon points="22,42 28,12 46,30" fill="#F97316"/><polygon points="78,42 72,12 54,30" fill="#F97316"/><ellipse cx="50" cy="58" rx="30" ry="26" fill="#F97316"/><ellipse cx="50" cy="70" rx="18" ry="13" fill="#FFF7ED"/>'+eyes(54)+'<ellipse cx="50" cy="65" rx="5" ry="3.6" fill="'+D+'"/>'},
+{id:"panda",n:"Panda",bg:"#E5E7EB",s:'<circle cx="26" cy="28" r="11" fill="'+D+'"/><circle cx="74" cy="28" r="11" fill="'+D+'"/><ellipse cx="50" cy="56" rx="31" ry="28" fill="#fff" stroke="#D1D5DB" stroke-width="2"/><ellipse cx="37" cy="52" rx="8" ry="10" fill="'+D+'" transform="rotate(20 37 52)"/><ellipse cx="63" cy="52" rx="8" ry="10" fill="'+D+'" transform="rotate(-20 63 52)"/><circle cx="38" cy="51" r="2.8" fill="#fff"/><circle cx="62" cy="51" r="2.8" fill="#fff"/><ellipse cx="50" cy="64" rx="5" ry="3.6" fill="'+D+'"/>'+smileP.replace("M43 70 Q50 76 57 70","M44 71 Q50 76 56 71")},
+{id:"buho",n:"Búho",bg:"#FEF3C7",s:'<polygon points="26,36 30,12 44,28" fill="#7C4A25"/><polygon points="74,36 70,12 56,28" fill="#7C4A25"/><ellipse cx="50" cy="56" rx="29" ry="31" fill="#9A6234"/><circle cx="37" cy="48" r="12" fill="#fff"/><circle cx="63" cy="48" r="12" fill="#fff"/><circle cx="37" cy="48" r="5.5" fill="'+D+'"/><circle cx="63" cy="48" r="5.5" fill="'+D+'"/><polygon points="45,58 55,58 50,69" fill="#F59E0B"/>'},
+{id:"pulpo",n:"Pulpo",bg:"#EDE9FE",s:'<ellipse cx="50" cy="42" rx="29" ry="27" fill="#A78BFA"/><circle cx="28" cy="74" r="8" fill="#A78BFA"/><circle cx="42" cy="80" r="8" fill="#A78BFA"/><circle cx="58" cy="80" r="8" fill="#A78BFA"/><circle cx="72" cy="74" r="8" fill="#A78BFA"/>'+eyes(44,11)+'<path d="M43 57 Q50 63 57 57" fill="none" stroke="'+D+'" stroke-width="3" stroke-linecap="round"/><circle cx="34" cy="53" r="4" fill="#C4B5FD"/><circle cx="66" cy="53" r="4" fill="#C4B5FD"/>'},
+{id:"unicornio",n:"Unicornio",bg:"#FCE7F3",s:'<polygon points="50,6 44,32 56,32" fill="#FACC15"/><circle cx="25" cy="50" r="10" fill="#F9A8D4"/><circle cx="23" cy="66" r="9" fill="#C4B5FD"/><polygon points="30,38 32,24 44,34" fill="#fff"/><polygon points="70,38 68,24 56,34" fill="#fff"/><ellipse cx="52" cy="58" rx="27" ry="25" fill="#fff" stroke="#E5E7EB" stroke-width="2"/>'+eyes(56,11)+'<ellipse cx="52" cy="70" rx="5" ry="3.4" fill="#F9A8D4"/>'},
+{id:"tortuga",n:"Tortuga",bg:"#DCFCE7",s:'<ellipse cx="50" cy="38" rx="31" ry="23" fill="#16A34A"/><path d="M30 34 L40 26 L50 34 L60 26 L70 34 M40 26 L40 44 M60 26 L60 44 M50 34 L50 48" fill="none" stroke="#86EFAC" stroke-width="3"/><ellipse cx="50" cy="68" rx="21" ry="19" fill="#86EFAC"/>'+eyes(64,10)+'<path d="M44 74 Q50 79 56 74" fill="none" stroke="'+D+'" stroke-width="3" stroke-linecap="round"/>'},
+{id:"gato",n:"Gato",bg:"#E0F2FE",s:'<polygon points="20,44 24,12 44,28" fill="#9CA3AF"/><polygon points="80,44 76,12 56,28" fill="#9CA3AF"/><polygon points="26,38 28,22 38,30" fill="#FBCFE8"/><polygon points="74,38 72,22 62,30" fill="#FBCFE8"/><ellipse cx="50" cy="58" rx="31" ry="26" fill="#9CA3AF"/>'+eyes(54,12)+'<polygon points="46,63 54,63 50,68" fill="#F472B6"/><path d="M12 62 L34 64 M12 72 L34 68 M88 62 L66 64 M88 72 L66 68" stroke="#fff" stroke-width="2" stroke-linecap="round"/>'},
+{id:"rana",n:"Rana",bg:"#ECFCCB",s:'<ellipse cx="50" cy="62" rx="34" ry="25" fill="#4ADE80"/><circle cx="32" cy="36" r="13" fill="#4ADE80"/><circle cx="68" cy="36" r="13" fill="#4ADE80"/><circle cx="32" cy="36" r="8" fill="#fff"/><circle cx="68" cy="36" r="8" fill="#fff"/><circle cx="33" cy="37" r="4" fill="'+D+'"/><circle cx="67" cy="37" r="4" fill="'+D+'"/><path d="M28 66 Q50 84 72 66" fill="none" stroke="'+D+'" stroke-width="3.5" stroke-linecap="round"/><circle cx="46" cy="58" r="1.6" fill="'+D+'"/><circle cx="54" cy="58" r="1.6" fill="'+D+'"/>'},
+{id:"pinguino",n:"Pingüino",bg:"#DBEAFE",s:'<ellipse cx="50" cy="54" rx="29" ry="33" fill="'+D+'"/><ellipse cx="50" cy="64" rx="18" ry="23" fill="#fff"/><circle cx="40" cy="44" r="6" fill="#fff"/><circle cx="60" cy="44" r="6" fill="#fff"/><circle cx="41" cy="45" r="3" fill="'+D+'"/><circle cx="59" cy="45" r="3" fill="'+D+'"/><polygon points="43,53 57,53 50,63" fill="#F97316"/>'},
+{id:"leon",n:"León",bg:"#FEF9C3",s:'<circle cx="50" cy="52" r="36" fill="#B45309"/><circle cx="26" cy="28" r="8" fill="#FBBF24"/><circle cx="74" cy="28" r="8" fill="#FBBF24"/><ellipse cx="50" cy="55" rx="23" ry="23" fill="#FBBF24"/>'+eyes(50,10)+'<ellipse cx="50" cy="64" rx="11" ry="8" fill="#FEF3C7"/><ellipse cx="50" cy="61" rx="4.5" ry="3.2" fill="'+D+'"/><path d="M44 68 Q50 73 56 68" fill="none" stroke="'+D+'" stroke-width="2.5" stroke-linecap="round"/>'},
+{id:"conejo",n:"Conejo",bg:"#FFE4E6",s:'<ellipse cx="38" cy="24" rx="8" ry="21" fill="#fff" stroke="#E5E7EB" stroke-width="2"/><ellipse cx="62" cy="24" rx="8" ry="21" fill="#fff" stroke="#E5E7EB" stroke-width="2"/><ellipse cx="38" cy="26" rx="3.5" ry="14" fill="#FBCFE8"/><ellipse cx="62" cy="26" rx="3.5" ry="14" fill="#FBCFE8"/><ellipse cx="50" cy="62" rx="27" ry="24" fill="#fff" stroke="#E5E7EB" stroke-width="2"/>'+eyes(58,11)+'<ellipse cx="50" cy="67" rx="4" ry="3" fill="#F472B6"/>'},
+{id:"delfin",n:"Delfín",bg:"#CFFAFE",s:'<polygon points="50,8 40,32 62,32" fill="#0EA5E9"/><ellipse cx="50" cy="54" rx="31" ry="25" fill="#38BDF8"/><ellipse cx="50" cy="66" rx="20" ry="13" fill="#E0F2FE"/><ellipse cx="50" cy="74" rx="14" ry="6" fill="#7DD3FC"/>'+eyes(50,13)+'<path d="M40 70 Q50 76 60 70" fill="none" stroke="'+D+'" stroke-width="3" stroke-linecap="round"/>'}
+];
+function avSvg(id){var a=AV.filter(function(x){return x.id===id})[0]||AV[0];return '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="'+a.n+'"><circle cx="50" cy="50" r="48" fill="'+a.bg+'"/>'+a.s+'</svg>';}
+function avName(id){return (AV.filter(function(x){return x.id===id})[0]||AV[0]).n}
+
+/* ---------- Estado de muestra (se pierde al recargar) ---------- */
+var perfiles=[{n:"Mateo",a:"zorro",r:7,x:240},{n:"Luna",a:"unicornio",r:3,x:120},{n:"Sofi",a:"gato",r:0,x:15}];
+var elegido=0,avSel="zorro",ultimo=null;
+var $=function(i){return document.getElementById(i)};
+function toast(t){var e=$("toast");e.textContent=t;e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(function(){e.classList.remove("on")},2600)}
+
+/* ---------- Crear perfil ---------- */
+var avs=$("avs");
+AV.forEach(function(a,i){var l=document.createElement("label");l.className="av";l.title=a.n;
+ l.innerHTML='<input type="radio" name="av" value="'+a.id+'"'+(i===0?" checked":"")+' aria-label="'+a.n+'">'+avSvg(a.id);avs.appendChild(l)});
+function prev(){$("prev").innerHTML=avSvg(avSel)}
+avs.addEventListener("change",function(e){avSel=e.target.value;prev()});prev();
+var inp=$("apodo"),hint=$("hint"),listo=$("listo");
+function valida(){
+ var v=inp.value.trim(),n=v.length;
+ if(n===0){hint.textContent="";hint.className="hint";listo.disabled=true;return}
+ if(n<2){hint.textContent="Escribe al menos 2 letras.";hint.className="hint bad";listo.disabled=true;return}
+ if(n>16){hint.textContent="Máximo 16 letras ("+n+" ahora).";hint.className="hint bad";listo.disabled=true;return}
+ hint.textContent="¡Buen apodo!";hint.className="hint";listo.disabled=false;
+}
+inp.addEventListener("input",valida);
+inp.addEventListener("keydown",function(e){if(e.key==="Enter"&&!listo.disabled)listo.click()});
+listo.addEventListener("click",function(){
+ var p={n:inp.value.trim(),a:avSel,r:0,x:0};perfiles.push(p);elegido=perfiles.length-1;ultimo=p;
+ inp.value="";valida();go("creado");
+});
+
+/* ---------- Tarjeta de perfil ---------- */
+function tarjeta(p,tag){
+ var b=document.createElement(tag||"button");b.className="prof";
+ var pa=document.createElement("span");pa.className="pa";pa.innerHTML=avSvg(p.a);
+ var tx=document.createElement("span");var nm=document.createElement("b");nm.textContent=p.n;
+ var sm=document.createElement("small");sm.textContent="🔥 "+p.r+(p.r===1?" día":" días")+"  ·  ⭐ "+p.x+" XP";
+ tx.appendChild(nm);tx.appendChild(sm);b.appendChild(pa);b.appendChild(tx);return b;
+}
+function pintaLista(){
+ var l=$("lista");l.innerHTML="";
+ perfiles.forEach(function(p,i){
+  var b=tarjeta(p);b.setAttribute("aria-pressed",String(i===elegido));
+  if(i===elegido){var t=document.createElement("span");t.className="tag";t.textContent="Elegido";b.appendChild(t)}
+  b.addEventListener("click",function(){elegido=i;pintaLista();var n=$("nota-elegir");n.hidden=false;n.textContent="Perfil elegido: "+p.n+".";$("ir-ruta").hidden=false});
+  l.appendChild(b);
+ });
+}
+function pintaCreado(){var c=$("nuevo");var p=ultimo||perfiles[elegido];var n=tarjeta(p,"div");c.innerHTML=n.innerHTML;}
+
+/* ---------- Importar ---------- */
+$("arch").addEventListener("change",function(e){var f=e.target.files&&e.target.files[0];$("archnom").textContent=f?"📄 "+f.name:"📄 Elegir el archivo de respaldo"});
+$("imp").addEventListener("click",function(){toast("Maqueta: en la app real se revisa el archivo y luego se importa")});
+$("ir").addEventListener("click",function(){go("punto")});
+
+/* ---------- Navegación por #hash simple ---------- */
+/* ---------- Bolt 003: utilidades ---------- */
+function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+function setBar(frac,txt){
+ var b=$("bar");
+ if(frac===null){b.hidden=true}
+ else{b.hidden=false;var p=Math.round(frac*100);$("bar-i").style.width=p+"%";b.setAttribute("aria-valuenow",String(p))}
+ $("bar-t").textContent=txt||"";
+}
+/* Opciones de respuesta (las usan el mini test y el juego) */
+function opciones(cont,ops,c,alElegir){
+ cont.innerHTML="";var hecho=false,bs=[];
+ ops.forEach(function(t,i){
+  var b=el("button","op");b.type="button";
+  var k=el("span","k","ABC".charAt(i));k.setAttribute("aria-hidden","true");
+  b.appendChild(k);b.appendChild(el("span",null,t));
+  b.addEventListener("click",function(){
+   if(hecho)return;hecho=true;var ok=i===c;
+   bs.forEach(function(x,j){
+    x.setAttribute("aria-disabled","true");
+    if(j===c){x.classList.add("ok");x.appendChild(el("span","m","✓ Correcta"))}
+    else if(j===i){x.classList.add("mal");x.appendChild(el("span","m","Tu respuesta"))}
+   });
+   alElegir(ok);
+  });
+  bs.push(b);cont.appendChild(b);
+ });
+}
+function fb(box,ok,correcta,pista){
+ box.innerHTML="";
+ box.appendChild(el("b",null,ok?"¡Muy bien!":"Casi. Mira esta pista y sigue."));
+ if(!ok)box.appendChild(document.createTextNode("La respuesta correcta es «"+correcta+"». "+pista));
+}
+
+/* ---------- Bolt 003: datos de muestra (todo provisional) ---------- */
+var PUNTO={ctx:"punto",base:0,total:5,qs:[
+ {t:"¿Qué hora marcaban las manecillas del reloj de la plaza?",o:["Las 3:17","Las 3:07","Las 4:17"],c:0,p:"Mateo se fija en la hora: «las 3:17»."},
+ {t:"¿Qué decía la frase del sobre?",o:["Si quieres la respuesta, busca en la biblioteca","Si buscas la respuesta, mira donde el tiempo termina","El reloj volverá a detenerse a las 3:17"],c:1,p:"La frase estaba escrita con tinta plateada."},
+ {t:"¿Por qué Lucía dice «Alguien quiere que lo notemos»?",o:["Porque el reloj estaba roto","Porque quería ir a la biblioteca","Porque cree que el reloj detenido es un mensaje dejado a propósito"],c:2,p:"Lucía ve el reloj y el sobre como señales puestas para ellos.",b:true},
+ {t:"¿Qué relación sugiere el texto entre el reloj y la biblioteca?",o:["Los dos están en la plaza","Las 3:17 es la hora en que, un año antes, desapareció el libro más antiguo","Los dos cerraron hace un año"],c:1,p:"El reloj marca la misma hora de aquel día.",b:true},
+ {t:"¿De qué trata principalmente el fragmento?",o:["De un niño que llega tarde al colegio","De la historia de una biblioteca antigua","De dos amigos que encuentran una pista misteriosa ligada a un reloj detenido"],c:2,p:"Piensa en lo que une todo el fragmento: el reloj, el sobre y la frase.",b:true}
+]};
+var PAS=["Lola era una luciérnaga","que vivía junto a un río.","Cada noche encendía su luz","para guiar a las hormigas","que volvían tarde a casa.","Una noche, la lluvia casi","apagó su luz, pero Lola","siguió brillando, bajito."];
+var LECC={ctx:"leccion",base:5,total:10,qs:[
+ {t:"¿Dónde vivía Lola?",o:["En una cueva","Junto a un río","En un jardín grande"],c:1,p:"Mira el segundo renglón.",b:true},
+ {t:"¿Para quién encendía su luz cada noche?",o:["Para los grillos","Para las hormigas","Para los pájaros"],c:1,p:"Era para guiar a las que volvían tarde a casa.",b:true},
+ {t:"¿Qué pasó una noche?",o:["La lluvia casi apagó su luz","Lola se fue del río","Las hormigas se perdieron para siempre"],c:0,p:"Fíjate en el renglón que empieza con «Una noche».",b:true},
+ {t:"¿Por qué Lola siguió brillando, aunque fuera «bajito»?",o:["Porque estaba enojada con la lluvia","Porque quería dormir","Porque las hormigas todavía necesitaban su luz"],c:2,p:"Piensa para qué encendía su luz cada noche.",b:true},
+ {t:"¿De qué trata el texto?",o:["De cómo llueve en un río","De una luciérnaga que sigue ayudando aunque le cuesta","De cómo viven las hormigas"],c:1,p:"Busca lo que Lola hace de principio a fin.",b:true}
+]};
+var RONDAS=[
+ {a:PAS[0],b:PAS[1],o:["Cada","que","para"],c:1},
+ {a:PAS[2],b:PAS[3],o:["que","apagó","para"],c:2},
+ {a:PAS[4],b:PAS[5],o:["Una","siguió","Cada"],c:0}
+];
+var NODOS=[
+ {n:"Luciérnaga",e:"hecha",dx:-30},
+ {n:"Encuentra tu renglón",e:"actual",dx:30},
+ {n:"Dedo y lápiz",e:"bloq",dx:0},
+ {n:"Capítulo guiado",e:"bloq",dx:-30},
+ {n:"Repaso de la unidad",e:"repaso",dx:0}
+];
+
+/* ---------- Mini test (punto de partida y lección) ---------- */
+var T=null,ULT=null;
+function initTest(set){T={set:set,i:0,ac:0};pintaTest()}
+function pintaTest(){
+ var S=T.set,q=S.qs[T.i],n=S.qs.length,box=$("test-cuerpo");box.innerHTML="";
+ setBar((S.base+T.i)/S.total,"Pregunta "+(T.i+1)+" de "+n);
+ var h=el("h2","q",q.t);h.tabIndex=-1;box.appendChild(h);
+ var ops=el("div","opciones");ops.setAttribute("role","group");ops.setAttribute("aria-label","Opciones de respuesta");box.appendChild(ops);
+ var f=el("div","fb");f.setAttribute("role","status");box.appendChild(f);
+ var sig=el("button","btn pri",T.i<n-1?"Siguiente":"Terminar");sig.type="button";sig.hidden=true;box.appendChild(sig);
+ if(q.b)box.appendChild(el("p","draft","✎ Pregunta en borrador de la maqueta, por revisar (P-04)."));
+ opciones(ops,q.o,q.c,function(ok){if(ok)T.ac++;fb(f,ok,q.o[q.c],q.p);sig.hidden=false;sig.focus()});
+ sig.addEventListener("click",function(){T.i++;if(T.i<n)pintaTest();else finTest()});
+ h.focus({preventScroll:true});
+}
+function finTest(){
+ ULT={ac:T.ac,n:T.set.qs.length};
+ var c=T.set.ctx;
+ if(c==="punto")go("cierre");
+ else if(c==="lector")go(L.modo==="auto"?"res-auto":"res-manual");
+ else go(T.ac>=3?"res-juego":"repetir");
+}
+
+/* ---------- Juego de ejemplo: Encuentra tu renglón ---------- */
+var J=null;
+function initJuego(){J={r:0};pintaJuego()}
+function pintaJuego(){
+ var R=RONDAS[J.r],box=$("juego-cuerpo"),prim=R.b.split(" ")[0];box.innerHTML="";
+ setBar((1+J.r)/10,"Ronda "+(J.r+1)+" de 3");
+ var h=el("h2",null,"Ronda "+(J.r+1)+" de 3");h.tabIndex=-1;box.appendChild(h);
+ box.appendChild(el("p","lead","Lee el renglón de arriba hasta el punto rojo. Luego elige con qué palabra empieza el de abajo."));
+ var a=el("div","renglon",R.a);a.appendChild(el("span","dot"));a.lastChild.setAttribute("aria-hidden","true");box.appendChild(a);
+ var b=el("div","renglon oculto","▒▒▒▒▒ ▒▒▒▒▒▒ ▒▒▒▒");b.setAttribute("aria-label","Renglón oculto");box.appendChild(b);
+ var ops=el("div","opciones");ops.setAttribute("role","group");ops.setAttribute("aria-label","Primera palabra del renglón de abajo");box.appendChild(ops);
+ var f=el("div","fb");f.setAttribute("role","status");box.appendChild(f);
+ var ult=J.r===RONDAS.length-1;
+ var sig=el("button","btn pri",ult?"Ver el pasaje":"Siguiente ronda");sig.type="button";sig.hidden=true;box.appendChild(sig);
+ opciones(ops,R.o,R.c,function(ok){
+  b.className="renglon";b.removeAttribute("aria-label");b.textContent="";
+  var m=el("mark",null,prim);b.appendChild(m);b.appendChild(document.createTextNode(R.b.slice(prim.length)));
+  fb(f,ok,prim,"Mira otra vez cómo empieza el renglón de abajo.");sig.hidden=false;sig.focus();
+ });
+ sig.addEventListener("click",function(){if(ult)pintaPasaje();else{J.r++;pintaJuego()}});
+ h.focus({preventScroll:true});
+}
+function pintaPasaje(){
+ var box=$("juego-cuerpo");box.innerHTML="";setBar(0.4,"Pasaje completo");
+ var h=el("h2",null,"El pasaje completo");h.tabIndex=-1;box.appendChild(h);
+ box.appendChild(el("p","lead","Léelo una vez. En el mini test no podrás volver a verlo."));
+ var p=el("div","pasaje");PAS.forEach(function(l,i){var r=el("div","renglon",l);if(i%2===0){var d=el("span","dot");d.setAttribute("aria-hidden","true");r.appendChild(d)}p.appendChild(r)});
+ box.appendChild(p);
+ var s=el("button","btn pri","Ir al mini test");s.type="button";s.addEventListener("click",function(){go("minitest")});box.appendChild(s);
+ h.focus({preventScroll:true});
+}
+
+/* ---------- Ruta ---------- */
+function pintaRuta(){
+ var c=$("camino");c.innerHTML="";
+ NODOS.forEach(function(n,i){
+  var row=el("div","nrow");row.style.setProperty("--dx",n.dx+"px");
+  var b=el("button","nodo "+n.e);b.type="button";
+  var ic={hecha:"✓",actual:"▶",bloq:"🔒",repaso:"🏆"}[n.e];
+  var cc=el("span","c",ic);cc.setAttribute("aria-hidden","true");b.appendChild(cc);
+  b.appendChild(el("span","t",n.n));
+  var e=el("span","e"),est;
+  if(n.e==="hecha"){var s=el("span","s","★★★");s.setAttribute("aria-hidden","true");e.appendChild(el("span",null,"Hecha "));e.appendChild(s);est="hecha, 3 de 3 estrellas"}
+  else if(n.e==="actual"){e.textContent="Actual";est="la lección actual"}
+  else if(n.e==="repaso"){e.textContent="Repaso · bloqueado";est="repaso de la unidad, bloqueado"}
+  else{e.textContent="Bloqueada";est="bloqueada"}
+  b.appendChild(e);
+  b.setAttribute("aria-label",(n.e==="repaso"?"":"Lección "+(i+1)+", ")+n.n+", "+est);
+  if(n.e==="bloq"||n.e==="repaso")b.setAttribute("aria-disabled","true");
+  b.addEventListener("click",function(){
+   if(n.e==="actual")go("expl");
+   else if(n.e==="hecha")toast("Ya completaste esta lección. En la app podrás repetirla cuando quieras.");
+   else toast(n.e==="repaso"?"Termina las lecciones de la unidad para abrir el repaso.":"Termina la lección anterior para abrir esta.");
+  });
+  row.appendChild(b);
+  if(n.e==="actual"){var sl=el("div","safy-lado");sl.setAttribute("aria-hidden","true");sl.innerHTML=safy("saludo");sl.appendChild(el("span","burb","¡Esta es la tuya!"));row.appendChild(sl)}
+  c.appendChild(row);
+ });
+}
+$("u0").addEventListener("click",function(){var d=$("u0d"),x=d.hidden;d.hidden=!x;$("u0").setAttribute("aria-expanded",String(x))});
+
+/* ---------- Cronómetro de la lectura de prueba (sin PPM) ---------- */
+var tmr=null,t0=0;
+function pad(n){return (n<10?"0":"")+n}
+function pintaCrono(){var s=Math.floor((Date.now()-t0)/1000);$("crono").textContent=pad(Math.floor(s/60))+":"+pad(s%60)}
+function detener(){if(tmr){clearInterval(tmr);tmr=null}}
+function iniciaCrono(){detener();t0=Date.now();pintaCrono();tmr=setInterval(pintaCrono,500)}
+$("termine").addEventListener("click",function(){detener();go("preguntas")});
+
+/* ---------- Salir con confirmación ---------- */
+var PUNTO_P=["lectura","preguntas"],LECC_P=["expl","juego","minitest","lector","testlector"],pantalla="bienvenida";
+$("lx").addEventListener("click",function(){
+ var p=PUNTO_P.indexOf(pantalla)>=0;
+ if(pantalla==="lector")pausar();
+ $("ov-p").textContent=p?"La lectura de prueba se reinicia.":(pantalla==="lector"?"La lectura se reinicia.":"Esta lección se reinicia.");
+ $("ov-si").dataset.dest=p?"creado":"ruta";
+ $("ov").hidden=false;$("ov-no").focus();
+});
+function cierraOv(){$("ov").hidden=true;$("lx").focus()}
+$("ov-no").addEventListener("click",cierraOv);
+$("ov-si").addEventListener("click",function(){var d=$("ov-si").dataset.dest;$("ov").hidden=true;go(d)});
+$("ov").addEventListener("keydown",function(e){
+ if(e.key==="Escape"){cierraOv();return}
+ if(e.key==="Tab"){var a=[$("ov-no"),$("ov-si")],i=a.indexOf(document.activeElement);e.preventDefault();a[(i+(e.shiftKey?-1:1)+2)%2].focus()}
+});
+
+/* ---------- Panel de revisión ---------- */
+function panel(abrir){$("panel").hidden=!abrir;$("mp").setAttribute("aria-expanded",String(abrir))}
+$("mp").addEventListener("click",function(){panel($("panel").hidden)});
+document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!$("panel").hidden){panel(false);$("mp").focus()}});
+document.addEventListener("click",function(e){if(e.target.closest("#panel [data-go]"))panel(false)});
+
+/* ---------- Bolt 004: lector (DEMOSTRACIÓN de la propuesta P-09; no es el motor) ----------
+   Los grupos están escritos a mano (salto 2) siguiendo motor-lector.md, secciones 2.1 a 2.5.
+   Cada elemento de PARR es un párrafo; cada texto, un grupo. */
+var PARR=[
+ ["Mateo llegó","al colegio","con las zapatillas","empapadas","y una sola","idea","en la cabeza:","el reloj","de la plaza","se había","detenido","otra vez.","Pero esta","vez era distinto.","Las manecillas","marcaban las 3:17,","la misma","hora","en que, hacía","exactamente","un año,","la biblioteca","del barrio","se había","quedado","sin su libro","más antiguo."],
+ ["—No","es casualidad","—susurró Lucía,","su mejor","amiga,","mientras sacaba","una libreta","con la tapa","llena","de estrellas—.","Alguien quiere","que lo notemos."],
+ ["Los dos cruzaron","la plaza","corriendo.","Al pie del reloj,","medio","escondido","entre las hojas","mojadas,","brillaba","un sobre pequeño.","No tenía","remitente.","Solo una frase","escrita con tinta","plateada:","«Si buscas","la respuesta,","mira donde","el tiempo","termina»."],
+ ["Mateo y Lucía","se miraron.","Arriba,","el reloj dio","un chasquido,","como","si respirara."]
+];
+var GR=[];PARR.forEach(function(p,pi){p.forEach(function(t,k){GR.push({t:t,i:GR.length,p:pi,last:k===p.length-1})})});
+var FIN=/[.?!…][»"”—]*$/,FINR=/[.?!…:;][»"”—]*$/;
+var RLET={peq:40,nor:32,gra:26};
+function pesoPal(w){var n=w.replace(/[^0-9A-Za-zÁÉÍÓÚÜÑáéíóúüñ]/g,"").length;return n<=3?0.5:n<=8?1:n<=11?1.5:2}
+function pesoGr(t){return t.split(" ").reduce(function(s,w){return s+pesoPal(w)},0)}
+function largoLin(l){return l.reduce(function(s,gi){return s+GR[gi].t.length},0)+l.length-1}
+/* Composición fija de renglones (sección 2.4): depende solo del texto y de R, nunca del aparato */
+function componer(R){
+ R=Math.max(R,18);var lines=[],idx=0;
+ PARR.forEach(function(p,pi){
+  var ls=[],cur=[],len=0;
+  p.forEach(function(g,k){
+   var gi=idx++,add=(cur.length?1:0)+g.length;
+   if(cur.length&&len+add>R){ls.push(cur);cur=[];len=0;add=g.length}
+   cur.push(gi);len+=add;
+   if(k<p.length-1){var f=FINR.test(g)?0.6:(g.slice(-1)===","?0.7:2);if(len>=f*R){ls.push(cur);cur=[];len=0}}
+  });
+  if(cur.length)ls.push(cur);
+  if(ls.length>1){
+   var u=ls[ls.length-1],a=ls[ls.length-2];
+   if(largoLin(u)<0.35*R&&a.length>1){var mv=a[a.length-1];if(largoLin(u)+1+GR[mv].t.length<=R){a.pop();u.unshift(mv)}}
+  }
+  ls.forEach(function(l,j){lines.push({g:l,pp:j===0&&pi>0})});
+ });
+ return lines;
+}
+/* Reparto del tiempo (sección 2.5): la suma es siempre palabras ÷ PPM × 60 000 ms */
+function totalPalabras(){return GR.reduce(function(s,g){return s+g.t.split(" ").length},0)}
+function tiempos(ppm,lines){
+ var N=GR.length,med=GR.reduce(function(s,g){return s+pesoGr(g.t)},0)/N,finL={};
+ lines.forEach(function(l){finL[l.g[l.g.length-1]]=1});
+ var raw=GR.map(function(g,i){
+  var p=g.last?0.5:(FIN.test(g.t)?0.25:0);
+  if(finL[i]&&i<N-1)p+=0.1;
+  return (0.5+0.5*pesoGr(g.t)/med)*(1+p);
+ });
+ var s=raw.reduce(function(a,b){return a+b},0),tot=totalPalabras()/ppm*60000;
+ return raw.map(function(r){return r/s*tot});
+}
+var LECTOR={ctx:"lector",base:0,total:5,qs:PUNTO.qs};
+var L={est:"listo",modo:"manual",letra:"nor",ppm:200,i:0,acum:0,t0:0,due:0,rem:null,tick:null,tmo:null,lines:[],tiempos:[]};
+var ULTL=null;
+function fmtT(ms){var s=Math.floor(ms/1000);return pad(Math.floor(s/60))+":"+pad(s%60)}
+function tiempoMs(){return L.acum+(L.est==="leyendo"?Date.now()-L.t0:0)}
+function refresca(){setBar(L.i/GR.length,fmtT(tiempoMs()))}
+function lectorDetener(){clearInterval(L.tick);clearTimeout(L.tmo);L.tick=null;L.tmo=null}
+function pintaTexto(){
+ var c=$("lectura");c.querySelectorAll(".lin").forEach(function(e){e.remove()});
+ L.lines.forEach(function(l){
+  var d=el("div","lin"+(l.pp?" pp":""));
+  l.g.forEach(function(gi,k){if(k)d.appendChild(document.createTextNode(" "));var s=el("span","g",GR[gi].t);s.dataset.i=gi;d.appendChild(s)});
+  c.appendChild(d);
+ });
+ escala();posiciona();
+}
+/* El dispositivo solo cambia el tamaño de la letra, nunca la composición */
+function escala(){
+ var c=$("lectura");c.style.fontSize="20px";var w=0;
+ c.querySelectorAll(".lin").forEach(function(e){w=Math.max(w,e.offsetWidth)});
+ var px=w?20*c.clientWidth*0.98/w:20;px=Math.max(15,Math.min(30,px));
+ c.style.fontSize=(Math.round(px*10)/10)+"px";
+}
+function posiciona(){
+ var pt=$("punto");
+ if(L.est==="listo"||L.est==="fin"){pt.hidden=true;return}
+ var s=$("lectura").querySelector('.g[data-i="'+L.i+'"]');if(!s)return;
+ var cr=$("lectura").getBoundingClientRect(),r=s.getBoundingClientRect();
+ pt.hidden=false;pt.style.left=(r.left-cr.left+r.width/2)+"px";pt.style.top=(r.bottom-cr.top+2)+"px";
+}
+function aseguraVisible(){
+ var s=$("lectura").querySelector('.g[data-i="'+L.i+'"]');if(!s)return;
+ var r=s.getBoundingClientRect(),lim=$("lctl").getBoundingClientRect().top-40;
+ if(r.bottom>lim||r.top<90)window.scrollBy(0,r.top-160);
+}
+function btnL(cl,txt,fn){var b=el("button",cl,txt);b.type="button";b.addEventListener("click",fn);return b}
+function pintaCtl(enfoca){
+ var est=L.est,act=$("lact"),f=null,cfg=est==="listo"||est==="pausa";act.innerHTML="";
+ $("lcfg").hidden=!cfg;$("lvel").hidden=!(cfg&&L.modo==="auto");
+ document.querySelectorAll("#lcfg [data-modo]").forEach(function(b){b.setAttribute("aria-pressed",String(b.dataset.modo===L.modo))});
+ document.querySelectorAll("#lcfg [data-letra]").forEach(function(b){b.setAttribute("aria-pressed",String(b.dataset.letra===L.letra))});
+ $("vel").value=L.ppm;$("velo").textContent=L.ppm+" PPM";
+ $("lestado").textContent=L.modo==="auto"?"Velocidad configurada: "+L.ppm+" PPM (no es una medición)":"Modo manual: tú marcas el ritmo.";
+ if(est==="listo")act.appendChild(btnL("btn pri","Empezar a leer",empezar));
+ else if(est==="pausa"){f=btnL("btn pri","▶ Seguir",seguir);act.appendChild(btnL("btn sec mini","◀ Atrás",atras));act.appendChild(f)}
+ else if(est==="leyendo"){
+  act.appendChild(btnL("btn sec mini","◀ Atrás",atras));
+  var p=btnL("btn sec mini","⏸ Pausa",pausar);act.appendChild(p);f=p;
+  if(L.modo==="manual"){f=btnL("btn pri","Siguiente ▶",avanza);act.appendChild(f)}
+ }
+ if(enfoca&&f)f.focus();
+}
+function recompone(){L.lines=componer(RLET[L.letra]);L.tiempos=tiempos(L.ppm,L.lines);pintaTexto()}
+function initLector(){
+ lectorDetener();L.est="listo";L.i=0;L.acum=0;L.rem=null;
+ L.lines=componer(RLET[L.letra]);L.tiempos=tiempos(L.ppm,L.lines);
+ pintaTexto();pintaCtl(false);refresca();
+}
+function programa(ms){clearTimeout(L.tmo);L.due=Date.now()+ms;L.tmo=setTimeout(avanza,ms)}
+function empezar(){
+ L.est="leyendo";L.acum=0;L.t0=Date.now();L.rem=null;clearInterval(L.tick);L.tick=setInterval(refresca,250);
+ posiciona();pintaCtl(true);refresca();aseguraVisible();
+ if(L.modo==="auto")programa(L.tiempos[L.i]);
+}
+function pausar(){
+ if(L.est!=="leyendo")return;
+ L.acum+=Date.now()-L.t0;L.est="pausa";clearInterval(L.tick);clearTimeout(L.tmo);
+ L.rem=L.modo==="auto"?Math.max(0,L.due-Date.now()):null;
+ pintaCtl(true);refresca();
+}
+function seguir(){
+ if(L.est!=="pausa")return;
+ L.est="leyendo";L.t0=Date.now();clearInterval(L.tick);L.tick=setInterval(refresca,250);
+ if(L.modo==="auto")programa(L.rem!=null?L.rem:L.tiempos[L.i]);
+ L.rem=null;pintaCtl(true);refresca();
+}
+function avanza(){
+ if(L.est!=="leyendo")return;
+ if(L.i>=GR.length-1){terminar();return}
+ L.i++;posiciona();refresca();aseguraVisible();
+ if(L.modo==="auto")programa(L.tiempos[L.i]);
+}
+function atras(){
+ if(L.est==="pausa"&&L.i>0){L.i--;L.rem=null;posiciona();refresca();aseguraVisible();return}
+ if(L.est!=="leyendo"||L.i===0)return;
+ L.i--;posiciona();refresca();aseguraVisible();
+ if(L.modo==="auto")programa(L.tiempos[L.i]);
+}
+function terminar(){
+ L.acum=tiempoMs();L.est="fin";lectorDetener();ULTL={ms:L.acum,modo:L.modo,ppm:L.ppm};posiciona();go("testlector");
+}
+document.querySelectorAll("#lcfg [data-modo]").forEach(function(b){b.addEventListener("click",function(){L.modo=b.dataset.modo;L.rem=null;pintaCtl(false)})});
+document.querySelectorAll("#lcfg [data-letra]").forEach(function(b){b.addEventListener("click",function(){L.letra=b.dataset.letra;recompone();pintaCtl(false)})});
+$("vel").addEventListener("input",function(){L.ppm=+$("vel").value;L.tiempos=tiempos(L.ppm,L.lines);$("velo").textContent=L.ppm+" PPM";pintaCtl(false)});
+$("lectura").addEventListener("click",function(){if(L.est==="leyendo"&&L.modo==="manual")avanza()});
+document.addEventListener("keydown",function(e){
+ if(pantalla!=="lector"||!$("ov").hidden)return;
+ var tg=e.target&&e.target.tagName;
+ if(e.key==="ArrowRight"&&tg!=="INPUT"&&L.est==="leyendo"&&L.modo==="manual"){e.preventDefault();avanza();return}
+ if(e.key==="ArrowLeft"&&tg!=="INPUT"&&(L.est==="leyendo"||L.est==="pausa")){e.preventDefault();atras();return}
+ if(e.key===" "&&tg!=="BUTTON"&&tg!=="INPUT"){
+  if(L.est==="listo"){e.preventDefault();empezar()}
+  else if(L.est==="pausa"){e.preventDefault();seguir()}
+  else if(L.est==="leyendo"){e.preventDefault();if(L.modo==="manual")avanza();else pausar()}
+ }
+});
+document.addEventListener("visibilitychange",function(){if(document.hidden&&pantalla==="lector")pausar()});
+window.addEventListener("resize",function(){if(pantalla==="lector"){escala();posiciona()}});
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){if(pantalla==="lector"){escala();posiciona()}});
+
+/* ---------- Bolt 004: resultados (4 variantes, números de muestra) ---------- */
+function fila(card,k,v,big){var f=el("div","rfila");f.appendChild(el("span",null,k));f.appendChild(el("span","v"+(big?" big":""),v));card.appendChild(f)}
+function pintaRes(v){
+ var card=$("res-card"),chips=$("res-chips"),ac=4;card.innerHTML="";chips.innerHTML="";
+ $("res-safy").innerHTML=safy("celebrando");$("res-comp").textContent="";$("res-nota").textContent="";$("res-sig").textContent="Continuar";
+ var xp=15;
+ if(v==="juego"){ac=ULT&&ULT.ac>=3?ULT.ac:4;xp=10+(ac>=4?5:0)+(ac===5?5:0)}
+ $("t-res").textContent=v==="punto"?"Este es tu punto de partida":"¡Lección completa!";
+ fila(card,"Comprensión",ac+" de 5 ("+ac*20+" %)");
+ if(v==="manual"){
+  fila(card,"PPM efectiva","182",true);
+  card.appendChild(el("p","rcuenta","228 PPM × 80 % de comprensión"));
+  $("res-comp").textContent="▲ +12 frente a tu lectura anterior (170 PPM efectivas)";
+ }else if(v==="auto"){
+  fila(card,"Velocidad configurada",(ULTL&&ULTL.modo==="auto"?ULTL.ppm:L.ppm)+" PPM");
+  card.appendChild(el("p","rcuenta","No es una medición"));
+  $("res-nota").textContent="En automático no medimos tu velocidad. Para medirla, lee en manual.";
+ }else if(v==="punto"){
+  fila(card,"PPM efectiva","160",true);
+  card.appendChild(el("p","rcuenta","200 PPM × 80 % de comprensión"));
+  $("res-nota").textContent="Lo usaremos para ver cuánto avanzas. No hay notas malas.";
+  $("res-sig").textContent="Ir a mi ruta";
+ }else{
+  $("res-nota").textContent="En este juego no se mide la velocidad.";
+ }
+ if(v!=="punto"){chips.appendChild(el("span","chip","+"+xp+" XP"));if(v!=="juego")chips.appendChild(el("span","chip","🔥 Racha: 8 días"))}
+}
+
+/* ---------- Navegación por #hash simple ---------- */
+/* ---------- Bolt 005: logros, perfil, ajustes, respaldo (datos de muestra, no se guarda nada) ---------- */
+var TABP={ruta:"ruta",logros:"logros",perfil:"perfil","perfil-vacio":"perfil",ajustes:"perfil",respaldo:"perfil",privacidad:"perfil",borrar:"perfil"};
+var CFG={tema:"auto",letra:"nor",meta:5,genero:"mezclar",sonidos:false,recordar:true};
+var RESP={dias:16,fecha:"1 dic 2026"},HOY="17 dic 2026",masTarde=false,impDesde=false,focoBorrar=false;
+function perf(){return perfiles[elegido]||perfiles[0]}
+function slug(s){return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")||"perfil"}
+[["ruta","🏠","Ruta"],["logros","🏅","Logros"],["perfil","👤","Perfil"]].forEach(function(t){
+ document.querySelectorAll(".menu-lat").forEach(function(m){
+  var b=el("button","");b.type="button";b.dataset.tab=t[0];
+  var i=el("span","",t[1]);i.setAttribute("aria-hidden","true");b.appendChild(i);b.appendChild(document.createTextNode(" "+t[2]));m.appendChild(b)});
+});
+function marcaTab(n){var t=TABP[n];document.querySelectorAll("[data-tab]").forEach(function(b){if(b.dataset.tab===t)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")})}
+document.addEventListener("click",function(e){var t=e.target.closest("[data-tab]");if(t)go(t.dataset.tab)});
+
+/* Medallas (las de plan-tecnico.md, 6.6) */
+var MED=[
+ {i:"📖",n:"Primera lectura",d:"Termina tu primera lectura.",g:"10 dic",ok:function(p){return p.x>0}},
+ {i:"⚡",n:"Rápido y claro",d:"Llega a 300 PPM con 80 % de comprensión o más.",ok:function(){return false}},
+ {i:"🔥",n:"Racha de 3 días",d:"Lee 3 días seguidos.",g:"12 dic",ok:function(p){return p.r>=3}},
+ {i:"🌋",n:"Racha de 7 días",d:"Lee 7 días seguidos.",g:"16 dic",ok:function(p){return p.r>=7}},
+ {i:"🧭",n:"Leí sin ayuda",d:"Termina una lectura sin el punto rojo.",ok:function(){return false}},
+ {i:"🎯",n:"Comprensión perfecta",d:"Responde bien las 5 preguntas.",g:"14 dic",ok:function(p){return p.x>=100}},
+ {i:"🏁",n:"Unidad completada",d:"Termina todas las lecciones de una unidad.",ok:function(){return false}},
+ {i:"📈",n:"Mejora del 20 %",d:"Supera en un 20 % tu PPM efectiva del punto de partida.",ok:function(){return false}}
+];
+function pintaLogros(){
+ var p=perf(),ul=$("medallas"),n=0;ul.innerHTML="";
+ MED.forEach(function(m){
+  var ok=m.ok(p);if(ok)n++;
+  var li=el("li","med"+(ok?"":" no"));
+  var ic=el("span","mi",m.i);ic.setAttribute("aria-hidden","true");
+  li.appendChild(ic);li.appendChild(el("b","",m.n));li.appendChild(el("small","",m.d));
+  li.appendChild(el("span","est",ok?"✓ Ganada el "+m.g:"Aún no"));ul.appendChild(li);
+ });
+ $("logros-n").textContent=n+" de "+MED.length+" medallas";
+}
+
+/* Evolución: PPM efectiva (= PPM × comprensión) y la comprensión de cada lectura; nunca la velocidad sola */
+var EVO=[{f:"6 dic (punto de partida)",e:160,c:80},{f:"8 dic",e:135,c:70},{f:"9 dic",e:150,c:75},{f:"11 dic",e:156,c:80},{f:"13 dic",e:150,c:75},{f:"14 dic",e:165,c:80},{f:"16 dic",e:170,c:80},{f:"17 dic",e:182,c:80}];
+function pintaPerfil(vacio){
+ var p=perf(),rm=p.r>0?p.r+5:0,hoy=p.x>0?3:0;
+ $("p-av").innerHTML=avSvg(p.a);$("t-perfil").textContent=p.n;
+ $("p-racha").textContent="🔥 "+p.r;$("p-racha").appendChild(el("small","","días de racha"));
+ $("p-max").textContent="🏆 "+rm;$("p-max").appendChild(el("small","","racha máxima"));
+ $("p-xp").textContent="⭐ "+p.x;$("p-xp").appendChild(el("small","","XP"));
+ $("p-meta").textContent=hoy+" de "+CFG.meta+" minutos";$("p-metab").style.width=Math.round(hoy/CFG.meta*100)+"%";
+ var n=(vacio||p.x===0)?0:Math.min(8,Math.ceil(p.x/30)),d=EVO.slice(EVO.length-n);
+ $("evo-vacio").hidden=n>0;$("evo-box").hidden=n===0;
+ var g=$("evo"),gc=$("evo-c"),tb=$("evo-t");g.innerHTML="";gc.innerHTML="";tb.innerHTML="";
+ g.setAttribute("aria-label","Gráfico de barras con tus últimas "+n+" lecturas: PPM efectiva y comprensión. Los datos están en la tabla de abajo.");
+ d.forEach(function(r){
+  var c=el("div","col");c.setAttribute("aria-hidden","true");c.appendChild(el("span","",String(r.e)));
+  var b=el("i");b.style.height=(r.e/220*100)+"%";c.appendChild(b);g.appendChild(c);
+  gc.appendChild(el("span","",r.c+" %"));
+  var tr=el("tr");tr.appendChild(el("td","",r.f));tr.appendChild(el("td","",r.c+" %"));tr.appendChild(el("td","",String(r.e)));tb.appendChild(tr);
+ });
+}
+function ultTexto(){return perf().x===0?"Nunca":(RESP.dias===0?"Hoy, "+HOY:RESP.fecha+" (hace "+RESP.dias+" días)")}
+
+/* Ajustes */
+function aplicaTema(t){CFG.tema=t;var d=t==="oscuro"||(t==="auto"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.classList.toggle("dark",d);$("dk").setAttribute("aria-pressed",String(d))}
+function aplicaMeta(){var h=3;$("meta-s").textContent=h+"/"+CFG.meta;$("meta-a").textContent=h+" de "+CFG.meta+" minutos";$("meta-b").style.width=Math.round(h/CFG.meta*100)+"%"}
+function pintaSeg(k){document.querySelectorAll('[data-seg="'+k+'"]').forEach(function(b){b.setAttribute("aria-pressed",String(String(CFG[k])===b.dataset.v))})}
+function aplicaCfg(k,v){
+ if(k==="meta")v=+v;CFG[k]=v;
+ if(k==="tema")aplicaTema(v);
+ if(k==="letra"){L.letra=v;document.body.style.fontSize={peq:"15px",nor:"17px",gra:"20px"}[v]}
+ if(k==="meta")aplicaMeta();
+ pintaSeg(k);
+}
+document.querySelectorAll("[data-seg]").forEach(function(b){b.addEventListener("click",function(){aplicaCfg(b.dataset.seg,b.dataset.v)})});
+$("gen").addEventListener("change",function(){CFG.genero=$("gen").value});
+$("sonidos").addEventListener("change",function(){CFG.sonidos=$("sonidos").checked});
+$("recordar").addEventListener("change",function(){CFG.recordar=$("recordar").checked});
+function pintaAjustes(){
+ ["tema","letra","meta"].forEach(pintaSeg);
+ $("gen").value=CFG.genero;$("sonidos").checked=CFG.sonidos;$("recordar").checked=CFG.recordar;$("a-ult").textContent=ultTexto();
+}
+
+/* Respaldo */
+function pintaResp(){
+ var p=perf(),todos=document.querySelector("input[name=quien]:checked").value==="todos";
+ $("r-ult").textContent=ultTexto();
+ $("q-este").textContent="Solo este perfil ("+p.n+")";$("q-todos").textContent="Todos los perfiles de este equipo ("+perfiles.length+")";
+ $("r-nombre").textContent="lectura-respaldo-"+(todos?"todos":slug(p.n))+"-2026-12-17.json";
+}
+document.querySelectorAll("input[name=quien]").forEach(function(r){r.addEventListener("change",pintaResp)});
+$("r-guardar").addEventListener("click",function(){RESP.dias=0;RESP.fecha=HOY;pintaResp();toast("Maqueta: no se descargó nada. Se marcó el respaldo de hoy.")});
+$("r-imp").addEventListener("click",function(){impDesde=true});
+$("rec-no").addEventListener("click",function(){masTarde=true;$("rec").hidden=true;toast("Te lo recordamos otro día.")});
+function pintaRec(){
+ var v=CFG.recordar&&!masTarde&&RESP.dias>14&&perf().x>0;$("rec").hidden=!v;
+ if(v)$("rec-p").textContent="Hace "+RESP.dias+" días que no guardas tu progreso en un archivo. Así lo proteges si cambias de celular o se borran los datos del navegador.";
+}
+
+/* Borrar perfil: dos pasos (aviso y escribir el apodo) */
+function abreBo(){
+ var p=perf();$("bo-t").textContent="¿Borrar el perfil de "+p.n+"?";
+ $("bo-1").hidden=false;$("bo-2").hidden=true;$("bo-in").value="";$("bo-del").disabled=true;$("bo-ap").textContent=p.n;
+ $("bo").hidden=false;$("bo-c1").focus();
+}
+function cierraBo(){$("bo").hidden=true;focoBorrar=true;go("ajustes")}
+$("bo-c1").addEventListener("click",cierraBo);
+$("bo-c2").addEventListener("click",cierraBo);
+$("bo-r").addEventListener("click",function(){$("bo").hidden=true;go("respaldo")});
+$("bo-sig").addEventListener("click",function(){$("bo-1").hidden=true;$("bo-2").hidden=false;$("bo-t").textContent="Escribe el apodo para confirmar";$("bo-in").focus()});
+$("bo-in").addEventListener("input",function(){$("bo-del").disabled=$("bo-in").value.trim().toLowerCase()!==perf().n.toLowerCase()});
+$("bo-del").addEventListener("click",function(){$("bo").hidden=true;go("elegir");toast("Maqueta: no se borró nada. En la app real este perfil ya no existiría.")});
+$("bo").addEventListener("keydown",function(e){
+ if(e.key==="Escape"){cierraBo();return}
+ if(e.key==="Tab"){
+  var a=[].slice.call($("bo").querySelectorAll("button,input")).filter(function(x){return !x.disabled&&!x.closest("[hidden]")});
+  var i=a.indexOf(document.activeElement);e.preventDefault();a[(i+(e.shiftKey?-1:1)+a.length)%a.length].focus();
+ }
+});
+
+var PANT=["bienvenida","crear","creado","elegir","importar","punto","lectura","preguntas","cierre","ruta","expl","juego","minitest","repetir","lector","testlector","res-manual","res-auto","res-punto","res-juego","logros","perfil","perfil-vacio","ajustes","respaldo","privacidad","borrar"];
+var SEC={preguntas:"test",minitest:"test",testlector:"test","res-manual":"resultados","res-auto":"resultados","res-punto":"resultados","res-juego":"resultados","perfil-vacio":"perfil",borrar:"ajustes"};
+function go(n){if(location.hash==="#"+n)show(n);else location.hash=n}
+function show(n){
+ if(PANT.indexOf(n)<0)n="bienvenida";
+ detener();pantalla=n;
+ var sec=SEC[n]||n;
+ document.querySelectorAll(".screen").forEach(function(s){s.classList.toggle("on",s.id==="s-"+sec)});
+ var enLeccion=PUNTO_P.indexOf(n)>=0||LECC_P.indexOf(n)>=0;
+ document.body.classList.toggle("leccion",enLeccion);
+ document.body.classList.toggle("ancha",!!TABP[n]);
+ document.body.classList.toggle("enruta",!!TABP[n]);
+ marcaTab(n);
+ if(n!=="importar")impDesde=false;
+ if(n==="importar")$("imp-back").dataset.go=impDesde?"respaldo":"bienvenida";
+ if(n!=="borrar")$("bo").hidden=true;
+ document.querySelectorAll(".rev [data-go]").forEach(function(b){if(b.dataset.go===n)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
+ if(n==="elegir"){pintaLista();$("nota-elegir").hidden=true;$("ir-ruta").hidden=true}
+ if(n==="creado")pintaCreado();
+ if(n==="ruta"){pintaRuta();pintaRec()}
+ if(n==="logros")pintaLogros();
+ if(n==="perfil"||n==="perfil-vacio")pintaPerfil(n==="perfil-vacio");
+ if(n==="ajustes"||n==="borrar")pintaAjustes();
+ if(n==="respaldo")pintaResp();
+ if(n==="lectura"){setBar(null,"Lectura de prueba");iniciaCrono()}
+ if(n==="preguntas")initTest(PUNTO);
+ if(n==="minitest")initTest(LECC);
+ if(n==="expl")setBar(0,"Explicación");
+ if(n==="juego")initJuego();
+ document.body.classList.toggle("enlector",n==="lector");
+ if(n==="lector")initLector();else lectorDetener();
+ if(n==="testlector")initTest(LECTOR);
+ if(n.indexOf("res-")===0)pintaRes(n.slice(4));
+ if(n==="repetir"){var r=ULT&&ULT.ac<3?ULT.ac:2;$("rep-ac").textContent="Aciertos: "+r+" de 5"}
+ window.scrollTo(0,0);
+ if(n!=="preguntas"&&n!=="minitest"&&n!=="juego"&&n!=="testlector"&&n!=="borrar"){
+  var h=document.querySelector("#s-"+sec+" h1,#s-"+sec+" h2");
+  if(h){h.tabIndex=-1;h.focus({preventScroll:true})}
+ }
+ if(n==="borrar")abreBo();
+ if(n==="ajustes"&&focoBorrar){focoBorrar=false;$("a-borrar").focus()}
+}
+window.addEventListener("hashchange",function(){show(location.hash.slice(1))});
+document.addEventListener("click",function(e){var t=e.target.closest("[data-go]");if(t)go(t.dataset.go)});
+$("dk").addEventListener("click",function(){aplicaTema(document.documentElement.classList.contains("dark")?"claro":"oscuro");pintaSeg("tema")});
+if(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches){document.documentElement.classList.add("dark");$("dk").setAttribute("aria-pressed","true")}
+show(location.hash.slice(1));
+</script>
+</body>
+</html>

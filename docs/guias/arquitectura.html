@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TurboLetras: cómo funciona la app (arquitectura y tecnologías)</title>
+<meta name="description" content="Guía interactiva de la arquitectura y las tecnologías de TurboLetras: qué corre dónde, qué se guarda, qué sale del dispositivo y cómo se publica.">
+<style>
+:root{--primary:#6D3FD6;--primary-dark:#4F2AA8;--primary-ink:#fff;--accent:#0E8A7C;--text:#2A1B4D;--muted:#5B4B7A;--bg:#FAF7FF;--card:#fff;--border:#E3DAF5;--soft:#EEE7FB;--ok:#15803D;--ok-bg:#DCFCE7;--warn:#92400E;--warn-bg:#FEF3C7;--wip:#1D4ED8;--wip-bg:#DBEAFE;--focus:#0E8A7C}
+:root.dark{--primary:#A78BFA;--primary-dark:#7C5CE0;--primary-ink:#1E1147;--accent:#2DD4BF;--text:#E5E7EB;--muted:#B4BBC8;--bg:#111827;--card:#1F2937;--border:#374151;--soft:#273244;--ok:#4ADE80;--ok-bg:#14532D;--warn:#FCD34D;--warn-bg:#4A3A0A;--wip:#93C5FD;--wip-bg:#1E3A5F;--focus:#2DD4BF}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Segoe UI",system-ui,-apple-system,sans-serif;font-size:17px;line-height:1.55}
+header.top{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:2px solid var(--border);display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 14px}
+header.top b{color:var(--primary);font-size:18px;margin-right:auto}
+nav a,button.tema{font:inherit;font-weight:700;font-size:14px;color:var(--text);text-decoration:none;border:2px solid var(--border);background:var(--card);border-radius:12px;padding:6px 10px;min-height:40px;display:inline-flex;align-items:center;cursor:pointer}
+nav a:hover,button.tema:hover{background:var(--soft)}
+nav{display:flex;gap:6px;flex-wrap:wrap}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:4px solid var(--focus);outline-offset:2px}
+main{max-width:1040px;margin:0 auto;padding:16px 16px 80px}
+section{margin:40px 0;scroll-margin-top:90px}
+h1{font-size:34px;line-height:1.15;margin:16px 0 8px}
+h2{font-size:26px;line-height:1.2;margin:0 0 6px}
+h3{font-size:19px;margin:0 0 6px}
+.lead{color:var(--muted);font-size:19px;max-width:760px}
+.card{background:var(--card);border:2px solid var(--border);border-radius:18px;padding:16px;box-shadow:0 4px 0 var(--border)}
+.pill{display:inline-block;font-size:13px;font-weight:800;border-radius:99px;padding:2px 10px;margin:0 4px 4px 0}
+.hecho{background:var(--ok-bg);color:var(--ok)}
+.curso{background:var(--wip-bg);color:var(--wip)}
+.pend{background:var(--warn-bg);color:var(--warn)}
+.nota{background:var(--soft);border-radius:12px;padding:10px 14px;font-size:15px}
+/* mapa */
+.mapa{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:14px 0}
+.caja{font:inherit;text-align:left;color:var(--text);background:var(--card);border:2px solid var(--border);border-radius:16px;padding:12px;cursor:pointer;min-height:92px;display:block;width:100%;box-shadow:0 4px 0 var(--border)}
+.caja b{display:block;font-size:17px}
+.caja small{display:block;color:var(--muted);font-weight:600;font-size:14px;line-height:1.3;margin-top:2px}
+.caja[aria-pressed=true]{border-color:var(--primary);background:var(--soft);box-shadow:0 4px 0 var(--primary-dark)}
+.caja.rel{border-color:var(--accent);border-style:dashed}
+.caja.luz{border-color:var(--primary);background:var(--soft)}
+.zona{border:3px dashed var(--border);border-radius:22px;padding:12px;margin:12px 0}
+.zona>h3{margin:0 0 4px;font-size:16px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.fuera{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+#detalle{margin-top:6px}
+#detalle h3{font-size:22px}
+#detalle dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:10px 0 0}
+#detalle dt{font-weight:800;color:var(--muted)}
+#detalle dd{margin:0}
+/* tecnologías */
+.filtros{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.filtros button,.seg button,.btn{font:inherit;font-weight:800;border:2px solid var(--border);background:var(--card);color:var(--text);border-radius:12px;padding:8px 14px;min-height:44px;cursor:pointer}
+.filtros button[aria-pressed=true],.seg button[aria-pressed=true]{background:var(--primary);color:var(--primary-ink);border-color:var(--primary)}
+.btn.pri{background:var(--primary);color:var(--primary-ink);border-color:var(--primary)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.tabla-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px;min-width:640px}
+th,td{text-align:left;padding:8px 10px;border-bottom:2px solid var(--soft);vertical-align:top}
+th{color:var(--muted);font-weight:800;font-size:14px}
+/* simulador */
+.sim{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:14px;align-items:start}
+@media (max-width:760px){.sim{grid-template-columns:1fr}}
+.pasos{list-style:none;margin:0;padding:0;counter-reset:p}
+.pasos li{counter-increment:p}
+.pasos button{font:inherit;text-align:left;width:100%;color:var(--text);background:var(--card);border:2px solid var(--border);border-radius:14px;padding:8px 12px 8px 44px;margin:6px 0;cursor:pointer;min-height:48px;position:relative}
+.pasos button::before{content:counter(p);position:absolute;left:10px;top:8px;width:26px;height:26px;border-radius:50%;background:var(--soft);display:grid;place-items:center;font-weight:900;font-size:14px}
+.pasos button[aria-current=step]{border-color:var(--primary);background:var(--soft)}
+.pasos button[aria-current=step]::before{background:var(--primary);color:var(--primary-ink)}
+.ctl{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.chip{background:var(--soft);border-radius:99px;padding:2px 10px;font-weight:800;font-size:14px}
+/* línea */
+.linea{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.fase{font:inherit;text-align:left;color:var(--text);background:var(--card);border:2px solid var(--border);border-radius:14px;padding:10px;cursor:pointer;min-height:80px}
+.fase small{display:block;color:var(--muted);font-weight:600;font-size:13px;line-height:1.3}
+.fase[aria-pressed=true]{border-color:var(--primary);background:var(--soft)}
+details{background:var(--card);border:2px solid var(--border);border-radius:14px;padding:4px 14px;margin:8px 0}
+summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center}
+details p{margin:0 0 10px}
+.dato{display:grid;grid-template-columns:1fr auto;gap:4px 10px;font-size:15px}
+.dato span:nth-child(even){font-weight:800;color:var(--ok)}
+code{background:var(--soft);border-radius:6px;padding:1px 6px;font-size:.92em}
+footer{color:var(--muted);font-size:14px;margin-top:50px}
+@media (max-width:700px){header.top{position:static}section{scroll-margin-top:16px}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <b>TurboLetras · Cómo funciona</b>
+  <nav aria-label="Secciones">
+    <a href="#mapa">Mapa</a><a href="#dia">Un día de lectura</a><a href="#tec">Tecnologías</a><a href="#privacidad">Privacidad</a><a href="#publicar">Publicación</a><a href="#fases">Fases</a>
+  </nav>
+  <button class="tema" id="tema" type="button" aria-pressed="false">🌙 Oscuro</button>
+</header>
+<main>
+<h1>Cómo funcionará TurboLetras por dentro</h1>
+<p class="lead">Una app web instalable (PWA) <b>sin servidor</b>: todo corre en el navegador de quien la usa, y el progreso se guarda en su propio dispositivo. Esta guía es interactiva: toca las cajas, recorre los pasos y filtra la tabla.</p>
+<p class="nota"><b>Estado de hoy (2026-12-18):</b> existe la <b>base del proyecto</b> (Bolt 006: React, Vite, TypeScript y el arnés de pruebas). Todo lo demás de esta guía está <b>decidido y documentado</b>, pero se construye en las fases siguientes. Cada pieza lo indica con una etiqueta.</p>
+
+<section id="mapa">
+  <h2>1. El mapa: qué hay dentro y cómo se hablan las piezas</h2>
+  <p class="lead">Toca una caja para ver qué es, con quién habla y en qué fase se construye. Las cajas con borde punteado son las que se relacionan con la que elegiste.</p>
+  <div class="zona"><h3>En el dispositivo de la persona (navegador o app instalada)</h3>
+    <div class="mapa" id="mapa-cajas"></div>
+  </div>
+  <div class="fuera" id="mapa-fuera"></div>
+  <div class="card" id="detalle" aria-live="polite"></div>
+</section>
+
+<section id="dia">
+  <h2>2. Un día de lectura, paso a paso</h2>
+  <p class="lead">Sigue un recorrido típico y mira qué pieza trabaja en cada momento. Nada de esto necesita internet después de la primera carga.</p>
+  <div class="sim">
+    <ol class="pasos" id="pasos"></ol>
+    <div class="card" id="paso-detalle" aria-live="polite"></div>
+  </div>
+  <div class="ctl">
+    <button class="btn" id="ant" type="button">← Anterior</button>
+    <button class="btn pri" id="sig" type="button">Siguiente →</button>
+  </div>
+</section>
+
+<section id="tec">
+  <h2>3. Las tecnologías, en palabras simples</h2>
+  <p class="lead">Todas son gratuitas y de código abierto. Solo se instala lo que un Bolt realmente usa: por eso varias están «aprobadas» pero todavía sin instalar.</p>
+  <div class="filtros" role="group" aria-label="Filtrar tecnologías">
+    <button type="button" data-f="todas" aria-pressed="true">Todas</button>
+    <button type="button" data-f="uso" aria-pressed="false">En uso hoy</button>
+    <button type="button" data-f="pend" aria-pressed="false">Aún sin instalar</button>
+  </div>
+  <div class="tabla-wrap card"><table>
+    <thead><tr><th scope="col">Tecnología</th><th scope="col">Qué es</th><th scope="col">Para qué la usamos</th><th scope="col">Cuándo</th></tr></thead>
+    <tbody id="tec-filas"></tbody>
+  </table></div>
+  <p class="nota" style="margin-top:12px"><b>Lo que NO hay a propósito:</b> servidor, base de datos en la nube, cuentas con correo, contraseñas, analítica, anuncios, fuentes o scripts de otros sitios. Si alguien intenta añadir uno, el arnés lo detecta (ver la otra guía: «Cómo trabajamos»).</p>
+</section>
+
+<section id="privacidad">
+  <h2>4. Privacidad: qué se guarda y qué sale del dispositivo</h2>
+  <p class="lead">Regla no negociable: <b>no se recoge ningún dato personal y nada sale del dispositivo</b>. Tu progreso solo existe donde tú lo usas.</p>
+  <div class="card">
+    <div class="dato" id="datos"></div>
+  </div>
+  <h3 style="margin-top:18px">Preguntas frecuentes</h3>
+  <div id="faq"></div>
+</section>
+
+<section id="publicar">
+  <h2>5. Cómo llega la app a tu celular</h2>
+  <p class="lead">Un solo sitio, llamado <code>dev</code>. Cada Bolt cerrado se publica ahí. Toca un paso.</p>
+  <div class="mapa" id="pipe"></div>
+  <div class="card" id="pipe-detalle" aria-live="polite"></div>
+  <p class="nota" style="margin-top:12px"><b>Importante:</b> los datos de cada persona viven <b>en esa dirección (URL)</b>. Si el sitio cambiara de dirección, los usuarios no verían sus datos hasta importar su respaldo. Por eso el nombre definitivo (P-01) se fija <b>antes</b> del piloto.</p>
+</section>
+
+<section id="fases">
+  <h2>6. Cuándo se construye cada parte</h2>
+  <p class="lead">Las 10 fases de la hoja de ruta. Cada una termina con algo que se puede ver y probar.</p>
+  <div class="linea" id="linea"></div>
+  <div class="card" id="fase-detalle" style="margin-top:12px" aria-live="polite"></div>
+</section>
+
+<footer>Fuente: <code>docs/plan-tecnico.md</code>, <code>docs/decisiones.md</code> y <code>docs/roadmap.md</code>. Si algo cambia allí, esta guía se actualiza. Esta página no carga nada de otros sitios y no guarda datos.</footer>
+</main>
+
+<script>
+"use strict";
+/* ---------- utilidades ---------- */
+var $=function(i){return document.getElementById(i)};
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function pill(estado){var m={hecho:["hecho","Hecho"],curso:["curso","En curso"],pend:["pend","Pendiente"]}[estado];return el("span","pill "+m[0],m[1])}
+
+/* ---------- tema ---------- */
+function tema(d){document.documentElement.classList.toggle("dark",d);$("tema").setAttribute("aria-pressed",String(d));$("tema").textContent=d?"☀️ Claro":"🌙 Oscuro"}
+$("tema").addEventListener("click",function(){tema(!document.documentElement.classList.contains("dark"))});
+if(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)tema(true);
+
+/* ---------- 1. mapa ---------- */
+var CAJAS=[
+ {id:"pant",n:"Pantallas (React)",s:"Lo que ves y tocas",e:"curso",fase:"3 a 9",
+  que:"La interfaz. React dibuja las pantallas (bienvenida, ruta, lector, resultados, perfil…) a partir del estado. Es la única capa que el usuario ve.",
+  habla:["estado","motor","repo","cont"],nota:"Hoy existe solo la página «TurboLetras · En construcción». Las pantallas reales se construyen siguiendo la maqueta aprobada (27 pantallas)."},
+ {id:"estado",n:"Estado de la interfaz (Zustand)",s:"Lo que cambia varias veces por segundo",e:"pend",fase:"5",
+  que:"Una pequeña memoria compartida para el estado «vivo» del lector (qué grupo se muestra, si está en pausa, el cronómetro). Cambia muchas veces por segundo y no se guarda en disco.",
+  habla:["pant","motor"],nota:"Aprobada pero sin instalar: se añade con el motor del lector."},
+ {id:"motor",n:"Motor del lector (TypeScript puro)",s:"Agrupa palabras y mueve el punto rojo",e:"pend",fase:"5",
+  que:"La lógica del lector: agrupar palabras por peso visual, componer renglones, repartir el tiempo por grupo, calcular el PPM. Es TypeScript puro, sin React, y por eso se prueba sin navegador.",
+  habla:["pant","estado"],nota:"Antes de construirlo, Edson confirma P-09 (agrupación, punto y renglones)."},
+ {id:"serv",n:"Servicios puros (XP, racha, medallas)",s:"Reglas de negocio como funciones",e:"pend",fase:"7",
+  que:"Funciones que reciben el estado y una sesión y devuelven el nuevo estado: calcularXP, actualizarRacha, desbloquearSiguiente, evaluarMedallas. No tocan el disco, así se prueban al 100 %.",
+  habla:["repo"],nota:"Usan un reloj inyectado para poder probar cambios de día, semana y mes."},
+ {id:"repo",n:"Repositorio (RepositorioProgreso)",s:"La única puerta a los datos",e:"pend",fase:"4",
+  que:"Una interfaz: las pantallas nunca hablan con la base de datos directamente, solo con el repositorio (obtenerEstado, guardarSesion, exportarRespaldo…). Si algún día hubiera nube, se escribe otra implementación sin tocar las pantallas.",
+  habla:["pant","serv","dexie"],nota:"guardarSesion hace todo en una sola transacción: o se guarda completo o no se guarda nada."},
+ {id:"dexie",n:"Dexie / IndexedDB",s:"La base de datos del navegador",e:"pend",fase:"4",
+  que:"IndexedDB es una base de datos que ya trae el navegador; Dexie la hace cómoda. Guarda perfiles, progreso, sesiones, respuestas y medallas, con una versión de esquema y migraciones para no perder datos al actualizar.",
+  habla:["repo"],nota:"Los datos pertenecen a la dirección (origen) del sitio."},
+ {id:"cont",n:"Contenido estático",s:"Cursos, textos, preguntas y medallas",e:"pend",fase:"6 y 8",
+  que:"Todo el contenido viaja dentro de la app (archivos TypeScript o JSON). Así los textos de test son idénticos para todos y la app funciona sin conexión. Se carga por unidad para no inflar la descarga.",
+  habla:["pant"],nota:"Un script valida longitud, preguntas y equivalencia de los textos de test."},
+ {id:"sw",n:"Service Worker (PWA)",s:"Guarda la app para usarla sin internet",e:"pend",fase:"8 (Bolt 008)",
+  que:"Un pequeño programa del navegador que guarda en caché todos los archivos de la app. Gracias a él la app abre y funciona sin conexión, y avisa cuando hay una versión nueva.",
+  habla:["pant"],nota:"Instalar la app en el celular es recomendable (protege los datos en iPhone), pero no obligatorio."}
+];
+var FUERA=[
+ {n:"Cloudflare Pages",s:"Solo entrega los archivos de la app",que:"Un hosting gratuito de archivos estáticos. Entrega la app una vez (HTML, JavaScript, CSS y fuentes) y no recibe nada de vuelta: no tiene tus datos ni sabe quién eres.",fase:"8 (Bolt 008)",e:"pend"},
+ {n:"Archivo de respaldo (JSON)",s:"Tu progreso en un archivo que guardas tú",que:"Puedes exportar tu progreso a un archivo (con huella de integridad) y volver a importarlo en otro dispositivo. El archivo se genera y se lee en el navegador; al importarlo se valida con zod porque es una entrada no confiable.",fase:"4",e:"pend"}
+];
+var sel=null;
+function pintaMapa(){
+ var c=$("mapa-cajas");c.innerHTML="";
+ var rel=sel?(CAJAS.filter(function(x){return x.id===sel})[0].habla):[];
+ CAJAS.forEach(function(x){
+  var b=el("button","caja"+(rel.indexOf(x.id)>=0?" rel":""));b.type="button";b.setAttribute("aria-pressed",String(sel===x.id));
+  b.appendChild(el("b","",x.n));b.appendChild(el("small","",x.s));b.appendChild(pill(x.e));
+  b.addEventListener("click",function(){sel=x.id;pintaMapa();detalleCaja(x)});c.appendChild(b);
+ });
+ var f=$("mapa-fuera");f.innerHTML="";
+ FUERA.forEach(function(x){
+  var b=el("button","caja");b.type="button";b.appendChild(el("b","",x.n));b.appendChild(el("small","",x.s));b.appendChild(pill(x.e));
+  b.addEventListener("click",function(){sel=null;pintaMapa();detalleCaja(x,true)});f.appendChild(b);
+ });
+}
+function detalleCaja(x,fuera){
+ var d=$("detalle");d.innerHTML="";
+ d.appendChild(el("h3","",x.n));d.appendChild(el("p","",x.que));
+ var dl=el("dl");
+ function fila(k,v){dl.appendChild(el("dt","",k));dl.appendChild(el("dd","",v))}
+ fila("Se construye en","Fase "+x.fase);
+ if(x.habla)fila("Habla con",x.habla.map(function(i){return CAJAS.filter(function(c){return c.id===i})[0].n}).join(", "));
+ if(fuera)fila("Dónde vive","Fuera del código de la app");
+ if(x.nota)fila("Detalle",x.nota);
+ d.appendChild(dl);
+}
+pintaMapa();
+(function(){var d=$("detalle");d.appendChild(el("p","","Toca cualquier caja para ver su detalle."))})();
+
+/* ---------- 2. un día de lectura ---------- */
+var PASOS=[
+ {t:"Abres el link por primera vez",q:"Cloudflare Pages entrega los archivos de la app. El Service Worker los guarda en el dispositivo.",p:["Cloudflare Pages","Service Worker"],d:"Es la única vez que la app se descarga entera. Después, abre desde el dispositivo."},
+ {t:"Eliges tu perfil",q:"Las pantallas piden el estado al repositorio, que lo lee de IndexedDB. Un perfil es solo un apodo y un avatar, sin contraseña.",p:["Pantallas","Repositorio","Dexie / IndexedDB"],d:"Si IndexedDB falla, hay un modo de recuperación que nunca borra datos automáticamente."},
+ {t:"Abres el Juego del día",q:"Las pantallas toman el texto del contenido estático. El motor agrupa las palabras, compone los renglones y calcula dónde va el punto rojo.",p:["Pantallas","Contenido estático","Motor del lector"],d:"Todo se calcula en el dispositivo, sin pedir nada a nadie."},
+ {t:"Lees con el punto rojo",q:"El estado de la interfaz cambia varias veces por segundo (grupo actual, pausa, cronómetro). Esto no toca el disco.",p:["Estado de la interfaz","Motor del lector","Pantallas"],d:"Si cambias de pestaña, el lector se pausa solo."},
+ {t:"Respondes las preguntas",q:"Las pantallas comparan tus respuestas con las del contenido estático y calculan tu comprensión.",p:["Pantallas","Contenido estático"],d:"No hay texto libre que corregir: todas son de opción múltiple, así se corrige en el dispositivo."},
+ {t:"Se guarda la sesión",q:"El repositorio ejecuta guardarSesion en una sola transacción: guarda la sesión, los servicios puros calculan XP, racha, desbloqueos y medallas, y Dexie escribe todo junto.",p:["Repositorio","Servicios puros","Dexie / IndexedDB"],d:"Si algo falla a medias, no se guarda nada: el progreso nunca queda a medio escribir."},
+ {t:"Ves tus resultados",q:"Pantallas muestra la comprensión y la PPM efectiva (PPM × % de comprensión), más XP, racha y medallas.",p:["Pantallas"],d:"La velocidad nunca se muestra sin la comprensión. En modo automático, el PPM no es una medición."},
+ {t:"Guardas un respaldo (cuando quieras)",q:"El repositorio arma un archivo JSON con tu progreso y una huella SHA-256. Lo guardas tú donde prefieras.",p:["Repositorio","Archivo de respaldo (JSON)"],d:"Si cambias de celular, importas el archivo: se valida antes de escribir nada."}
+];
+var paso=0;
+function pintaPasos(){
+ var ol=$("pasos");ol.innerHTML="";
+ PASOS.forEach(function(x,i){
+  var li=el("li");var b=el("button","",x.t);b.type="button";if(i===paso)b.setAttribute("aria-current","step");
+  b.addEventListener("click",function(){paso=i;pintaPasos()});li.appendChild(b);ol.appendChild(li);
+ });
+ var p=PASOS[paso],d=$("paso-detalle");d.innerHTML="";
+ d.appendChild(el("h3","","Paso "+(paso+1)+" de "+PASOS.length+": "+p.t));
+ d.appendChild(el("p","",p.q));
+ var ch=el("div","chips");ch.setAttribute("aria-label","Piezas que participan");p.p.forEach(function(n){ch.appendChild(el("span","chip",n))});d.appendChild(ch);
+ d.appendChild(el("p","nota",p.d));
+ $("ant").disabled=paso===0;$("sig").disabled=paso===PASOS.length-1;
+ /* resalta las piezas del mapa */
+ document.querySelectorAll("#mapa-cajas .caja").forEach(function(b){var n=b.querySelector("b").textContent;b.classList.toggle("luz",p.p.indexOf(n)>=0)});
+}
+$("ant").addEventListener("click",function(){if(paso>0){paso--;pintaPasos()}});
+$("sig").addEventListener("click",function(){if(paso<PASOS.length-1){paso++;pintaPasos()}});
+pintaPasos();
+
+/* ---------- 3. tecnologías ---------- */
+var TEC=[
+ {n:"TypeScript",q:"JavaScript con tipos: avisa de errores antes de ejecutar.",u:"Todo el código. Evita errores en el cálculo de PPM, XP y racha.",f:"Hoy",e:"uso"},
+ {n:"React 18",q:"Biblioteca para construir pantallas a partir de piezas.",u:"La interfaz completa.",f:"Hoy",e:"uso"},
+ {n:"Vite",q:"Herramienta que arma y sirve la app mientras desarrollas.",u:"Servidor local (npm run dev) y la compilación a archivos estáticos.",f:"Hoy",e:"uso"},
+ {n:"Biome",q:"Revisor de estilo y errores comunes del código (un solo programa).",u:"Mantiene el código uniforme. Reemplaza a ESLint + Prettier.",f:"Hoy",e:"uso"},
+ {n:"Vitest",q:"Ejecutor de pruebas automáticas para la lógica.",u:"Pruebas del motor, XP, racha, respaldo y la guardia de privacidad.",f:"Hoy",e:"uso"},
+ {n:"Playwright",q:"Abre un navegador real y usa la app como una persona.",u:"Pruebas de flujos: crear perfil, recargar, usar sin conexión, exportar e importar.",f:"Hoy",e:"uso"},
+ {n:"React Router",q:"Maneja las «direcciones» internas de la app.",u:"Pocas rutas: perfiles, ruta del curso, lección, lector, resultados, ajustes.",f:"Con las pantallas reales (Bolt 007 en adelante)",e:"pend"},
+ {n:"CSS Modules + variables",q:"Estilos propios sin dependencias, con tema claro y oscuro.",u:"El sistema de diseño de la identidad aprobada (violeta con turquesa).",f:"Bolt 007",e:"pend"},
+ {n:"Zustand",q:"Memoria compartida mínima para la interfaz.",u:"El estado vivo del lector.",f:"Fase 5",e:"pend"},
+ {n:"Dexie (IndexedDB)",q:"Base de datos dentro del navegador, hecha cómoda.",u:"Perfiles, progreso, sesiones, respuestas y medallas, con migraciones.",f:"Fase 4",e:"pend"},
+ {n:"zod",q:"Validador de datos.",u:"Revisa el archivo de respaldo importado antes de escribir nada.",f:"Fase 4",e:"pend"},
+ {n:"vite-plugin-pwa (Workbox)",q:"Convierte el sitio en app instalable y offline.",u:"Manifest, Service Worker y avisos de nueva versión.",f:"Bolt 008",e:"pend"},
+ {n:"GitHub Actions",q:"Ejecuta las comprobaciones automáticamente.",u:"En cada Pull Request: npm run check y npm audit.",f:"Bolt 008",e:"pend"},
+ {n:"Cloudflare Pages",q:"Hosting gratuito de archivos estáticos.",u:"El sitio dev (una URL *.pages.dev).",f:"Bolt 008",e:"pend"},
+ {n:"Capacitor",q:"Empaqueta la misma web como app de Android e iOS.",u:"Opcional, solo si el piloto lo justifica.",f:"Fase 10",e:"pend"}
+];
+var filtro="todas";
+function pintaTec(){
+ var tb=$("tec-filas");tb.innerHTML="";
+ TEC.filter(function(x){return filtro==="todas"||x.e===filtro}).forEach(function(x){
+  var tr=el("tr");tr.appendChild(el("th","",x.n)).setAttribute("scope","row");
+  tr.appendChild(el("td","",x.q));tr.appendChild(el("td","",x.u));
+  var td=el("td");td.appendChild(el("span","pill "+(x.e==="uso"?"hecho":"pend"),x.e==="uso"?"En uso":"Sin instalar"));td.appendChild(document.createElement("br"));td.appendChild(document.createTextNode(x.f));tr.appendChild(td);tb.appendChild(tr);
+ });
+}
+document.querySelectorAll(".filtros button").forEach(function(b){b.addEventListener("click",function(){filtro=b.dataset.f;document.querySelectorAll(".filtros button").forEach(function(o){o.setAttribute("aria-pressed",String(o===b))});pintaTec()})});
+pintaTec();
+
+/* ---------- 4. privacidad ---------- */
+var DATOS=[["Tu apodo y tu avatar","Solo en tu dispositivo"],["Tu progreso, XP y racha","Solo en tu dispositivo"],["Tus lecturas y respuestas","Solo en tu dispositivo"],["Tus medallas","Solo en tu dispositivo"],["Tu correo, nombre real o contraseña","No se piden"],["Estadísticas de uso (analítica)","No existen"],["Errores enviados a terceros","No existen"],["Fuentes o scripts de otros sitios","No se cargan"]];
+var dd=$("datos");DATOS.forEach(function(x){dd.appendChild(el("span","",x[0]));dd.appendChild(el("span","",x[1]))});
+var FAQ=[
+ ["¿Necesito instalar la app?","No. Se puede usar desde el link en el navegador. Instalarla solo protege mejor tus datos (sobre todo en iPhone, donde Safari puede borrar los datos de sitios no instalados tras un tiempo sin uso). La protección real es el respaldo en archivo."],
+ ["¿Qué pasa si borro los datos del navegador?","Se borra tu progreso de ese dispositivo, porque vive ahí. Por eso existe el respaldo: exportas un archivo y lo importas para recuperarlo. La app te recuerda guardar uno cuando pasan 14 días."],
+ ["¿Y si cambio de celular?","Exportas tu progreso a un archivo en el celular viejo y lo importas en el nuevo. El archivo se revisa antes de usarlo; si está dañado, no se cambia nada."],
+ ["¿Por qué no hay cuentas ni sincronización automática?","Porque un servidor costaría dinero y dependería de un plan que podría pausarse. Es un proyecto de investigación sin fines de lucro: debe costar cero y no depender de nadie."],
+ ["¿Qué pasa si el sitio cambia de dirección?","IndexedDB pertenece a la dirección (URL) del sitio, así que los usuarios dejarían de ver sus datos hasta importar su respaldo. Por eso el nombre definitivo se fija antes del piloto."],
+ ["¿Cómo garantiza el proyecto que nada sale?","Hay una prueba automática permanente (la «guardia de privacidad») que falla si algún archivo de la app pide algo a otro sitio. Funciona hoy, en el Bolt 006."]
+];
+FAQ.forEach(function(x){var d=el("details");var s=el("summary","",x[0]);d.appendChild(s);d.appendChild(el("p","",x[1]));$("faq").appendChild(d)});
+
+/* ---------- 5. publicación ---------- */
+var PIPE=[
+ {n:"1. Rama del Bolt",q:"Cada Bolt se trabaja en su propia rama (por ejemplo bolt/006-base-y-arnes).",e:"curso"},
+ {n:"2. Pull Request",q:"Se pide fusionar la rama a main. Aquí se ve qué cambió.",e:"pend"},
+ {n:"3. CI: npm run check + npm audit",q:"GitHub Actions ejecuta tipos, formato, pruebas, compilación y pruebas de navegador. Sin verde no hay fusión.",e:"pend"},
+ {n:"4. Tu aprobación (checkpoint 2)",q:"Tú pruebas la experiencia y autorizas el cierre. Es la última barrera antes de que lo vea alguien más.",e:"hecho"},
+ {n:"5. Fusión a main",q:"El cambio entra a la rama principal.",e:"pend"},
+ {n:"6. Despliegue al sitio dev",q:"Cloudflare Pages publica automáticamente. Solo existe un entorno: dev. Si algo sale mal, se revierte la fusión o se vuelve a un despliegue anterior.",e:"pend"}
+];
+var ps=0;
+function pintaPipe(){
+ var c=$("pipe");c.innerHTML="";
+ PIPE.forEach(function(x,i){var b=el("button","caja");b.type="button";b.setAttribute("aria-pressed",String(i===ps));b.appendChild(el("b","",x.n));b.appendChild(pill(x.e));b.addEventListener("click",function(){ps=i;pintaPipe()});c.appendChild(b)});
+ var d=$("pipe-detalle");d.innerHTML="";d.appendChild(el("h3","",PIPE[ps].n));d.appendChild(el("p","",PIPE[ps].q));
+ if(ps>=1&&ps!==3)d.appendChild(el("p","nota","Disponible desde el Bolt 008 (GitHub y Cloudflare). Hasta entonces el repositorio es local y se prueba en tu computador."));
+ if(ps===0)d.appendChild(el("p","nota","Esto ya funciona: el repositorio local se creó en la rama bolt/006-base-y-arnes."));
+}
+pintaPipe();
+
+/* ---------- 6. fases ---------- */
+var FASES=[
+ ["1","Identidad","hecho","Nombre de trabajo, paleta violeta con turquesa, la mascota Safy y el lema «Lee mejor, jugando.».","Bolt 001"],
+ ["2","Maqueta navegable","hecho","27 pantallas que recorren todo el flujo: entrada, punto de partida, ruta, lección, lector, resultados, logros, perfil, ajustes, respaldo.","Bolts 002 a 005"],
+ ["3","Base y página de entrada","curso","Proyecto, arnés, diseño en código, PWA, GitHub, CI y despliegue. Termina con el link real.","Bolts 006 (en revisión), 007 y 008"],
+ ["4","Perfiles, datos y respaldo","pend","Crear, elegir y borrar perfiles que se conservan; exportar e importar el progreso.","Por planificar"],
+ ["5","Motor del lector","pend","El lector real con el punto rojo. Antes, Edson confirma P-09.","Por planificar"],
+ ["6","Unidades 0 y 1","pend","El primer ciclo real del curso, con mini test y nota mínima (P-08).","Por planificar"],
+ ["7","Gamificación","pend","XP, racha con día de gracia, medallas, mascota y celebraciones.","Por planificar"],
+ ["8","Unidades 2 y 3","pend","Regresiones y campo visual, incluidos los juegos de palabras incompletas.","Por planificar"],
+ ["9","Pulido y piloto","pend","Accesibilidad, aviso de privacidad, pruebas en Android, iOS y tablet, y piloto en Bolivia.","Por planificar"],
+ ["10","Versiones posteriores","pend","Unidades 4 a 8, reto final y juegos diferidos.","Por planificar"]
+];
+var fs=2;
+function pintaFases(){
+ var c=$("linea");c.innerHTML="";
+ FASES.forEach(function(x,i){var b=el("button","fase");b.type="button";b.setAttribute("aria-pressed",String(i===fs));b.appendChild(el("b","","Fase "+x[0]));b.appendChild(el("small","",x[1]));b.appendChild(pill(x[2]));b.addEventListener("click",function(){fs=i;pintaFases()});c.appendChild(b)});
+ var d=$("fase-detalle");d.innerHTML="";var x=FASES[fs];d.appendChild(el("h3","","Fase "+x[0]+": "+x[1]));d.appendChild(el("p","",x[3]));d.appendChild(el("p","nota","Bolts: "+x[4]));
+}
+pintaFases();
+</script>
+</body>
+</html>

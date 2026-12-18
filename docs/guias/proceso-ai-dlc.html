@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TurboLetras: cómo trabajamos (agentes, skills y arnés)</title>
+<meta name="description" content="Guía interactiva del método de trabajo de TurboLetras: Bolts, checkpoints, agentes, skills y el arnés de validación, con simulador y guardia de privacidad en vivo.">
+<style>
+:root{--primary:#6D3FD6;--primary-dark:#4F2AA8;--primary-ink:#fff;--accent:#0E8A7C;--text:#2A1B4D;--muted:#5B4B7A;--bg:#FAF7FF;--card:#fff;--border:#E3DAF5;--soft:#EEE7FB;--ok:#15803D;--ok-bg:#DCFCE7;--warn:#92400E;--warn-bg:#FEF3C7;--bad:#B91C1C;--bad-bg:#FEE2E2;--wip:#1D4ED8;--wip-bg:#DBEAFE;--focus:#0E8A7C}
+:root.dark{--primary:#A78BFA;--primary-dark:#7C5CE0;--primary-ink:#1E1147;--accent:#2DD4BF;--text:#E5E7EB;--muted:#B4BBC8;--bg:#111827;--card:#1F2937;--border:#374151;--soft:#273244;--ok:#4ADE80;--ok-bg:#14532D;--warn:#FCD34D;--warn-bg:#4A3A0A;--bad:#FCA5A5;--bad-bg:#4C1D1D;--wip:#93C5FD;--wip-bg:#1E3A5F;--focus:#2DD4BF}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Segoe UI",system-ui,-apple-system,sans-serif;font-size:17px;line-height:1.55}
+header.top{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:2px solid var(--border);display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 14px}
+header.top b{color:var(--primary);font-size:18px;margin-right:auto}
+nav{display:flex;gap:6px;flex-wrap:wrap}
+nav a,button.tema{font:inherit;font-weight:700;font-size:14px;color:var(--text);text-decoration:none;border:2px solid var(--border);background:var(--card);border-radius:12px;padding:6px 10px;min-height:40px;display:inline-flex;align-items:center;cursor:pointer}
+nav a:hover,button.tema:hover{background:var(--soft)}
+a:focus-visible,button:focus-visible,summary:focus-visible,textarea:focus-visible{outline:4px solid var(--focus);outline-offset:2px}
+main{max-width:1040px;margin:0 auto;padding:16px 16px 80px}
+section{margin:40px 0;scroll-margin-top:90px}
+h1{font-size:34px;line-height:1.15;margin:16px 0 8px}
+h2{font-size:26px;line-height:1.2;margin:0 0 6px}
+h3{font-size:19px;margin:0 0 6px}
+.lead{color:var(--muted);font-size:19px;max-width:780px}
+.card{background:var(--card);border:2px solid var(--border);border-radius:18px;padding:16px;box-shadow:0 4px 0 var(--border)}
+.nota{background:var(--soft);border-radius:12px;padding:10px 14px;font-size:15px}
+.pill{display:inline-block;font-size:13px;font-weight:800;border-radius:99px;padding:2px 10px;margin:0 4px 4px 0}
+.hecho{background:var(--ok-bg);color:var(--ok)}.pend{background:var(--warn-bg);color:var(--warn)}.curso{background:var(--wip-bg);color:var(--wip)}.mal{background:var(--bad-bg);color:var(--bad)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin:14px 0}
+.caja,.btn,.seg button{font:inherit;font-weight:800;color:var(--text);background:var(--card);border:2px solid var(--border);border-radius:14px;padding:10px 14px;min-height:44px;cursor:pointer;text-align:left}
+.caja{display:block;width:100%;box-shadow:0 4px 0 var(--border);min-height:84px;font-weight:600}
+.caja b{display:block;font-size:17px;font-weight:800}
+.caja small{display:block;color:var(--muted);font-size:14px;line-height:1.3;margin-top:2px}
+.caja[aria-pressed=true],.seg button[aria-pressed=true]{border-color:var(--primary);background:var(--soft)}
+.btn.pri{background:var(--primary);color:var(--primary-ink);border-color:var(--primary)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:10px 0 0}dt{font-weight:800;color:var(--muted)}dd{margin:0}
+.tabla-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px;min-width:600px}
+th,td{text-align:left;padding:8px 10px;border-bottom:2px solid var(--soft);vertical-align:top}
+th{color:var(--muted);font-weight:800;font-size:14px}
+td.c{text-align:center;font-size:18px}
+/* flujo del bolt */
+.flujo{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;counter-reset:f}
+.flujo li{counter-increment:f}
+.flujo button{font:inherit;color:var(--text);width:100%;text-align:left;background:var(--card);border:2px solid var(--border);border-radius:14px;padding:10px;min-height:96px;cursor:pointer;position:relative}
+.flujo button::before{content:counter(f);display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--soft);font-weight:900;font-size:14px;margin-bottom:4px}
+.flujo button.humano{border-color:var(--accent)}
+.flujo button[aria-current=step]{border-color:var(--primary);background:var(--soft)}
+.flujo button[aria-current=step]::before{background:var(--primary);color:var(--primary-ink)}
+.flujo small{display:block;color:var(--muted);font-size:13px;font-weight:600}
+/* arnés */
+.tuberia{display:grid;gap:8px;margin:12px 0}
+.etapa{display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:center;background:var(--card);border:2px solid var(--border);border-radius:14px;padding:8px 12px}
+.etapa .ico{font-size:20px;text-align:center}
+.etapa code{font-size:13px}
+.etapa.ok{border-color:var(--ok)}.etapa.fail{border-color:var(--bad);background:var(--bad-bg)}.etapa.skip{opacity:.8;border-style:dashed}
+.msg{font-family:ui-monospace,Consolas,monospace;font-size:14px;background:var(--soft);border-radius:10px;padding:10px 12px;overflow-wrap:anywhere;white-space:pre-wrap}
+code{background:var(--soft);border-radius:6px;padding:1px 6px;font-size:.92em}
+textarea{width:100%;min-height:150px;font-family:ui-monospace,Consolas,monospace;font-size:15px;color:var(--text);background:var(--card);border:2px solid var(--border);border-radius:14px;padding:10px;resize:vertical}
+.res{margin-top:10px}
+.res .hallazgo{background:var(--bad-bg);color:var(--bad);border-radius:10px;padding:8px 12px;margin:6px 0;font-weight:700}
+.res .limpio{background:var(--ok-bg);color:var(--ok);border-radius:10px;padding:8px 12px;font-weight:800}
+footer{color:var(--muted);font-size:14px;margin-top:50px}
+@media (max-width:700px){header.top{position:static}section{scroll-margin-top:16px}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <b>TurboLetras · Cómo trabajamos</b>
+  <nav aria-label="Secciones">
+    <a href="#metodo">Método</a><a href="#roles">Agentes</a><a href="#skills">Skills</a><a href="#arnes">Arnés</a><a href="#guardia">Guardia</a><a href="#estado">Bolt 006</a>
+  </nav>
+  <button class="tema" id="tema" type="button" aria-pressed="false">🌙 Oscuro</button>
+</header>
+<main>
+<h1>Cómo se construye TurboLetras con IA, sin perder el control</h1>
+<p class="lead">El proyecto usa el método <b>AI-DLC</b>: trabajo en <b>Bolts</b> cortos, con <b>dos puntos de decisión tuyos</b>, roles bien separados, procedimientos escritos (<b>skills</b>) y un <b>arnés</b> automático que decide si algo está listo. Todo es interactivo: toca los pasos, prueba el simulador y escribe en la guardia de privacidad.</p>
+<p class="nota"><b>Qué ya existe (Bolt 006, en revisión):</b> los agentes <code>qa</code> y <code>reviewer</code>, las skills <code>puerta-del-bolt</code> e <code>intencion-a-bolts</code>, el arnés completo (<code>npm run check</code>) y la guardia de privacidad. Lo demás está planificado y se marca como pendiente.</p>
+
+<section id="metodo">
+  <h2>1. Un Bolt, de principio a fin</h2>
+  <p class="lead">Un Bolt es una iteración corta (una o dos historias pequeñas). Los pasos con borde turquesa son <b>tuyos</b>: sin tu «aprobado» no avanza.</p>
+  <ol class="flujo" id="flujo"></ol>
+  <div class="card" id="flujo-det" style="margin-top:12px" aria-live="polite"></div>
+</section>
+
+<section id="roles">
+  <h2>2. Los cuatro roles (agentes)</h2>
+  <p class="lead">Cada rol tiene un objetivo, límites claros y un lugar donde puede escribir. Elige un rol.</p>
+  <div class="grid" id="roles-caja"></div>
+  <div class="card" id="rol-det" aria-live="polite"></div>
+  <h3 style="margin-top:20px">¿Quién puede escribir dónde?</h3>
+  <div class="tabla-wrap card"><table id="matriz"></table></div>
+  <p class="nota" style="margin-top:10px"><b>Qué se hace cumplir de verdad:</b> lo único <b>técnico</b> es la lista de herramientas de cada subagente (el revisor no tiene <code>Write</code> ni <code>Edit</code>). El límite «<code>qa</code> solo escribe pruebas» y la separación entre <code>@Planner</code> y <code>@Builder</code> se cumplen por <b>convención y por tus checkpoints</b>; un hook que lo refuerce se evalúa en el Bolt 008.</p>
+</section>
+
+<section id="skills">
+  <h2>3. Las skills: procedimientos que Claude sigue con criterio</h2>
+  <p class="lead">Una skill es un procedimiento escrito que Claude carga cuando corresponde. Viven en <code>.claude/skills/</code>. Solo se crean cuando se necesitan.</p>
+  <div class="grid" id="skills-caja"></div>
+  <div class="card" id="skill-det" aria-live="polite"></div>
+  <div class="nota" style="margin-top:12px"><b>¿Skill, agente o arnés?</b> <b>Arnés</b> = comprobación que siempre da el mismo resultado (<code>npm run check</code>). <b>Skill</b> = procedimiento con criterio (planificar, generar un esquema). <b>Agente</b> = tarea con contexto propio e independencia (revisar sin sesgo, probar sin tocar producción).</div>
+</section>
+
+<section id="arnes">
+  <h2>4. El arnés: el árbitro automático</h2>
+  <p class="lead">Un solo comando, <code>npm run check</code>, decide si un Bolt puede presentarse. Corre seis comprobaciones en orden y se detiene en la primera que falla. Prueba qué pasa cuando algo se rompe: estos mensajes son los reales de las pruebas del Bolt 006.</p>
+  <div class="seg" role="group" aria-label="Qué se rompe" id="romper"></div>
+  <div class="tuberia" id="tuberia"></div>
+  <div class="msg" id="mensaje" role="status" aria-live="polite"></div>
+  <div class="grid" style="margin-top:16px">
+    <div class="card"><h3><code>npm run check:rapido</code></h3><p style="margin:0">El bucle diario de <code>@Builder</code>: tipos, formato, pruebas unitarias y contenido. Tarda segundos.</p></div>
+    <div class="card"><h3><code>npm run check</code></h3><p style="margin:0">El de aceptación: todo lo anterior, más la compilación y las pruebas de navegador. Es el que se corre antes de cerrar un Bolt y en CI (desde el Bolt 008).</p></div>
+  </div>
+</section>
+
+<section id="guardia">
+  <h2>5. La guardia de privacidad, en vivo</h2>
+  <p class="lead">Es la regla «nada sale del dispositivo» convertida en prueba. Escribe o pega código y mira si la guardia lo habría rechazado. Usa las mismas reglas que la prueba real (<code>scripts/guardia/privacidad.ts</code>).</p>
+  <div class="seg" id="ejemplos" role="group" aria-label="Ejemplos"></div>
+  <label for="codigo" style="display:block;font-weight:800;margin:10px 0 4px">Código a revisar</label>
+  <textarea id="codigo" spellcheck="false"></textarea>
+  <div class="res" id="res" role="status" aria-live="polite"></div>
+  <p class="nota" style="margin-top:10px">También revisa <code>package.json</code>: falla si aparece una dependencia de analítica, registro de errores de terceros, anuncios o servicios en la nube (Sentry, Google Analytics, Firebase, Supabase…). Y la prueba de navegador comprueba que la página compilada <b>no hace ninguna petición fuera de su origen</b>.</p>
+</section>
+
+<section id="estado">
+  <h2>6. Estado real del Bolt 006</h2>
+  <div class="tabla-wrap card"><table>
+    <thead><tr><th scope="col">Paso del arnés</th><th scope="col">Resultado</th><th scope="col">Detalle</th></tr></thead>
+    <tbody>
+      <tr><td>Tipos</td><td>✅</td><td>TypeScript, modo estricto</td></tr>
+      <tr><td>Formato y reglas</td><td>✅</td><td>Biome</td></tr>
+      <tr><td>Pruebas unitarias</td><td>✅</td><td>49 de 49</td></tr>
+      <tr><td>Contenido</td><td>✅</td><td>«Sin contenido todavía»</td></tr>
+      <tr><td>Compilación</td><td>✅</td><td>144 kB (46 kB comprimido)</td></tr>
+      <tr><td>Pruebas de navegador</td><td>✅</td><td>3 de 3 en Chromium</td></tr>
+      <tr><td><code>npm audit</code></td><td>✅</td><td>0 vulnerabilidades</td></tr>
+      <tr><td>Rojo provocado a mano</td><td>✅</td><td>Los tres casos del simulador fallaron como debían</td></tr>
+    </tbody></table></div>
+  <p class="nota" style="margin-top:12px"><b>Pendiente de tu decisión:</b> <code>@types/node</code> (solo desarrollo) para reemplazar unos tipos mínimos escritos a mano. Está explicado en el plan del Bolt.</p>
+</section>
+
+<footer>Fuente: <code>docs/ai-dlc.md</code> y <code>docs/bolts/</code>. Esta página no carga nada de otros sitios y no guarda datos.</footer>
+</main>
+
+<script>
+"use strict";
+var $=function(i){return document.getElementById(i)};
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function tema(d){document.documentElement.classList.toggle("dark",d);$("tema").setAttribute("aria-pressed",String(d));$("tema").textContent=d?"☀️ Claro":"🌙 Oscuro"}
+$("tema").addEventListener("click",function(){tema(!document.documentElement.classList.contains("dark"))});
+if(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)tema(true);
+
+/* ---------- 1. flujo del Bolt ---------- */
+var FLUJO=[
+ {n:"Definición y plan",q:"@Planner + Edson",h:false,s:"Un archivo docs/bolts/NNN-nombre.md",d:"@Planner escribe qué se construye, cómo se verá, las historias con criterios «Dado/cuando/entonces», las decisiones que necesita de ti y las dependencias nuevas. No escribe código."},
+ {n:"Checkpoint 1",q:"Edson",h:true,s:"Tu «aprobado»",d:"Te lo presento en una sola pantalla y sin jerga. Sin tu aprobación no se toca código de producción. Puedes aprobar «con mis propuestas» o cambiar lo que quieras."},
+ {n:"Pruebas primero",q:"@QA",h:false,s:"Pruebas que fallan",d:"@QA convierte cada criterio en una prueba que falla hasta que se implemente. Así @Builder trabaja contra pruebas ya escritas. Nunca toca producción."},
+ {n:"Implementación",q:"@Builder",h:false,s:"Código en la rama del Bolt",d:"@Builder escribe el código mínimo para que las pruebas pasen. No cambia el alcance, no añade dependencias sin tu aprobación y usa el arnés rápido en el bucle diario."},
+ {n:"Verificación y auditoría",q:"Arnés + @Reviewer",h:false,s:"npm run check en verde + informe",d:"Se corre el arnés completo (skill puerta-del-bolt). @Reviewer lee el diff sin poder modificarlo y separa bloqueantes de sugerencias. Si hay un bloqueante, vuelve a @Builder."},
+ {n:"Checkpoint 2",q:"Edson",h:true,s:"Tu «cerrar»",d:"Te entrego qué se hizo, los pasos concretos para probarlo, la tabla del arnés y los hallazgos. Pruebas y apruebas, o describes el problema. Cerrar un Bolt = fusionar a main = publicar en dev."}
+];
+var fi=0;
+function pintaFlujo(){
+ var ol=$("flujo");ol.innerHTML="";
+ FLUJO.forEach(function(x,i){var li=el("li");var b=el("button",x.h?"humano":"");b.type="button";if(i===fi)b.setAttribute("aria-current","step");
+  b.appendChild(el("b","",x.n));b.appendChild(el("small","",x.q));b.addEventListener("click",function(){fi=i;pintaFlujo()});li.appendChild(b);ol.appendChild(li)});
+ var x=FLUJO[fi],d=$("flujo-det");d.innerHTML="";
+ d.appendChild(el("h3","","Paso "+(fi+1)+": "+x.n+(x.h?" (decides tú)":"")));d.appendChild(el("p","",x.d));d.appendChild(el("p","nota","Sale de aquí: "+x.s));
+}
+pintaFlujo();
+
+/* ---------- 2. roles ---------- */
+var ROLES=[
+ {n:"@Planner",s:"Planifica y pregunta",donde:"Sesión principal (debe poder preguntarte)",herr:"Lectura, búsqueda y escritura de documentos",escribe:"docs/",no:"Código de implementación ni componentes. Sí puede escribir contratos (tipos sin lógica) dentro del plan.",cumple:"Por convención y por tus checkpoints",skill:"intencion-a-bolts",e:"hecho"},
+ {n:"@Builder",s:"Implementa lo aprobado",donde:"Sesión principal",herr:"Todas",escribe:"src/, public/, scripts/ y la configuración",no:"Cambiar criterios o alcance; añadir dependencias fuera de la lista aprobada; hablar con IndexedDB sin pasar por el repositorio.",cumple:"Por convención y por tus checkpoints",skill:"puerta-del-bolt (al terminar)",e:"hecho"},
+ {n:"@QA",s:"Escribe pruebas, nunca toca producción",donde:"Subagente qa (.claude/agents/qa.md)",herr:"Read, Grep, Glob, Edit, Write, Bash",escribe:"Solo **/*.test.ts, **/*.test.tsx y e2e/",no:"Modificar código de producción para que una prueba pase: documenta el fallo y lo devuelve a @Builder.",cumple:"Por convención (Claude Code no limita por carpeta)",skill:"—",e:"hecho"},
+ {n:"@Reviewer",s:"Audita sin modificar",donde:"Subagente reviewer (.claude/agents/reviewer.md)",herr:"Read, Grep, Glob, Bash (sin Write ni Edit)",escribe:"Nada",no:"Editar o crear archivos. Evalúa Intent, estado local y casos borde, simplicidad y privacidad.",cumple:"Técnicamente: no tiene las herramientas de escritura",skill:"—",e:"hecho"}
+];
+var ri=0;
+function pintaRoles(){
+ var c=$("roles-caja");c.innerHTML="";
+ ROLES.forEach(function(x,i){var b=el("button","caja");b.type="button";b.setAttribute("aria-pressed",String(i===ri));b.appendChild(el("b","",x.n));b.appendChild(el("small","",x.s));b.addEventListener("click",function(){ri=i;pintaRoles()});c.appendChild(b)});
+ var x=ROLES[ri],d=$("rol-det");d.innerHTML="";d.appendChild(el("h3","",x.n+": "+x.s));
+ var dl=el("dl");function f(k,v){dl.appendChild(el("dt","",k));dl.appendChild(el("dd","",v))}
+ f("Dónde corre",x.donde);f("Herramientas",x.herr);f("Puede escribir en",x.escribe);f("Nunca",x.no);f("Cómo se cumple",x.cumple);f("Skill asociada",x.skill);
+ d.appendChild(dl);
+}
+pintaRoles();
+(function(){
+ var t=$("matriz");
+ var cols=["Carpeta","@Planner","@Builder","@QA","@Reviewer"];
+ var filas=[["docs/ (planes, decisiones)","✏️","—","—","👁"],["src/ y public/ (la app)","—","✏️","—","👁"],["Pruebas (*.test.ts, e2e/)","—","—","✏️","👁"],["scripts/ y configuración","—","✏️","—","👁"],[".claude/ (agentes y skills)","✏️ (acuerdo con Edson)","—","—","👁"]];
+ var th=el("thead"),tr=el("tr");cols.forEach(function(c){var h=el("th","",c);h.setAttribute("scope","col");tr.appendChild(h)});th.appendChild(tr);t.appendChild(th);
+ var tb=el("tbody");filas.forEach(function(r){var tr=el("tr");r.forEach(function(v,i){var c=el(i?"td":"th","",v);if(i)c.className="c";else c.setAttribute("scope","row");tr.appendChild(c)});tb.appendChild(tr)});t.appendChild(tb);
+ var cap=el("caption","","✏️ escribe · 👁 solo lee · — no escribe");cap.style.cssText="text-align:left;color:var(--muted);font-size:14px;padding:0 0 6px;caption-side:bottom";t.appendChild(cap);
+})();
+
+/* ---------- 3. skills ---------- */
+var SKILLS=[
+ {n:"puerta-del-bolt",q:"Al terminar una tarea de @Builder o @QA",e:"hecho",f:"Bolt 006",d:"Ejecuta npm run check y resume el resultado en una tabla de aprobación (tipos, formato, pruebas, contenido, compilación, navegador, dependencias, criterios). Termina diciendo si el Bolt puede presentarse a Edson."},
+ {n:"intencion-a-bolts",q:"Al empezar una unidad de trabajo",e:"hecho",f:"Bolt 006",d:"Verifica el checklist de 12 puntos de ai-dlc.md, pregunta lo que falte y propone los Bolts con historias y criterios, usando la plantilla de docs/bolts/_plantilla.md."},
+ {n:"esquema-datos-local",q:"Cada vez que se cree o cambie una entidad guardada",e:"pend",f:"Antes del primer Bolt de la fase 4",d:"Genera el esquema de Dexie con versión, validación con zod, migración desde versiones previas, recuperación ante corrupción y las funciones de exportar e importar respaldo."},
+ {n:"escribir-capitulo",q:"Al escribir un capítulo o un texto de test",e:"pend",f:"Fase 6",d:"Plantilla y reglas: 300 a 600 palabras, español neutro, género, 3 o más preguntas de tipos distintos con distractores plausibles, sin promesas exageradas."},
+ {n:"validar-contenido",q:"Tras añadir o cambiar textos",e:"pend",f:"Fase 6",d:"Ejecuta el script de contenido: longitud, número de palabras, preguntas por texto, índice de legibilidad y equivalencia de los textos de test (±3 % de palabras)."},
+ {n:"motor-de-racha",q:"Al implementar o probar la racha",e:"pend",f:"Antes de la fase 7",d:"Cálculo determinista con fechas locales, reloj inyectado, día de gracia semanal y fechas que retroceden ignoradas, con pruebas de cambio de día, semana y mes."}
+];
+var si=0;
+function pintaSkills(){
+ var c=$("skills-caja");c.innerHTML="";
+ SKILLS.forEach(function(x,i){var b=el("button","caja");b.type="button";b.setAttribute("aria-pressed",String(i===si));b.appendChild(el("b","",x.n));b.appendChild(el("small","",x.q));b.appendChild(el("span","pill "+x.e,x.e==="hecho"?"Creada":"Pendiente"));b.addEventListener("click",function(){si=i;pintaSkills()});c.appendChild(b)});
+ var x=SKILLS[si],d=$("skill-det");d.innerHTML="";d.appendChild(el("h3","",x.n));d.appendChild(el("p","",x.d));d.appendChild(el("p","nota",(x.e==="hecho"?"Creada en el ":"Se crea: ")+x.f+". Archivo: .claude/skills/"+x.n+"/SKILL.md"));
+}
+pintaSkills();
+
+/* ---------- 4. arnés: simulador ---------- */
+var ETAPAS=[["Tipos","npm run typecheck"],["Formato y reglas","npm run lint"],["Pruebas unitarias","npm run test:unit"],["Contenido","npm run test:contenido"],["Compilación","npm run build"],["Pruebas de navegador","npm run test:e2e"]];
+var CASOS=[
+ {n:"Todo en orden",falla:-1,msg:"✅ Las seis comprobaciones pasaron.\n49 pruebas unitarias · 3 pruebas de navegador · compilación de 144 kB.\nEl Bolt puede presentarse a Edson."},
+ {n:"Un error de tipos",falla:0,msg:"src/app/roto.ts(1,7): error TS2322: Type 'string' is not assignable to type 'number'.\n\n→ El arnés se detiene en «Tipos». Vuelve a @Builder."},
+ {n:"Un recurso externo",falla:2,msg:"× guardia de privacidad: ningún archivo de la app pide recursos a un sitio externo\nAssertionError: expected [ 'index.html:7 <link href> externo' ] to deeply equal []\n\n→ Se agregó una hoja de estilo de Google en index.html. La guardia la rechaza y nombra el archivo y la línea."},
+ {n:"Un texto cambiado",falla:5,msg:"Error: expect(locator).toBeVisible() failed\nLocator: getByText('Lee mejor, jugando.')\nError: element(s) not found\n\n→ Pasaron tipos, formato, pruebas unitarias, contenido y compilación; la prueba de navegador vio que el lema ya no está."}
+];
+var ci=0;
+function pintaArnes(){
+ var seg=$("romper");seg.innerHTML="";
+ CASOS.forEach(function(x,i){var b=el("button","",x.n);b.type="button";b.setAttribute("aria-pressed",String(i===ci));b.addEventListener("click",function(){ci=i;pintaArnes()});seg.appendChild(b)});
+ var c=CASOS[ci],t=$("tuberia");t.innerHTML="";
+ ETAPAS.forEach(function(e,i){
+  var estado=c.falla<0?"ok":(i<c.falla?"ok":(i===c.falla?"fail":"skip"));
+  var d=el("div","etapa "+estado);d.appendChild(el("span","ico",estado==="ok"?"✅":(estado==="fail"?"❌":"⏭")));
+  var m=el("div");m.appendChild(el("b","",e[0]+" "));m.appendChild(el("code","",e[1]));d.appendChild(m);
+  d.appendChild(el("span","pill "+(estado==="ok"?"hecho":(estado==="fail"?"mal":"pend")),estado==="ok"?"Pasó":(estado==="fail"?"Falló":"No se ejecutó")));t.appendChild(d);
+ });
+ $("mensaje").textContent=c.msg;
+}
+pintaArnes();
+
+/* ---------- 5. guardia de privacidad en vivo (mismas reglas que scripts/guardia/privacidad.ts) ---------- */
+var REGLAS=[
+ ["<link href> externo",/<link\b[^>]*\bhref\s*=\s*["'`]?\s*(?:https?:)?\/\//gi],
+ ["src/srcset externo",/\bsrc(?:set)?\s*=\s*["'`]?\s*(?:https?:)?\/\//gi],
+ ["@import externo",/@import\s+(?:url\(\s*)?["'`]?\s*(?:https?:)?\/\//gi],
+ ["url() externo",/\burl\(\s*["'`]?\s*(?:https?:)?\/\//gi],
+ ["fetch externo",/\bfetch\s*\(\s*["'`]?\s*(?:https?:)?\/\//gi],
+ ["import() remoto",/\bimport\s*\(\s*["'`]\s*https?:/gi],
+ ["import remoto",/\bfrom\s+["']\s*https?:/gi],
+ ["sendBeacon",/\bsendBeacon\b/g],
+ ["XMLHttpRequest",/\bXMLHttpRequest\b/g],
+ ["WebSocket/EventSource",/\bnew\s+(?:WebSocket|EventSource)\b/g]
+];
+function sinComentarios(t){var b=function(m){return m.replace(/[^\n]/g,' ')};return t.replace(new RegExp("\\x3C!--[\\s\\S]*?--\\x3E","g"),b).replace(/\/\*[\s\S]*?\*\//g,b).replace(/(^|\s)\/\/.*$/gm,b)}
+function revisa(t){
+ var l=sinComentarios(t),ls=l.split("\n"),out=[];
+ REGLAS.forEach(function(r){var re=new RegExp(r[1].source,r[1].flags);var m;while((m=re.exec(l))){var n=l.slice(0,m.index).split("\n").length;out.push({l:n,r:r[0],t:(ls[n-1]||"").trim().slice(0,100)});if(m.index===re.lastIndex)re.lastIndex++}});
+ return out.sort(function(a,b){return a.l-b.l});
+}
+function pintaRes(){
+ var h=revisa($("codigo").value),r=$("res");r.innerHTML="";
+ if(!$("codigo").value.trim()){r.appendChild(el("div","nota","Escribe o elige un ejemplo."));return}
+ if(!h.length){r.appendChild(el("div","limpio","✅ La guardia lo aprobaría: no pide nada fuera de su origen."));return}
+ h.forEach(function(x){r.appendChild(el("div","hallazgo","❌ Línea "+x.l+" · "+x.r+" → "+x.t))});
+ r.appendChild(el("div","nota","La prueba real fallaría y diría el archivo y la línea de cada hallazgo."));
+}
+var EJ=[
+ ["Fuente de Google (mal)",'<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito">'],
+ ["Script de un CDN (mal)",'<script src="https://cdn.example.com/analitica.js"><\/script>'],
+ ["fetch a una API (mal)",'const r = await fetch("https://api.example.com/datos");'],
+ ["Recurso propio (bien)",'<link rel="icon" href="/favicon.svg">\n<script type="module" src="/src/main.tsx"><\/script>\nfetch("/datos/curso.json");'],
+ ["Dibujo SVG (bien)",'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"></svg>'],
+ ["En un comentario (bien)",'\x3C!-- \x3Cscript src="https://cdn.example.com/a.js"><\/script> -->\n// fetch("https://api.example.com")']
+];
+var eb=$("ejemplos");EJ.forEach(function(x){var b=el("button","",x[0]);b.type="button";b.addEventListener("click",function(){$("codigo").value=x[1];pintaRes()});eb.appendChild(b)});
+$("codigo").addEventListener("input",pintaRes);
+$("codigo").value=EJ[0][1];pintaRes();
+</script>
+</body>
+</html>
