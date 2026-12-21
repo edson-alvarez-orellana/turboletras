@@ -337,7 +337,7 @@ Se revisó el texto *Blueprint AI-DLC* contra las decisiones cerradas del proyec
 | Proyecto Vite, `package.json` con los scripts, Biome, Vitest, Playwright, CI | UT-1 (fase 3) | Claude |
 | `.claude/agents/qa.md` y `.claude/agents/reviewer.md` | UT-1 | Claude |
 | `.claude/skills/`: `puerta-del-bolt` e `intencion-a-bolts` | UT-1, Bolt 006 (hecho) | Claude |
-| `.claude/skills/`: `esquema-datos-local` | Antes del primer Bolt de la fase 4 (UT-3) | Claude |
+| `.claude/skills/`: `esquema-datos-local` | Antes del primer Bolt de la fase 4 (UT-3): creada en el Bolt 009 | Claude |
 | `.claude/skills/`: `escribir-capitulo` y `validar-contenido` | Al empezar la fase 6 (UT-4) | Claude |
 | `.claude/skills/`: `motor-de-racha` | Antes de la fase 7 (UT-5) | Claude |
 | Primer Bolt planificado con `@Planner` | Al terminar UT-1 | Claude plan, Edson aprueba |

@@ -200,7 +200,7 @@ Sin mascota, sin confeti, sin colores fuertes: lo único que se mueve es el punt
 - **Ajustes:** tema (auto, claro, oscuro), tamaño de letra, meta diaria (5, 10, 15 o 20 min), género preferido, sonidos (apagados por defecto), recordatorio de respaldo, **Respaldo**, **Privacidad** y **Borrar perfil**.
 - **Respaldo:** fecha del último, qué contiene el archivo, nombre sugerido (`lectura-respaldo-<apodo>-AAAA-MM-DD.json` o `…-todos-…`), guardar de este perfil o de todos, e importar.
 - **Recordatorio de respaldo:** tarjeta amable en la ruta a los **14 días** sin respaldo (constante configurable), con "Guardar respaldo" y "Más tarde"; no bloquea nada y se apaga en Ajustes.
-- **Borrar perfil:** en **dos pasos** (aviso con opción de guardar un respaldo antes, y luego escribir el apodo); el foco inicial va en Cancelar.
+- **Borrar perfil:** una **sola confirmación** igual para todos los perfiles, con o sin progreso (decidido el 2026-12-21: se puede querer empezar de cero aunque se haya avanzado); el foco inicial va en Cancelar, y **si el perfil tiene datos** se ofrece guardar un respaldo antes.
 
 ## 6. Retroalimentación y tono
 

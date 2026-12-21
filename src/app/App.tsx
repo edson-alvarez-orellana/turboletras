@@ -1,25 +1,31 @@
 import { BrowserRouter, Navigate, Route, Routes } from "react-router";
 import { Encabezado } from "../diseno/Encabezado";
-import { Bienvenida } from "../features/inicio/Bienvenida";
+import { Inicio } from "../features/inicio/Inicio";
 import { Pronto } from "../features/inicio/Pronto";
 import { CrearPerfil } from "../features/perfiles/CrearPerfil";
+import { Elegir } from "../features/perfiles/Elegir";
+import { Entrada } from "../features/perfiles/Entrada";
 import { PerfilCreado } from "../features/perfiles/PerfilCreado";
 import { AvisoActualizacion } from "../pwa/AvisoActualizacion";
+import { DatosProvider } from "./DatosContexto";
 
-// Las rutas no usan parámetros (D-32): cualquier ruta desconocida vuelve a la Bienvenida.
+// Las rutas no usan parámetros (D-32): cualquier ruta desconocida vuelve a la entrada.
 export function App() {
   return (
-    <BrowserRouter>
-      <Encabezado />
-      <AvisoActualizacion />
-      <Routes>
-        <Route path="/" element={<Bienvenida />} />
-        <Route path="/crear" element={<CrearPerfil />} />
-        <Route path="/creado" element={<PerfilCreado />} />
-        <Route path="/importar" element={<Pronto />} />
-        <Route path="/elegir" element={<Pronto />} />
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
-    </BrowserRouter>
+    <DatosProvider>
+      <BrowserRouter>
+        <Encabezado />
+        <AvisoActualizacion />
+        <Routes>
+          <Route path="/" element={<Entrada />} />
+          <Route path="/crear" element={<CrearPerfil />} />
+          <Route path="/creado" element={<PerfilCreado />} />
+          <Route path="/inicio" element={<Inicio />} />
+          <Route path="/elegir" element={<Elegir />} />
+          <Route path="/importar" element={<Pronto />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </BrowserRouter>
+    </DatosProvider>
   );
 }
