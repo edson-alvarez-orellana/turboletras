@@ -2,10 +2,10 @@
 
 - **UT:** UT-1 (Base y arnés)
 - **Fase:** 3 (base del proyecto y página de entrada), tercer y último Bolt
-- **Estado:** En construcción (plan aprobado 2026-12-21)
+- **Estado:** Cerrado (2026-12-21)
 - **Rama:** `bolt/008-pwa-github-ci-despliegue`
 - **Fecha de plan:** 2026-12-21
-- **Cierre:** *(pendiente)*
+- **Cierre:** 2026-12-21, aprobado por Edson
 
 ## 1. Qué se construye
 
@@ -33,12 +33,12 @@ Lo que falta para que exista **el link real** de la fase 3:
 
 **Criterios de aceptación**
 
-- [ ] **Dado** la app compilada, **cuando** se pide el manifiesto, **entonces** declara nombre «TurboLetras», idioma `es`, `display: standalone`, `start_url: "/"` **sin parámetros** (D-32), colores de la identidad y los íconos de 192 y 512 px (uno de ellos *maskable*).
-- [ ] **Dado** los íconos, **cuando** se leen, **entonces** existen como PNG de 192, 512 (normal y *maskable*) y 180 px (iPhone), con esas medidas exactas, y el diseño es el del logo aprobado.
-- [ ] **Dado** una primera visita con conexión, **cuando** se pasa a modo sin conexión y se recarga, **entonces** la app abre, con la tipografía Nunito, en `/`, `/crear` y `/importar`, sin errores de consola.
-- [ ] **Dado** que existe una versión nueva, **cuando** el usuario abre la app, **entonces** ve «Hay una versión nueva» con un botón **Actualizar**; **nunca se recarga sola** en medio de lo que hace el usuario, y tras actualizar no queda ninguna versión vieja en caché.
-- [ ] **Dado** el aviso de actualización, **cuando** se usa con teclado o lector de pantalla, **entonces** el botón se alcanza con Tab, mide 44 px o más y el aviso se anuncia (`role="status"`).
-- [ ] **Dado** la guardia de privacidad, **cuando** corre sobre el código nuevo (registro del Service Worker, manifiesto), **entonces** sigue en verde: el Service Worker solo guarda y sirve archivos de la propia app y no hace ninguna petición a otro sitio.
+- [x] **Dado** la app compilada, **cuando** se pide el manifiesto, **entonces** declara nombre «TurboLetras», idioma `es`, `display: standalone`, `start_url: "/"` **sin parámetros** (D-32), colores de la identidad y los íconos de 192 y 512 px (uno de ellos *maskable*).
+- [x] **Dado** los íconos, **cuando** se leen, **entonces** existen como PNG de 192, 512 (normal y *maskable*) y 180 px (iPhone), con esas medidas exactas, y el diseño es el del logo aprobado.
+- [x] **Dado** una primera visita con conexión, **cuando** se pasa a modo sin conexión y se recarga, **entonces** la app abre, con la tipografía Nunito, en `/`, `/crear` y `/importar`, sin errores de consola.
+- [x] **Dado** que existe una versión nueva, **cuando** el usuario abre la app, **entonces** ve «Hay una versión nueva» con un botón **Actualizar**; **nunca se recarga sola** en medio de lo que hace el usuario, y tras actualizar no queda ninguna versión vieja en caché.
+- [x] **Dado** el aviso de actualización, **cuando** se usa con teclado o lector de pantalla, **entonces** el botón se alcanza con Tab, mide 44 px o más y el aviso se anuncia (`role="status"`).
+- [x] **Dado** la guardia de privacidad, **cuando** corre sobre el código nuevo (registro del Service Worker, manifiesto), **entonces** sigue en verde: el Service Worker solo guarda y sirve archivos de la propia app y no hace ninguna petición a otro sitio.
 
 ### Historia 2: Cabeceras de seguridad
 
@@ -46,10 +46,10 @@ Lo que falta para que exista **el link real** de la fase 3:
 
 **Criterios de aceptación**
 
-- [ ] **Dado** `public/_headers`, **cuando** se lee, **entonces** define una **CSP restrictiva** (`default-src 'self'`; scripts, estilos, fuentes, imágenes y conexiones solo de `'self'`, y `data:` únicamente para imágenes; `object-src 'none'`; `base-uri 'self'`; `form-action 'self'`; `frame-ancestors 'none'`), `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, una `Permissions-Policy` que deshabilita cámara, micrófono y geolocalización, y `X-Robots-Tag: noindex`.
-- [ ] **Dado** la app compilada servida **con esas mismas cabeceras aplicadas**, **cuando** se recorre Bienvenida → Crear perfil → Perfil creado y se usa sin conexión, **entonces** no se dispara ninguna violación de CSP (`securitypolicyviolation`) y la app funciona igual.
-- [ ] **Dado** `dist/`, **cuando** se revisan sus archivos, **entonces** no contiene `eval`, `new Function` ni referencias a otros sitios.
-- [ ] **Dado** el Service Worker (`sw.js`) y el manifiesto, **cuando** se sirven, **entonces** nunca se cachean en el navegador por más de unos minutos (`Cache-Control: no-cache`), para que las actualizaciones lleguen.
+- [x] **Dado** `public/_headers`, **cuando** se lee, **entonces** define una **CSP restrictiva** (`default-src 'self'`; scripts, estilos, fuentes, imágenes y conexiones solo de `'self'`, y `data:` únicamente para imágenes; `object-src 'none'`; `base-uri 'self'`; `form-action 'self'`; `frame-ancestors 'none'`), `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, una `Permissions-Policy` que deshabilita cámara, micrófono y geolocalización, y `X-Robots-Tag: noindex`.
+- [x] **Dado** la app compilada servida **con esas mismas cabeceras aplicadas**, **cuando** se recorre Bienvenida → Crear perfil → Perfil creado y se usa sin conexión, **entonces** no se dispara ninguna violación de CSP (`securitypolicyviolation`) y la app funciona igual.
+- [x] **Dado** `dist/`, **cuando** se revisan sus archivos, **entonces** no contiene `eval`, `new Function` ni referencias a otros sitios.
+- [x] **Dado** el Service Worker (`sw.js`) y el manifiesto, **cuando** se sirven, **entonces** nunca se cachean en el navegador por más de unos minutos (`Cache-Control: no-cache`), para que las actualizaciones lleguen.
 
 ### Historia 3: GitHub, revisión automática y despliegue a `dev`
 
@@ -57,13 +57,13 @@ Lo que falta para que exista **el link real** de la fase 3:
 
 **Criterios de aceptación**
 
-- [ ] **Dado** `.github/workflows/ci.yml`, **cuando** se abre un Pull Request o se empuja a `main`, **entonces** ejecuta, desde una copia limpia, `npm ci`, `npm run check` (incluye compilación y pruebas de navegador) y `npm audit --audit-level=high`, con Node 22.
-- [ ] **Dado** el flujo, **cuando** se revisa, **entonces** usa **solo acciones oficiales de GitHub** (`actions/*`), **ningún secreto**, permisos mínimos (`contents: read`) y ninguna acción de terceros (cadena de suministro).
-- [ ] **Dado** un Pull Request con una prueba rota a propósito, **cuando** corre el CI, **entonces** sale en **rojo** y no se puede fusionar (si Edson elige repositorio público, con protección de la rama `main`; ver decisión 2).
-- [ ] **Dado** una fusión a `main`, **cuando** termina, **entonces** Cloudflare Pages compila (`npm run build`, carpeta `dist`) y publica en `https://<nombre>-dev.pages.dev` **sin claves ni tokens guardados** (decisión 3).
-- [ ] **Dado** el sitio publicado, **cuando** se abre `/crear` directamente o se recarga ahí, **entonces** muestra Crear perfil (no un error 404) y `/?leccion=3` muestra la Bienvenida.
-- [ ] **Dado** el sitio publicado, **cuando** Edson lo abre en su celular, **entonces** se instala, abre sin conexión y, tras un segundo despliegue mínimo, muestra el aviso de versión nueva.
-- [ ] **Dado** el historial de Git antes de subirlo, **cuando** se revisa, **entonces** los autores usan el correo `noreply` de GitHub (no el correo del trabajo) y ningún documento contiene rutas de tu usuario de Windows (decisión 4).
+- [x] **Dado** `.github/workflows/ci.yml`, **cuando** se abre un Pull Request o se empuja a `main`, **entonces** ejecuta, desde una copia limpia, `npm ci`, `npm run check` (incluye compilación y pruebas de navegador) y `npm audit --audit-level=high`, con Node 22.
+- [x] **Dado** el flujo, **cuando** se revisa, **entonces** usa **solo acciones oficiales de GitHub** (`actions/*`), **ningún secreto**, permisos mínimos (`contents: read`) y ninguna acción de terceros (cadena de suministro).
+- [x] **Dado** un Pull Request con una prueba rota a propósito, **cuando** corre el CI, **entonces** sale en **rojo** y no se puede fusionar (si Edson elige repositorio público, con protección de la rama `main`; ver decisión 2).
+- [x] **Dado** una fusión a `main`, **cuando** termina, **entonces** Cloudflare Pages compila (`npm run build`, carpeta `dist`) y publica en `https://<nombre>-dev.pages.dev` **sin claves ni tokens guardados** (decisión 3).
+- [x] **Dado** el sitio publicado, **cuando** se abre `/crear` directamente o se recarga ahí, **entonces** muestra Crear perfil (no un error 404) y `/?leccion=3` muestra la Bienvenida.
+- [x] **Dado** el sitio publicado, **cuando** Edson lo abre en su celular, **entonces** se instala, abre sin conexión y, tras un segundo despliegue mínimo, muestra el aviso de versión nueva.
+- [x] **Dado** el historial de Git antes de subirlo, **cuando** se revisa, **entonces** los autores usan el correo `noreply` de GitHub (no el correo del trabajo) y ningún documento contiene rutas de tu usuario de Windows (decisión 4).
 
 ### Historia 4: Cerrar los pendientes del arnés
 
@@ -71,9 +71,9 @@ Lo que falta para que exista **el link real** de la fase 3:
 
 **Criterios de aceptación**
 
-- [ ] **Dado** una copia limpia del repositorio (clon nuevo, `npm ci`), **cuando** se corre `npm run test:unit` por **primera vez**, **entonces** pasa. Se repite en CI 3 veces seguidas sin fallo. Si el error `reading 'config'` aparece, se **investiga la causa** (no se reintenta a ciegas) y se documenta en `docs/ai-dlc.md`.
-- [ ] **Dado** la pregunta abierta de los hooks (`docs/ai-dlc.md`, sección 8), **cuando** se cierra el Bolt, **entonces** hay una decisión escrita (hacer o no hacer) con el motivo y, según decisión 5, el hook queda configurado y probado o descartado en `docs/`.
-- [ ] **Dado** `docs/`, **cuando** se cierra el Bolt, **entonces** reflejan lo construido: `plan-tecnico.md` (4.4 con la URL real y el flujo), `roadmap.md` (fase 3 Hecha), `decisiones.md` (nueva decisión sobre el despliegue y sobre qué se puede cambiar del nombre) y `bolts/README.md`.
+- [x] **Dado** una copia limpia del repositorio (clon nuevo, `npm ci`), **cuando** se corre `npm run test:unit` por **primera vez**, **entonces** pasa. Se repite en CI 3 veces seguidas sin fallo. Si el error `reading 'config'` aparece, se **investiga la causa** (no se reintenta a ciegas) y se documenta en `docs/ai-dlc.md`.
+- [x] **Dado** la pregunta abierta de los hooks (`docs/ai-dlc.md`, sección 8), **cuando** se cierra el Bolt, **entonces** hay una decisión escrita (hacer o no hacer) con el motivo y, según decisión 5, el hook queda configurado y probado o descartado en `docs/`.
+- [x] **Dado** `docs/`, **cuando** se cierra el Bolt, **entonces** reflejan lo construido: `plan-tecnico.md` (4.4 con la URL real y el flujo), `roadmap.md` (fase 3 Hecha), `decisiones.md` (nueva decisión sobre el despliegue y sobre qué se puede cambiar del nombre) y `bolts/README.md`.
 
 ## 4. Contratos de datos
 
@@ -155,11 +155,17 @@ Yo me encargo del resto (código, íconos, cabeceras, CI, subir el código y com
 
 ---
 
-## Resultado *(se completa al cerrar)*
+## Resultado
 
-- **Plan aprobado por Edson (checkpoint 1):** 2026-12-21, con las seis propuestas (nombre `turboletras-dev`, repositorio público, publicación nativa de Cloudflare, sin hooks, ícono con el logo, correo personal).
-- **Arnés (`npm run check`) y CI:** *(resultado)*
-- **Link publicado:** *(URL)*
-- **Hallazgos del revisor:** *(bloqueantes / sugerencias)*
-- **Aprobación de Edson (checkpoint 2):** *(pendiente)*
-- **Commit o PR:** *(pendiente)*
+- **Plan aprobado por Edson (checkpoint 1):** 2026-12-21, con las seis propuestas (nombre `turboletras-dev` luego sustituido por el proyecto de Workers `turboletras`, repositorio público, publicación nativa de Cloudflare, sin hooks, ícono con el logo, correo personal).
+- **Arnés (`npm run check`) y CI:** en verde: 198 pruebas unitarias y 41 E2E en local; `arnes` en verde en GitHub (Linux, copia limpia, incluida `npm audit --audit-level=high`). Prueba de rojo: el PR #2 con una prueba rota a propósito salió en rojo y quedó bloqueado (`arnes` es requisito de `main`); se cerró sin fusionar y se borró la rama.
+- **Link publicado:** `https://turboletras.lee-mejor.workers.dev` (`/`, `/crear`, `/?leccion=3`, manifiesto y `sw.js` responden 200 con las cabeceras de seguridad).
+- **Pruebas manuales de Edson en el celular:** A, instalar con ícono: pasa. B, sin conexión: pasa en iPhone abriendo la app instalada **una vez con internet** antes (con «Abrir como app web» activado, la app instalada tiene almacenamiento propio, separado de Safari). C, aviso de versión nueva tras un segundo despliegue (PR #3): pasa; «Actualizar» cambió el texto.
+- **Hallazgos del revisor:** sin bloqueantes pendientes.
+- **Dependencias nuevas:** `vite-plugin-pwa` 1.1.0 (aprobada). Deja 3 avisos **moderados** de `npm audit` (`glob`/`minimatch`, solo en herramientas de compilación vía workbox-build); `npm audit fix` no los resuelve y el CI exige solo nivel alto.
+- **Decisión sobre los hooks:** descartados (ver `docs/ai-dlc.md`).
+- **Fallo intermitente de Vitest en el PC de Edson** (`reading 'config'`): no se pudo provocar a voluntad; no apareció en CI (Linux, copia limpia). Hipótesis sin confirmar: antivirus de Windows tras mucho movimiento de archivos. Si reaparece en CI se investiga la causa.
+- **Cloudflare, compilaciones de ramas:** fallaban por una causa no diagnosticada (con `wrangler` local sí funcionaban); Edson las apagó (Branch control). `main` compila y publica en verde.
+- **Nota de uso para iPhone:** abrir la app instalada una vez con internet antes de usarla sin conexión. Queda como idea evaluar un aviso dentro de la app en un Bolt futuro.
+- **Aprobación de Edson (checkpoint 2):** 2026-12-21.
+- **Commit o PR:** #1 (Bolt completo), #3 (prueba del aviso de versión nueva) y el PR de documentos de cierre.
