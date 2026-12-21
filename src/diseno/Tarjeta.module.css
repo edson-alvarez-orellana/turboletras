@@ -1,0 +1,18 @@
+.tarjeta {
+  background: var(--card);
+  border: 2px solid var(--border);
+  border-radius: 20px;
+  box-shadow: 0 4px 0 var(--border);
+  padding: 16px;
+  margin: 12px 0;
+}
+.nota {
+  background: var(--soft);
+  border-radius: 14px;
+  padding: 10px 14px;
+  font-size: 15px;
+  margin: 12px 0;
+}
+.centro {
+  text-align: center;
+}

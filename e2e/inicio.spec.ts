@@ -1,12 +1,14 @@
 // @QA: la página compilada abre en un navegador limpio y no pide nada fuera de su origen.
 import { expect, test } from "@playwright/test";
 
-test("la página de inicio muestra TurboLetras, el lema y 'En construcción'", async ({ page }) => {
+test("la página de inicio es en español, lleva el nombre TurboLetras y el lema", async ({
+  page,
+}) => {
   await page.goto("/");
   await expect(page.locator("html")).toHaveAttribute("lang", "es");
-  await expect(page.getByRole("heading", { level: 1, name: "TurboLetras" })).toBeVisible();
+  await expect(page).toHaveTitle(/TurboLetras/);
+  await expect(page.getByRole("banner")).toContainText("TurboLetras");
   await expect(page.getByText("Lee mejor, jugando.")).toBeVisible();
-  await expect(page.getByText("En construcción")).toBeVisible();
 });
 
 test("no hace ninguna petición fuera de su propio origen", async ({ page, baseURL }) => {

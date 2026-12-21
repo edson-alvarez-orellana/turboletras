@@ -1,0 +1,19 @@
+.etiqueta {
+  display: flex;
+  align-items: flex-end;
+  min-height: 44px;
+  font-weight: 800;
+  padding-bottom: 4px;
+}
+.campo {
+  width: 100%;
+  font: inherit;
+  font-size: 20px;
+  font-weight: 700;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 2px solid var(--border);
+  background: var(--card);
+  color: var(--text);
+  min-height: 52px;
+}

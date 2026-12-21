@@ -1,0 +1,70 @@
+.rejilla {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin: 10px 0 14px;
+  border: 0;
+  padding: 0;
+  min-width: 0;
+}
+.leyenda {
+  width: 100%;
+  text-align: center;
+  color: var(--muted);
+  margin-bottom: 8px;
+  padding: 0;
+}
+.opcion {
+  position: relative;
+  aspect-ratio: 1;
+  border: 3px solid var(--border);
+  border-radius: 20px;
+  background: var(--card);
+  padding: 4px;
+  cursor: pointer;
+  min-width: 44px;
+  min-height: 44px;
+  display: block;
+}
+.opcion input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  cursor: pointer;
+  margin: 0;
+  width: 100%;
+  height: 100%;
+}
+.opcion svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  border-radius: 50%;
+}
+.opcion:has(input:checked) {
+  border-color: var(--primary);
+  background: var(--soft);
+  box-shadow: 0 4px 0 var(--primary-dark);
+  transform: translateY(-2px);
+}
+.opcion:has(input:checked) svg {
+  box-shadow: 0 0 0 3px var(--primary);
+}
+.opcion:has(input:focus-visible) {
+  outline: 4px solid var(--focus);
+  outline-offset: 2px;
+}
+.grande {
+  width: 120px;
+  height: 120px;
+  margin: 0 auto 6px;
+}
+.chico {
+  width: 60px;
+  height: 60px;
+}
+.grande svg,
+.chico svg {
+  width: 100%;
+  height: 100%;
+}

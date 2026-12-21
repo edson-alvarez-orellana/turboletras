@@ -23,5 +23,5 @@ Registro de las iteraciones cortas del proyecto. El proceso completo está en [.
 | [004](004-maqueta-lector-y-resultados.md) | Maqueta del lector y los resultados (fase 2) | UT-0 | 2 | Cerrado (2026-12-17) |
 | [005](005-maqueta-perfil-logros-ajustes.md) | Maqueta de perfil, logros, ajustes y respaldo, con la revisión final (fase 2) | UT-0 | 3 | Cerrado (2026-12-18) |
 | [006](006-base-del-proyecto-y-arnes.md) | Base del proyecto (Vite + React + TypeScript) y arnés de validación (fase 3) | UT-1 | 3 | Cerrado (2026-12-18) |
-| 007 | Sistema de diseño en código, Bienvenida y Crear perfil (fase 3) | UT-1 | — | Por planificar (propuesto) |
+| [007](007-sistema-de-diseno-y-entrada.md) | Sistema de diseño en código, Bienvenida y Crear perfil (fase 3) | UT-1 | 2 | Cerrado (2026-12-21) |
 | 008 | PWA, GitHub, CI y despliegue al sitio `dev` (fase 3) | UT-1 | — | Por planificar (propuesto) |
