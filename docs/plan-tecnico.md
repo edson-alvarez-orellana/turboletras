@@ -149,6 +149,9 @@ lectura-veloz/
 | Prueba antes de fusionar | En el navegador del computador con `npm run preview` y emulación de móvil. La prueba en celular real se hace en `dev` después de fusionar |
 | Reversión | Revertir la fusión en `main` o volver a un despliegue anterior desde el panel de Cloudflare |
 | Variables de entorno | Ninguna sensible. No hay claves ni servicios externos |
+| Compilación y publicación | **Integración nativa de Cloudflare Pages con GitHub** (comando `npm run build`, carpeta `dist`). No hay token de Cloudflare guardado en GitHub |
+| Revisión automática | `.github/workflows/ci.yml`: `npm ci`, `npm run check`, `npm audit --audit-level=high`; solo acciones oficiales de GitHub, permisos `contents: read`. El repositorio es público para poder exigir el CI en verde con la protección de `main` |
+| Cabeceras | `public/_headers`: CSP restrictiva (todo `'self'`), `nosniff`, `Referrer-Policy: no-referrer`, `Permissions-Policy` y `noindex` (piloto); `sw.js` y el manifiesto sin caché |
 
 **Consecuencias que hay que tener presentes**
 
