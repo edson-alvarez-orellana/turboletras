@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TurboLetras: cómo llega un cambio a la app publicada (CI/CD)</title>
+<meta name="description" content="Guía interactiva y sin tecnicismos de cómo funciona el CI/CD de TurboLetras: de un cambio en el código a la app publicada, con simulador de la revisión automática.">
+<style>
+:root{--primary:#6D3FD6;--primary-dark:#4F2AA8;--primary-ink:#fff;--accent:#0E8A7C;--text:#2A1B4D;--muted:#5B4B7A;--bg:#FAF7FF;--card:#fff;--border:#E3DAF5;--soft:#EEE7FB;--ok:#15803D;--ok-bg:#DCFCE7;--warn:#92400E;--warn-bg:#FEF3C7;--bad:#B91C1C;--bad-bg:#FEE2E2;--wip:#1D4ED8;--wip-bg:#DBEAFE;--focus:#0E8A7C}
+:root.dark{--primary:#A78BFA;--primary-dark:#7C5CE0;--primary-ink:#1E1147;--accent:#2DD4BF;--text:#E5E7EB;--muted:#B4BBC8;--bg:#111827;--card:#1F2937;--border:#374151;--soft:#273244;--ok:#4ADE80;--ok-bg:#14532D;--warn:#FCD34D;--warn-bg:#4A3A0A;--bad:#FCA5A5;--bad-bg:#4C1D1D;--wip:#93C5FD;--wip-bg:#1E3A5F;--focus:#2DD4BF}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Segoe UI",system-ui,-apple-system,sans-serif;font-size:17px;line-height:1.55}
+header.top{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:2px solid var(--border);display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 14px}
+header.top b{color:var(--primary);font-size:18px;margin-right:auto}
+nav{display:flex;gap:6px;flex-wrap:wrap}
+nav a,button.tema{font:inherit;font-weight:700;font-size:14px;color:var(--text);text-decoration:none;border:2px solid var(--border);background:var(--card);border-radius:12px;padding:6px 10px;min-height:40px;display:inline-flex;align-items:center;cursor:pointer}
+nav a:hover,button.tema:hover{background:var(--soft)}
+a:focus-visible,button:focus-visible,summary:focus-visible,textarea:focus-visible{outline:4px solid var(--focus);outline-offset:2px}
+main{max-width:1040px;margin:0 auto;padding:16px 16px 80px}
+section{margin:40px 0;scroll-margin-top:90px}
+h1{font-size:34px;line-height:1.15;margin:16px 0 8px}
+h2{font-size:26px;line-height:1.2;margin:0 0 6px}
+h3{font-size:19px;margin:0 0 6px}
+.lead{color:var(--muted);font-size:19px;max-width:780px}
+.card{background:var(--card);border:2px solid var(--border);border-radius:18px;padding:16px;box-shadow:0 4px 0 var(--border)}
+.nota{background:var(--soft);border-radius:12px;padding:10px 14px;font-size:15px}
+.pill{display:inline-block;font-size:13px;font-weight:800;border-radius:99px;padding:2px 10px;margin:0 4px 4px 0}
+.hecho{background:var(--ok-bg);color:var(--ok)}.pend{background:var(--warn-bg);color:var(--warn)}.curso{background:var(--wip-bg);color:var(--wip)}.mal{background:var(--bad-bg);color:var(--bad)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin:14px 0}
+.caja,.btn,.seg button{font:inherit;font-weight:800;color:var(--text);background:var(--card);border:2px solid var(--border);border-radius:14px;padding:10px 14px;min-height:44px;cursor:pointer;text-align:left}
+.caja{display:block;width:100%;box-shadow:0 4px 0 var(--border);min-height:84px;font-weight:600}
+.caja b{display:block;font-size:17px;font-weight:800}
+.caja small{display:block;color:var(--muted);font-size:14px;line-height:1.3;margin-top:2px}
+.caja[aria-pressed=true],.seg button[aria-pressed=true]{border-color:var(--primary);background:var(--soft)}
+.btn.pri{background:var(--primary);color:var(--primary-ink);border-color:var(--primary)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:10px 0 0}dt{font-weight:800;color:var(--muted)}dd{margin:0}
+.tabla-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px;min-width:600px}
+th,td{text-align:left;padding:8px 10px;border-bottom:2px solid var(--soft);vertical-align:top}
+th{color:var(--muted);font-weight:800;font-size:14px}
+td.c{text-align:center;font-size:18px}
+/* flujo del bolt */
+.flujo{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;counter-reset:f}
+.flujo li{counter-increment:f}
+.flujo button{font:inherit;color:var(--text);width:100%;text-align:left;background:var(--card);border:2px solid var(--border);border-radius:14px;padding:10px;min-height:96px;cursor:pointer;position:relative}
+.flujo button::before{content:counter(f);display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--soft);font-weight:900;font-size:14px;margin-bottom:4px}
+.flujo button.humano{border-color:var(--accent)}
+.flujo button[aria-current=step]{border-color:var(--primary);background:var(--soft)}
+.flujo button[aria-current=step]::before{background:var(--primary);color:var(--primary-ink)}
+.flujo small{display:block;color:var(--muted);font-size:13px;font-weight:600}
+/* arnés */
+.tuberia{display:grid;gap:8px;margin:12px 0}
+.etapa{display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:center;background:var(--card);border:2px solid var(--border);border-radius:14px;padding:8px 12px}
+.etapa .ico{font-size:20px;text-align:center}
+.etapa code{font-size:13px}
+.etapa.ok{border-color:var(--ok)}.etapa.fail{border-color:var(--bad);background:var(--bad-bg)}.etapa.skip{opacity:.8;border-style:dashed}
+.msg{font-family:ui-monospace,Consolas,monospace;font-size:14px;background:var(--soft);border-radius:10px;padding:10px 12px;overflow-wrap:anywhere;white-space:pre-wrap}
+code{background:var(--soft);border-radius:6px;padding:1px 6px;font-size:.92em}
+textarea{width:100%;min-height:150px;font-family:ui-monospace,Consolas,monospace;font-size:15px;color:var(--text);background:var(--card);border:2px solid var(--border);border-radius:14px;padding:10px;resize:vertical}
+.res{margin-top:10px}
+.res .hallazgo{background:var(--bad-bg);color:var(--bad);border-radius:10px;padding:8px 12px;margin:6px 0;font-weight:700}
+.res .limpio{background:var(--ok-bg);color:var(--ok);border-radius:10px;padding:8px 12px;font-weight:800}
+footer{color:var(--muted);font-size:14px;margin-top:50px}
+@media (max-width:700px){header.top{position:static}section{scroll-margin-top:16px}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+
+/* CI/CD */
+.glos{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin:14px 0}
+.glos .card b{color:var(--primary)}
+.paso-det{margin-top:12px}
+.quien{display:inline-block;font-size:13px;font-weight:800;border-radius:99px;padding:2px 10px;margin-right:6px}
+.q-claude{background:var(--wip-bg);color:var(--wip)}.q-edson{background:var(--ok-bg);color:var(--ok)}.q-gh{background:var(--soft);color:var(--text)}.q-cf{background:var(--warn-bg);color:var(--warn)}
+.fila{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.sem{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-weight:800}
+.luz{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;margin-right:4px}
+.luz.v{background:var(--ok)}.luz.r{background:var(--bad)}.luz.a{background:#D97706}
+pre{background:var(--soft);border-radius:12px;padding:12px;overflow-x:auto;font-size:14px;line-height:1.45;margin:8px 0}
+.tradu{border-left:4px solid var(--accent);padding:2px 12px;margin:8px 0;color:var(--text)}
+details{background:var(--card);border:2px solid var(--border);border-radius:14px;padding:8px 14px;margin:10px 0}
+summary{font-weight:800;cursor:pointer;min-height:40px;display:flex;align-items:center}
+.estado li{margin:6px 0}
+.cadena{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}
+.cadena span.n{background:var(--card);border:2px solid var(--border);border-radius:12px;padding:6px 10px;font-weight:800;font-size:15px}
+.cadena span.f{color:var(--muted);font-weight:900}
+</style>
+</head>
+<body>
+<header class="top">
+  <b>TurboLetras · CI/CD</b>
+  <nav aria-label="Secciones">
+    <a href="#idea">La idea</a><a href="#glosario">Palabras</a><a href="#recorrido">Recorrido</a><a href="#simulador">Simulador</a><a href="#archivos">Archivos</a><a href="#quien">Quién hace qué</a><a href="#estado">Estado</a>
+  </nav>
+  <button class="tema" id="tema" type="button" aria-pressed="false">🌙 Oscuro</button>
+</header>
+<main>
+<h1>Cómo llega un cambio hasta la app publicada</h1>
+<p class="lead">Esta guía explica el <b>CI/CD</b> de TurboLetras desde cero, sin suponer que hayas trabajado antes con esto. Al final sabrás qué pasa, en qué orden, quién lo hace y qué hacer si algo sale en rojo.</p>
+
+<section id="idea" aria-labelledby="t-idea">
+<h2 id="t-idea">1. La idea, con una panadería</h2>
+<p class="lead">Imagina que la app es el pan que vendemos y que cada cambio es una tanda nueva.</p>
+<div class="glos">
+  <div class="card"><h3>Sin CI/CD</h3><p>Alguien hornea una tanda, la pone en el mostrador y <b>recién ahí</b> descubre que se quemó. Los clientes ya la compraron.</p></div>
+  <div class="card"><h3>Con CI: control de calidad automático</h3><p><b>CI</b> significa <i>Integración Continua</i>. Antes de que la tanda salga de la cocina, un <b>inspector robot</b> la prueba entera: sabor, peso, ingredientes prohibidos. Si algo falla, la tanda <b>no sale</b>.</p></div>
+  <div class="card"><h3>Con CD: reparto automático</h3><p><b>CD</b> significa <i>Despliegue Continuo</i>. Cuando el inspector aprueba y una persona da el visto bueno, <b>otro robot lleva el pan al mostrador</b> solo, sin que nadie tenga que cargarlo a mano.</p></div>
+</div>
+<p class="nota"><b>En una frase:</b> CI revisa que el cambio esté bien; CD lo publica. Juntos hacen que publicar sea <b>aburrido y seguro</b>, y no un momento de nervios.</p>
+<p class="nota"><b>Por qué nos importa más que a otros proyectos:</b> en TurboLetras existe <b>un solo sitio</b> (llamado <code>dev</code>). No hay un sitio de pruebas aparte, así que todo lo que se publica lo ven los usuarios. La revisión automática y tu aprobación son la única barrera.</p>
+</section>
+
+<section id="glosario" aria-labelledby="t-glos">
+<h2 id="t-glos">2. Las palabras que vas a ver</h2>
+<div class="glos">
+  <div class="card"><b>Repositorio (repo)</b><p>La carpeta del proyecto guardada en GitHub, con todo su historial. El nuestro: <code>turboletras</code>.</p></div>
+  <div class="card"><b>Rama (branch)</b><p>Una copia de trabajo donde se prueba un cambio sin tocar lo bueno. Cada Bolt tiene la suya (por ejemplo <code>bolt/008-…</code>).</p></div>
+  <div class="card"><b><code>main</code></b><p>La rama principal: <b>lo que está en <code>main</code> es lo que se publica</b>.</p></div>
+  <div class="card"><b>Commit</b><p>Una foto guardada del proyecto, con un mensaje que dice qué cambió y quién.</p></div>
+  <div class="card"><b>Push</b><p>Subir los commits del computador a GitHub.</p></div>
+  <div class="card"><b>Pull Request (PR)</b><p>El «pedido» de fusionar una rama con <code>main</code>. Es el lugar donde se discute, se revisa y donde corre el inspector robot.</p></div>
+  <div class="card"><b>Merge (fusionar)</b><p>Aceptar el pedido: los cambios de la rama pasan a <code>main</code>. Eso dispara la publicación.</p></div>
+  <div class="card"><b>Build (compilar)</b><p>Convertir nuestro código en los archivos finales que entiende el navegador (la carpeta <code>dist</code>).</p></div>
+  <div class="card"><b>Deploy (desplegar)</b><p>Poner esos archivos en el servidor de Cloudflare para que la gente los abra.</p></div>
+  <div class="card"><b>Verde / rojo</b><p>Resultado de la revisión automática. <span class="luz v"></span>Verde: todo pasó. <span class="luz r"></span>Rojo: algo falló y hay que arreglarlo.</p></div>
+  <div class="card"><b>Arnés</b><p>Nuestro conjunto de comprobaciones: tipos, formato, pruebas, compilación y pruebas en navegador. Se ejecuta con <code>npm run check</code>.</p></div>
+  <div class="card"><b>Pipeline (tubería)</b><p>La cadena de pasos automáticos, uno tras otro. Si uno falla, los siguientes no corren.</p></div>
+</div>
+</section>
+
+<section id="recorrido" aria-labelledby="t-rec">
+<h2 id="t-rec">3. El recorrido de un cambio, paso a paso</h2>
+<p class="lead">Pulsa cada paso para ver qué ocurre, quién lo hace y qué archivo interviene.</p>
+<div class="cadena" aria-hidden="true"><span class="n">Computador</span><span class="f">→</span><span class="n">GitHub</span><span class="f">→</span><span class="n">Revisión (CI)</span><span class="f">→</span><span class="n">Tu aprobación</span><span class="f">→</span><span class="n"><code>main</code></span><span class="f">→</span><span class="n">Cloudflare (CD)</span><span class="f">→</span><span class="n">Usuarios</span></div>
+<ol class="flujo" id="flujo"></ol>
+<div class="card paso-det" id="det" aria-live="polite"></div>
+<div class="ctl"><button class="btn" id="ant" type="button">← Anterior</button><button class="btn pri" id="sig" type="button">Siguiente →</button></div>
+</section>
+
+<section id="simulador" aria-labelledby="t-sim">
+<h2 id="t-sim">4. Simulador: el inspector robot en acción</h2>
+<p class="lead">Elige qué tipo de cambio llega al Pull Request y mira qué hace la revisión automática. Los pasos son los reales de <code>.github/workflows/ci.yml</code>.</p>
+<div class="seg" id="esc" role="group" aria-label="Tipo de cambio">
+  <button type="button" data-e="ok" aria-pressed="true">Cambio correcto</button>
+  <button type="button" data-e="prueba" aria-pressed="false">Una prueba se rompe</button>
+  <button type="button" data-e="externo" aria-pressed="false">Llama a un sitio externo</button>
+  <button type="button" data-e="vuln" aria-pressed="false">Dependencia con falla grave</button>
+</div>
+<div class="tuberia" id="tub"></div>
+<div class="card res" id="res" role="status" aria-live="polite"></div>
+</section>
+
+<section id="archivos" aria-labelledby="t-arch">
+<h2 id="t-arch">5. Los archivos que lo controlan</h2>
+<p class="lead">No hay magia: todo está escrito en archivos del repositorio. Estos son los cuatro importantes. Abre cada uno.</p>
+
+<details open><summary><code>.github/workflows/ci.yml</code> · el inspector robot (GitHub Actions)</summary>
+<pre>name: CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  arnes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run check
+      - run: npm audit --audit-level=high</pre>
+<p class="tradu"><b>«on»</b>: se ejecuta cuando alguien abre o actualiza un Pull Request, y cuando algo llega a <code>main</code>.</p>
+<p class="tradu"><b>«permissions: contents: read»</b>: el robot solo puede <i>leer</i> el código. No puede cambiarlo ni publicar nada. Es una medida de seguridad.</p>
+<p class="tradu"><b>«runs-on: ubuntu-latest»</b>: GitHub presta una computadora <b>limpia y vacía</b> (Linux) cada vez. Así se comprueba que el proyecto funciona «desde cero», no solo en el computador de quien lo escribió.</p>
+<p class="tradu"><b>Los pasos</b>: descargar el código, preparar Node 22, instalar las piezas que usa el proyecto (<code>npm ci</code>), instalar un navegador de pruebas, correr todo el arnés (<code>npm run check</code>) y revisar que ninguna pieza tenga una falla de seguridad grave (<code>npm audit</code>).</p>
+<p class="tradu"><b>«uses: actions/…»</b>: solo usamos acciones <b>oficiales de GitHub</b>. Ninguna de terceros, porque serían código ajeno con acceso a nuestro proyecto.</p>
+</details>
+
+<details><summary><code>wrangler.jsonc</code> · cómo se publica (Cloudflare)</summary>
+<pre>{
+  "name": "turboletras",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "single-page-application"
+  },
+  "workers_dev": true,
+  "preview_urls": false
+}</pre>
+<p class="tradu"><b>«directory: ./dist»</b>: se publica la carpeta que genera la compilación. Es solo archivos estáticos: no hay servidor propio ni base de datos.</p>
+<p class="tradu"><b>«single-page-application»</b>: si alguien abre directamente <code>/crear</code>, Cloudflare entrega la app en vez de un error 404; la app misma decide qué pantalla mostrar.</p>
+<p class="tradu"><b>«preview_urls: false»</b>: no se crean direcciones de prueba por rama. Existe un solo sitio.</p>
+</details>
+
+<details><summary><code>public/_headers</code> · reglas de seguridad del sitio</summary>
+<pre>/*
+  Content-Security-Policy: default-src 'self'; ...
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+  X-Robots-Tag: noindex, nofollow
+
+/sw.js
+  Cache-Control: no-cache</pre>
+<p class="tradu"><b>Content-Security-Policy</b>: le dice al navegador «solo acepta cosas que vengan de esta misma app». Si alguien lograra colar un script ajeno, el navegador lo bloquearía. Refuerza la regla de que <b>nada sale ni entra</b> del dispositivo.</p>
+<p class="tradu"><b>noindex</b>: pide a los buscadores que no listen el sitio mientras sea un piloto.</p>
+<p class="tradu"><b>sw.js sin caché</b>: el archivo que permite que la app funcione sin internet se revisa en cada visita, para que las actualizaciones lleguen.</p>
+</details>
+
+<details><summary><code>.node-version</code> y <code>package.json</code> · con qué se construye</summary>
+<p><code>.node-version</code> dice «usa Node 22» para que el computador, el robot de GitHub y Cloudflare construyan igual. <code>package.json</code> define los comandos (<code>npm run check</code>, <code>npm run build</code>) y la lista de piezas permitidas; <code>package-lock.json</code> fija las <b>versiones exactas</b> para que nada cambie por sorpresa.</p>
+</details>
+</section>
+
+<section id="quien" aria-labelledby="t-q">
+<h2 id="t-q">6. Quién hace qué</h2>
+<div class="tabla-wrap"><table>
+<thead><tr><th>Quién</th><th>Qué hace en este flujo</th></tr></thead>
+<tbody>
+<tr><td><span class="quien q-claude">Claude</span></td><td>Escribe el código y las pruebas, corre <code>npm run check</code> en el computador, sube la rama y prepara el plan del Bolt.</td></tr>
+<tr><td><span class="quien q-edson">Edson</span></td><td>Abre el Pull Request, <b>prueba la app</b> y da la aprobación final (checkpoint 2). Es la única persona que decide fusionar.</td></tr>
+<tr><td><span class="quien q-gh">GitHub</span></td><td>Guarda el código y el historial, ejecuta el inspector robot (CI) en cada Pull Request y, si se configura así, <b>impide fusionar</b> mientras esté en rojo.</td></tr>
+<tr><td><span class="quien q-cf">Cloudflare</span></td><td>Cuando algo llega a <code>main</code>, descarga el código, lo compila y publica la carpeta <code>dist</code> en la dirección del sitio.</td></tr>
+</tbody></table></div>
+<p class="nota"><b>Nadie guarda claves ni contraseñas en este flujo.</b> GitHub y Cloudflare se conectan entre sí con una autorización normal (como «iniciar sesión con…»). No hay un token secreto guardado en el repositorio.</p>
+</section>
+
+<section id="mal" aria-labelledby="t-mal">
+<h2 id="t-mal">7. ¿Y si algo sale mal?</h2>
+<div class="glos">
+  <div class="card"><h3><span class="luz r"></span>La revisión sale en rojo</h3><p>El Pull Request <b>no se fusiona</b>. Se arregla en la misma rama, se sube de nuevo y el robot vuelve a probar. No se publica nada hasta que esté en verde.</p></div>
+  <div class="card"><h3><span class="luz a"></span>La compilación de Cloudflare falla</h3><p>La versión anterior <b>sigue publicada</b>, intacta. Los usuarios no ven nada raro. Se corrige y se vuelve a fusionar.</p></div>
+  <div class="card"><h3><span class="luz r"></span>Algo malo llegó a publicarse</h3><p>Se <b>revierte la fusión</b> en <code>main</code> (un clic en GitHub) o se vuelve a una versión anterior desde el panel de Cloudflare. Es rápido porque los datos viven en el dispositivo de cada persona, no en el servidor.</p></div>
+  <div class="card"><h3>Lo que el CI no puede evitar</h3><p>Una prueba que no existe no detecta nada. Por eso cada Bolt añade pruebas <b>antes</b> de escribir el código, y por eso tu prueba en el celular (checkpoint 2) sigue siendo necesaria.</p></div>
+</div>
+</section>
+
+<section id="estado" aria-labelledby="t-est">
+<h2 id="t-est">8. Dónde estamos hoy (21 de diciembre de 2026)</h2>
+<ul class="estado">
+  <li><span class="pill hecho">Hecho</span> Repositorio público en GitHub con el historial limpio (sin correos del trabajo).</li>
+  <li><span class="pill hecho">Hecho</span> Cloudflare conectado a GitHub: cada cambio en <code>main</code> se publica solo en <b>turboletras.lee-mejor.workers.dev</b>.</li>
+  <li><span class="pill hecho">Hecho</span> La revisión automática (<code>arnes</code>) corrió en Linux y salió <b>en verde</b> en el Pull Request del Bolt 008.</li>
+  <li><span class="pill curso">En curso</span> Cloudflare intentó construir una vista previa de esa rama y falló. Se está diagnosticando; no bloquea nada porque la revisión obligatoria es <code>arnes</code>.</li>
+  <li><span class="pill pend">Pendiente</span> Activar la protección de <code>main</code> para que GitHub obligue a que <code>arnes</code> esté en verde antes de fusionar.</li>
+  <li><span class="pill pend">Pendiente</span> Tu aprobación (checkpoint 2) y la fusión del Bolt 008: ahí llega la PWA (instalable, sin conexión y con aviso de versión nueva).</li>
+</ul>
+</section>
+
+<section aria-labelledby="t-faq">
+<h2 id="t-faq">Preguntas frecuentes</h2>
+<details><summary>¿Cuánto cuesta?</summary><p>Cero. GitHub (repositorio público y Actions) y Cloudflare (hosting de archivos estáticos) tienen plan gratuito suficiente para este proyecto, y no dependemos de ningún plan de pago.</p></details>
+<details><summary>¿Por qué el repositorio es público?</summary><p>Porque es un proyecto de investigación sin fines de lucro, no contiene claves, y es la única forma gratuita de que GitHub <b>obligue</b> a pasar la revisión antes de fusionar. A cambio, el código y la documentación son visibles para cualquiera.</p></details>
+<details><summary>¿Publicar puede borrar el progreso de los usuarios?</summary><p>No. El progreso vive en el dispositivo de cada persona (IndexedDB), no en el servidor. Publicar una versión nueva no lo toca. Lo que sí lo haría perder de vista es <b>cambiar la dirección del sitio</b>, porque el navegador guarda los datos por dirección; por eso la dirección se fija antes del piloto.</p></details>
+<details><summary>¿Qué ve el usuario cuando hay una versión nueva?</summary><p>Un aviso «Hay una versión nueva» con el botón <b>Actualizar</b>. La app nunca se recarga sola en medio de una lectura.</p></details>
+<details><summary>¿Se puede cambiar de Cloudflare a otro hosting?</summary><p>Sí, porque el sitio es solo archivos estáticos. Pero cambia la dirección y, con ella, los datos guardados, así que los usuarios tendrían que importar su respaldo.</p></details>
+</section>
+
+<footer>Guía de TurboLetras · documento vivo: se actualiza cuando cambia el flujo de publicación (<code>docs/plan-tecnico.md</code>, sección 4.4, y decisión D-39). No usa recursos externos ni envía nada a ningún lado.</footer>
+</main>
+<script>
+"use strict";
+var $=function(i){return document.getElementById(i)};
+function tema(d){document.documentElement.classList.toggle("dark",d);$("tema").setAttribute("aria-pressed",String(d));$("tema").textContent=d?"☀️ Claro":"🌙 Oscuro"}
+$("tema").addEventListener("click",function(){tema(!document.documentElement.classList.contains("dark"))});
+if(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)tema(true);
+
+/* Recorrido */
+var PASOS=[
+ {t:"Se escribe el cambio",q:"Claude",c:"q-claude",d:"Claude escribe el código en una <b>rama</b> aparte (por ejemplo <code>bolt/008-…</code>), nunca directamente en <code>main</code>. Antes, las pruebas del Bolt ya están escritas.",a:"Carpetas <code>src/</code>, <code>e2e/</code>, <code>docs/</code>"},
+ {t:"Se prueba en el computador",q:"Claude",c:"q-claude",d:"Se corre <code>npm run check</code>: revisa tipos, formato, pruebas unitarias, contenido, compila la app y la prueba en un navegador real. Es el mismo arnés que usará el robot, para no llevarse sorpresas.",a:"<code>package.json</code> (scripts)"},
+ {t:"Se sube a GitHub (push)",q:"Claude",c:"q-claude",d:"La rama viaja del computador a GitHub. Hasta aquí <b>nada se ha publicado</b>: solo está guardada en el repositorio.",a:"<code>git push</code>"},
+ {t:"Se abre el Pull Request",q:"Edson",c:"q-edson",d:"Se pide fusionar la rama con <code>main</code>. GitHub muestra una página con los cambios, la conversación y, abajo, el semáforo de las revisiones automáticas.",a:"Página del Pull Request en GitHub"},
+ {t:"El inspector robot revisa (CI)",q:"GitHub",c:"q-gh",d:"GitHub presta una computadora limpia y ejecuta los pasos de <code>ci.yml</code>: instala, prueba y audita. Tarda un minuto o dos. Termina en <b>verde</b> o <b>rojo</b>.",a:"<code>.github/workflows/ci.yml</code>"},
+ {t:"Pruebas la app y decides",q:"Edson",c:"q-edson",d:"Revisas el resultado, pruebas la app en el computador y en tu celular y das tu aprobación (checkpoint 2). Con la protección de <code>main</code> activa, GitHub no deja fusionar si el robot está en rojo.",a:"Reglas de la rama <code>main</code> (Settings → Rules)"},
+ {t:"Se fusiona a main (merge)",q:"Edson",c:"q-edson",d:"Se acepta el Pull Request: los cambios pasan a <code>main</code>. <b>Este es el único momento en que algo llega a los usuarios.</b>",a:"Botón «Merge» en GitHub"},
+ {t:"Cloudflare construye y publica (CD)",q:"Cloudflare",c:"q-cf",d:"Cloudflare detecta el cambio en <code>main</code>, descarga el código, ejecuta <code>npm run build</code> y sube la carpeta <code>dist</code> con <code>npx wrangler deploy</code>. Si algo falla aquí, la versión anterior sigue publicada.",a:"<code>wrangler.jsonc</code>, <code>public/_headers</code>"},
+ {t:"Los usuarios la reciben",q:"Usuarios",c:"q-gh",d:"Quien abre la app ve la versión nueva. Quien la tenía instalada ve el aviso «Hay una versión nueva» y decide cuándo actualizar. Sus datos no se tocan.",a:"Dirección: turboletras.lee-mejor.workers.dev"}
+];
+var cur=0,fl=$("flujo");
+PASOS.forEach(function(p,i){var li=document.createElement("li"),b=document.createElement("button");b.type="button";b.innerHTML="<b>"+p.t+"</b><small>"+p.q+"</small>";if(p.q==="Edson")b.className="humano";b.addEventListener("click",function(){go(i)});li.appendChild(b);fl.appendChild(li)});
+function go(i){cur=Math.max(0,Math.min(PASOS.length-1,i));var bs=fl.querySelectorAll("button");bs.forEach(function(b,k){if(k===cur)b.setAttribute("aria-current","step");else b.removeAttribute("aria-current")});var p=PASOS[cur];$("det").innerHTML='<h3>Paso '+(cur+1)+' de '+PASOS.length+': '+p.t+'</h3><p><span class="quien '+p.c+'">'+p.q+'</span></p><p>'+p.d+'</p><p class="nota"><b>Dónde se ve:</b> '+p.a+'</p>';$("ant").disabled=cur===0;$("sig").disabled=cur===PASOS.length-1}
+$("ant").addEventListener("click",function(){go(cur-1)});$("sig").addEventListener("click",function(){go(cur+1)});go(0);
+
+/* Simulador */
+var ETAPAS=[
+ {n:"Descargar el código",c:"actions/checkout"},
+ {n:"Preparar Node 22",c:"actions/setup-node"},
+ {n:"Instalar las piezas del proyecto",c:"npm ci"},
+ {n:"Instalar el navegador de pruebas",c:"npx playwright install chromium"},
+ {n:"Correr el arnés completo",c:"npm run check"},
+ {n:"Auditar seguridad de las piezas",c:"npm audit --audit-level=high"}
+];
+var ESC={
+ ok:{fallo:-1,msg:"Todas las etapas pasaron. El Pull Request queda en <b>verde</b>. Puede fusionarse cuando Edson lo apruebe, y al fusionar Cloudflare lo publica."},
+ prueba:{fallo:4,msg:"Una prueba falló dentro del arnés, por ejemplo:\n  ✘ Crear perfil › Listo se enciende solo con apodo válido\n\nEl PR queda en <b>rojo</b>. Se corrige la rama y el robot prueba de nuevo. <b>No se puede fusionar</b>, así que no se publica nada."},
+ externo:{fallo:4,msg:"La <b>guardia de privacidad</b> (parte de las pruebas unitarias) encontró algo así:\n  index.html:7  &lt;link href=\"https://fonts.googleapis.com/…\"&gt;\n\nEl PR queda en <b>rojo</b>. La regla es que nada sale del dispositivo: la app no puede pedir recursos a otros sitios. Se quita ese enlace y se vuelve a probar."},
+ vuln:{fallo:5,msg:"El arnés pasó, pero <code>npm audit</code> encontró una pieza con una falla de seguridad de nivel <b>alto</b>. El PR queda en <b>rojo</b>. Se actualiza esa pieza (o se reemplaza) y se vuelve a probar. Los avisos de nivel moderado no bloquean."}
+};
+function sim(k){var e=ESC[k];document.querySelectorAll("#esc button").forEach(function(b){b.setAttribute("aria-pressed",String(b.getAttribute("data-e")===k))});var h="";ETAPAS.forEach(function(s,i){var est=e.fallo<0||i<e.fallo?"ok":(i===e.fallo?"fail":"skip");var ic=est==="ok"?"✅":(est==="fail"?"❌":"⏭️");var tx=est==="ok"?"Pasó":(est==="fail"?"Falló":"No se ejecutó");h+='<div class="etapa '+est+'"><span class="ico" aria-hidden="true">'+ic+'</span><span>'+s.n+'<br><code>'+s.c+'</code></span><span class="pill '+(est==="ok"?"hecho":(est==="fail"?"mal":"pend"))+'">'+tx+'</span></div>'});$("tub").innerHTML=h;var verde=e.fallo<0;$("res").innerHTML='<div class="sem"><span class="luz '+(verde?"v":"r")+'"></span>'+(verde?"Verde: se puede fusionar":"Rojo: no se puede fusionar")+'</div><div class="msg">'+e.msg+'</div><p class="nota">¿Se publica algo? <b>'+(verde?"Solo cuando Edson fusione el PR.":"No. Nada llega a los usuarios.")+'</b></p>'}
+document.querySelectorAll("#esc button").forEach(function(b){b.addEventListener("click",function(){sim(b.getAttribute("data-e"))})});sim("ok");
+</script>
+</body>
+</html>
