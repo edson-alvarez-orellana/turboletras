@@ -212,7 +212,7 @@ Las reglas escritas no se cumplen solas:
 
 - **Subagentes:** se les limitan las herramientas en su definición (`reviewer` sin escritura; `qa` solo con permiso para archivos de prueba). Es la única restricción **técnica**.
 - **Roles en la sesión principal** (`@Planner`, `@Builder`): se cumplen por convención y por los checkpoints; Claude declara el rol en uso al empezar cada paso.
-- **Permisos y hooks** en `.claude/settings.json` pueden reforzar reglas concretas (por ejemplo, impedir escribir fuera de `docs/` mientras se planifica). Se evalúa en UT-1.
+- **Permisos y hooks** en `.claude/settings.json` pueden reforzar reglas concretas (por ejemplo, impedir escribir fuera de `docs/` mientras se planifica). **Evaluado en el Bolt 008 (2026-12-21): no se añaden hooks por ahora.** El arnés ya corre en CI y en cada cierre de Bolt, y un hook que ejecute `check:rapido` en cada parada resulta lento y ruidoso en las sesiones de planificación. Se reabre si se «olvida» correr el arnés (alternativa: un hook que solo corra cuando cambió `src/`).
 
 Archivos a crear en UT-1: `.claude/agents/qa.md`, `.claude/agents/reviewer.md`, y las instrucciones de los modos `@Planner` y `@Builder` (en las skills o en `CLAUDE.md`).
 
@@ -282,8 +282,8 @@ Garantiza calidad sin revisión manual repetitiva. Se configura en UT-1.
 ### 9.3 Dónde corre
 
 - **En local:** el Builder corre `check:rapido` mientras trabaja y `check` antes del checkpoint 2.
-- **En CI (GitHub Actions):** cada Pull Request ejecuta `npm run check` y `npm audit`; **sin verde no hay fusión**.
-- **Hooks de Claude Code** (opcional, UT-1): ejecutar `check:rapido` al terminar una tarea del Builder.
+- **En CI (GitHub Actions):** cada Pull Request ejecuta `npm run check` y `npm audit`; **sin verde no hay fusión** (el repositorio es público, así que GitHub puede imponerlo con la protección de la rama `main`).
+- **Hooks de Claude Code:** evaluados y descartados por ahora (Bolt 008, ver sección 7).
 
 ### 9.4 Instalación en Windows
 

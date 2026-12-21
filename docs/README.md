@@ -22,6 +22,7 @@ Fuente única de verdad del proyecto. Si algo cambia, se actualiza aquí.
 | [teoria-lectura-veloz.md](teoria-lectura-veloz.md) | Fundamento científico y pedagógico, glosario, fuentes | Al escribir lecciones o mensajes |
 | [guias/arquitectura.html](guias/arquitectura.html) | **Guía interactiva** (se abre en el navegador): mapa de la arquitectura, un día de lectura paso a paso, tecnologías, privacidad, publicación y fases | Para entender cómo funcionará la app sin leer el plan técnico |
 | [guias/proceso-ai-dlc.html](guias/proceso-ai-dlc.html) | **Guía interactiva**: el Bolt, los roles (agentes), las skills, el arnés con simulador y la guardia de privacidad en vivo | Para entender cómo se trabaja y cómo se valida |
+| [guias/ci-cd.html](guias/ci-cd.html) | **Guía interactiva** explicada desde cero: qué es CI/CD, el recorrido de un cambio hasta la app publicada, simulador de la revisión automática, los archivos que lo controlan y qué hacer si algo sale en rojo | Para entender cómo se publica la app, aunque nunca hayas trabajado con esto |
 | [referencia/prototipo-lector.md](referencia/prototipo-lector.md) | Código original del prototipo del lector | Al migrar la lógica a `src/motor/` |
 | [referencia/plan-b-nube.md](referencia/plan-b-nube.md) | Diseño con Supabase y datos verificados de planes gratuitos, **no vigente** | Solo si se decide añadir nube |
 
