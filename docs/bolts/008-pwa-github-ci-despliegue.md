@@ -135,6 +135,13 @@ Instalarlo trae `workbox-*` como dependencias suyas (la guardia de privacidad re
 
 Casos borde: abrir la app instalada y sin conexión por primera vez tras instalar; versión nueva mientras hay una pestaña abierta; dos pestañas con versiones distintas; recarga forzada; `sw.js` que falla al registrarse (la app debe seguir funcionando sin PWA); Safari/iPhone sin instalar.
 
+## 8 bis. Cambios durante la construcción
+
+- **Workers en lugar de Pages (2026-12-21).** Al conectar el repositorio, el panel de Cloudflare creó un proyecto de **Workers con archivos estáticos** (`https://turboletras.<subdominio>.workers.dev`) y no uno de Pages (`turboletras-dev.pages.dev`). Funciona igual para una app estática (reglas de rutas, `_headers`, gratis), así que se conserva y se documenta en D-39. Se agrega `wrangler.jsonc` al repositorio para que la configuración sea la nuestra y no la que Cloudflare inventa en cada compilación (la primera vez intentó modificar `package.json` y añadir dependencias *dentro de su servidor de compilación*; no quedó nada en el repositorio).
+- **El subdominio de la cuenta de Cloudflare es parte de la dirección** y salió de tu correo personal (`ewao05`). Se puede cambiar en Cloudflare (Workers y Pages → Account details → Subdomain) **antes de compartir la dirección con nadie**; cambiarlo cambia el origen y, con él, los datos guardados (hoy no hay ninguno).
+- **Cloudflare añade a sus respuestas las cabeceras `Report-To` y `NEL`** (informes de errores de red, con 0 % de muestreo). Son del servicio, no de la app, y no se pueden quitar desde `_headers`. Se anota como límite conocido de la privacidad del hosting.
+- **Compilaciones de ramas distintas de `main`**: Cloudflare las ejecuta por defecto; se pueden apagar en Settings → Builds → Branch control, para respetar «un único sitio».
+
 ## 9. Cómo probarlo (para el checkpoint 2)
 
 Primero hay pasos que **solo tú puedes hacer** (te los doy uno por uno, con capturas de qué pulsar, cuando aprobes el plan):

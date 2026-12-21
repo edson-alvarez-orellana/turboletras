@@ -144,3 +144,26 @@ describe(".github/workflows/ci.yml", () => {
     expect(yml).not.toMatch(/secrets\./);
   });
 });
+
+describe("wrangler.jsonc (publicación en Cloudflare)", () => {
+  const cfg = leer("wrangler.jsonc")
+    .split("\n")
+    .filter((l) => !l.trim().startsWith("//"))
+    .join("\n");
+  const json = JSON.parse(cfg) as {
+    name: string;
+    assets: { directory: string; not_found_handling: string };
+    preview_urls: boolean;
+    main?: string;
+  };
+  it("publica solo la carpeta dist/ como archivos estáticos, sin código de servidor", () => {
+    expect(json.assets.directory).toBe("./dist");
+    expect(json.main).toBeUndefined();
+  });
+  it("las rutas de la app devuelven index.html", () => {
+    expect(json.assets.not_found_handling).toBe("single-page-application");
+  });
+  it("no crea direcciones de vista previa por rama (un único sitio)", () => {
+    expect(json.preview_urls).toBe(false);
+  });
+});

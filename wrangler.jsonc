@@ -1,0 +1,13 @@
+{
+  // Configuración de Cloudflare (Workers con archivos estáticos). Se publica la carpeta dist/.
+  "name": "turboletras",
+  "compatibility_date": "2026-12-17",
+  "assets": {
+    "directory": "./dist",
+    // Rutas de la app (/crear, /creado...) devuelven index.html, igual que en local.
+    "not_found_handling": "single-page-application"
+  },
+  "workers_dev": true,
+  // Un único sitio: sin direcciones de vista previa por rama.
+  "preview_urls": false
+}
