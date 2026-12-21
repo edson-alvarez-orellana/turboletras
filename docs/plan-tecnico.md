@@ -142,7 +142,7 @@ lectura-veloz/
 
 | Aspecto | Decisión |
 |---|---|
-| Sitio | Un proyecto de **Cloudflare Workers con archivos estáticos** llamado `turboletras`, servido en `https://turboletras.<subdominio>.workers.dev` (D-39; el hosting cambió de Pages a Workers porque el panel de Cloudflare ya no crea Pages por defecto). Configuración en `wrangler.jsonc` |
+| Sitio | Un proyecto de **Cloudflare Workers con archivos estáticos** llamado `turboletras`, servido en `https://turboletras.lee-mejor.workers.dev` (D-39; el hosting cambió de Pages a Workers porque el panel de Cloudflare ya no crea Pages por defecto). Configuración en `wrangler.jsonc` |
 | Rama de despliegue | `main`. Cada fusión a `main` se despliega automáticamente a `dev` |
 | Flujo | Rama por Bolt → Pull Request → CI (`npm run check` + `npm audit`) en verde → aprobación de Edson (checkpoint 2) → fusión a `main` → despliegue |
 | Vistas previas por rama | **Desactivadas** (un solo entorno). Si un Bolt necesita probarse en un celular real antes de fusionar, se activa temporalmente |
