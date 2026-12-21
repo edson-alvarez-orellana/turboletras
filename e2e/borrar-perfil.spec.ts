@@ -126,7 +126,8 @@ test.describe("el cuadro de confirmación", () => {
     }
   });
 
-  test("la confirmación es igual con y sin datos y no ofrece respaldo todavía", async ({
+  // Bolt 010: con datos el cuadro suma «Guardar un respaldo antes»; el resto (texto, Cancelar, Borrar) es igual.
+  test("la confirmación es la misma con y sin datos, salvo la oferta de respaldo con datos", async ({
     page,
   }) => {
     await sembrarPerfiles(page, [{ apodo: "Ana" }, { apodo: "Beto", conDatos: true }]);
@@ -134,14 +135,21 @@ test.describe("el cuadro de confirmación", () => {
       await entrarComo(page, apodo);
       await borrarEste(page).click();
       const t = (await dialogo(page).innerText()).replace(new RegExp(apodo, "gi"), "X");
-      await expect(dialogo(page)).not.toContainText(/respaldo/i);
       await expect(dialogo(page)).toContainText(/progreso/i);
       await page.keyboard.press("Escape");
       return t;
     };
     const sinDatos = await textoDe("Ana");
     const conDatos = await textoDe("Beto");
-    expect(conDatos).toBe(sinDatos);
+    expect(sinDatos).not.toMatch(/respaldo/i);
+    expect(conDatos).toMatch(/guardar un respaldo antes/i);
+    const plano = (t: string) =>
+      t
+        .replace(/guardar un respaldo antes/i, "")
+        .replace(/\s+/g, " ")
+        .trim()
+        .toLowerCase();
+    expect(plano(conDatos)).toBe(plano(sinDatos));
     expect(conDatos).toMatch(/Cancelar/i);
     expect(conDatos).toMatch(/Borrar/i);
   });

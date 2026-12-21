@@ -25,6 +25,13 @@
   font-size: 22px;
   overflow-wrap: anywhere;
 }
+.ok {
+  background: var(--soft);
+  font-weight: 800;
+  border-radius: 14px;
+  padding: 10px 14px;
+  margin: 12px 0;
+}
 .error {
   background: var(--near-bg);
   color: var(--near);

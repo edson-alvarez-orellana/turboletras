@@ -3,6 +3,9 @@ import { useNavigate } from "react-router";
 import { useDatos } from "../../app/DatosContexto";
 import type { ErrorRepositorio, Perfil } from "../../datos/contratos";
 import { Boton } from "../../diseno/Boton";
+import { nombreArchivo } from "../../respaldo/nombre";
+import { mensajeDeRespaldo } from "../respaldo/mensajes";
+import { type EstadoUi, useGuardarRespaldo } from "../respaldo/useGuardarRespaldo";
 import estilos from "./BorrarPerfil.module.css";
 import { mensajeDeError } from "./mensajes";
 
@@ -12,12 +15,18 @@ function Confirmacion({
   alBorrar,
   error,
   ocupado,
+  ofreceRespaldo,
+  alGuardarRespaldo,
+  respaldo,
 }: {
   perfil: Perfil;
   alCerrar: () => void;
   alBorrar: () => void;
   error: ErrorRepositorio | null;
   ocupado: boolean;
+  ofreceRespaldo: boolean;
+  alGuardarRespaldo: () => void;
+  respaldo: EstadoUi;
 }) {
   const idTitulo = useId();
   const idTexto = useId();
@@ -76,10 +85,29 @@ function Confirmacion({
             {mensajeDeError(error)}
           </p>
         )}
+        {respaldo.tipo === "error" && (
+          <p className={estilos.error} role="alert">
+            {mensajeDeRespaldo(respaldo.error)}
+          </p>
+        )}
+        {respaldo.tipo === "guardado" && (
+          <p className={estilos.ok} role="status">
+            Respaldo guardado
+          </p>
+        )}
         {/* aria-disabled (y no disabled) para que el foco no se pierda mientras se borra. */}
         <Boton ref={cancelar} onClick={() => !ocupado && alCerrar()} aria-disabled={ocupado}>
           Cancelar
         </Boton>
+        {ofreceRespaldo && (
+          <Boton
+            variante="secundario"
+            onClick={() => !ocupado && alGuardarRespaldo()}
+            aria-disabled={ocupado}
+          >
+            Guardar un respaldo antes
+          </Boton>
+        )}
         <Boton variante="secundario" onClick={() => !ocupado && alBorrar()} aria-disabled={ocupado}>
           {error ? "Reintentar" : "Borrar"}
         </Boton>
@@ -96,9 +124,24 @@ export function BorrarPerfil({ perfil }: { perfil: Perfil }) {
   const [abierto, setAbierto] = useState(false);
   const [ocupado, setOcupado] = useState(false);
   const [error, setError] = useState<ErrorRepositorio | null>(null);
+  // Con datos (o si no se puede saber) se ofrece guardar un respaldo antes de borrar.
+  const [ofreceRespaldo, setOfreceRespaldo] = useState(false);
+  const { estado: respaldo, guardar, reiniciar, guardando } = useGuardarRespaldo();
+
+  useEffect(() => {
+    if (!abierto) return;
+    let vigente = true;
+    repositorio.tieneProgreso(perfil.id).then((r) => {
+      if (vigente) setOfreceRespaldo(r.ok ? r.valor : true);
+    });
+    return () => {
+      vigente = false;
+    };
+  }, [abierto, repositorio, perfil.id]);
 
   function cerrar() {
     setAbierto(false);
+    reiniciar(); // un «Respaldo guardado» viejo no debe reaparecer al abrir de nuevo
     setError(null);
     // El foco vuelve a quien abrió el cuadro, una vez que el cuadro ya no está.
     queueMicrotask(() => abridor.current?.focus());
@@ -118,6 +161,11 @@ export function BorrarPerfil({ perfil }: { perfil: Perfil }) {
     }
   }
 
+  async function guardarRespaldoAntes() {
+    if (ocupado || guardando) return;
+    await guardar([perfil.id], nombreArchivo(perfil.apodo, new Date()));
+  }
+
   return (
     <>
       <Boton ref={abridor} variante="enlace" onClick={() => setAbierto(true)}>
@@ -129,7 +177,10 @@ export function BorrarPerfil({ perfil }: { perfil: Perfil }) {
           alCerrar={cerrar}
           alBorrar={borrar}
           error={error}
-          ocupado={ocupado}
+          ocupado={ocupado || guardando}
+          ofreceRespaldo={ofreceRespaldo}
+          alGuardarRespaldo={() => void guardarRespaldoAntes()}
+          respaldo={respaldo}
         />
       )}
     </>
