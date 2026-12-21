@@ -69,6 +69,8 @@ Incluye: Vite, React y TypeScript, PWA, fuentes locales, **sistema de diseño en
 **Qué hace Edson:** crear la cuenta de GitHub, instalar Node.js y crear el proyecto en Cloudflare Pages cuando se le indique; abrir el link en su celular.
 **Hecho cuando:** el link abre en el celular, se instala y `npm run check` pasa en CI.
 
+**Estado:** **Hecha** (2026-12-21). Bolts [006](bolts/006-base-del-proyecto-y-arnes.md), [007](bolts/007-sistema-de-diseno-y-entrada.md) y [008](bolts/008-pwa-github-ci-despliegue.md) cerrados. Link: `https://turboletras.lee-mejor.workers.dev`. En iPhone, la app instalada debe abrirse una vez con internet antes de usarla sin conexión.
+
 ### Fase 4. Perfiles, datos y respaldo (UT-3)
 
 **Entregable:** la pantalla de crear perfil **funciona**: se crea, se elige y se borra un perfil, y se conserva al cerrar y reabrir. Se puede **exportar el progreso a un archivo e importarlo** en otro dispositivo, con el modo de recuperación si la base falla.

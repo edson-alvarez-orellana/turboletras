@@ -466,6 +466,7 @@ Detectadas al revisar el prototipo original ([referencia/prototipo-lector.md](re
 | Fatiga visual con el punto en pantallas pequeñas | Abandono | Tamaño de letra ajustable, descansos sugeridos, sesiones cortas |
 | **Entorno único `dev`:** una fusión defectuosa llega directo al piloto | Alto | Arnés completo en CI obligatorio, checkpoint 2 humano, reversión rápida (sección 4.4), pruebas de migración antes de tocar el esquema |
 | **Cambiar la URL del sitio** (por el nombre definitivo) hace que los usuarios pierdan sus datos visibles, porque IndexedDB es por origen | Alto | Fijar el nombre (P-01) antes del piloto; si aun así cambia, avisar y guiar a los usuarios para exportar e importar su respaldo |
+| **iPhone:** con «Abrir como app web» la app instalada tiene almacenamiento separado de Safari y no funciona sin conexión hasta abrirla una vez con internet (probado en el Bolt 008) | Bajo | Instrucción de uso; evaluar un aviso dentro de la app |
 | Cloudflare cambia o retira el plan de Pages | Despliegue interrumpido | Sitio estático portable: se mueve a GitHub Pages u otro hosting en minutos |
 | Cambios de esquema que corrompan datos locales | Pérdida de progreso al actualizar | Migraciones de Dexie probadas con `fake-indexeddb` antes de publicar |
 | Fecha del dispositivo manipulada o con zona horaria cambiante | Racha incorrecta | Ignorar retrocesos de fecha; aceptar el margen (no hay competencia) |
