@@ -15,13 +15,3 @@ export const AVATARES: readonly Avatar[] = [
   { id: "conejo", nombre: "Conejo" },
   { id: "delfin", nombre: "Delfín" },
 ];
-
-export type PerfilNuevo = { apodo: string; avatarId: string };
-
-// El perfil recién creado solo vive en memoria (no se guarda nada hasta el Bolt de datos).
-// Al recargar la página se pierde y se vuelve a la Bienvenida.
-let reciente: PerfilNuevo | null = null;
-export const guardarReciente = (p: PerfilNuevo) => {
-  reciente = p;
-};
-export const leerReciente = (): PerfilNuevo | null => reciente;

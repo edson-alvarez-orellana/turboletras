@@ -3,9 +3,10 @@ import { expect, type Page, test } from "@playwright/test";
 
 const LEMA = "Lee mejor, jugando.";
 
+// Ajuste Bolt 009: con perfiles guardados, «/» ya no abre la Bienvenida; se entra directo a «Crea tu perfil».
+// El camino «Bienvenida -> Empezar» sigue cubierto en las pruebas de la Bienvenida.
 async function crear(page: Page, apodo: string, avatar?: string) {
-  await page.goto("/");
-  await page.getByRole("link", { name: "Empezar" }).click();
+  await page.goto("/crear");
   if (avatar) await page.getByRole("radio", { name: avatar }).check();
   await page.getByLabel("Tu apodo").fill(apodo);
 }
@@ -40,19 +41,24 @@ test.describe("Bienvenida", () => {
     await expect(page.getByRole("heading", { level: 1, name: "Hola, soy Safy" })).toBeVisible();
   });
 
-  for (const [texto, ruta] of [
-    ["Ya tengo un respaldo", "/importar"],
-    ["Ya tengo un perfil en este equipo", "/elegir"],
-  ] as const) {
-    test(`«${texto}» lleva a «Esto llega pronto» y se puede volver`, async ({ page }) => {
-      await page.goto("/");
-      await page.getByRole("link", { name: texto }).click();
-      await expect(page).toHaveURL(new RegExp(`${ruta}$`));
-      await expect(page.getByRole("heading", { name: "Esto llega pronto" })).toBeVisible();
-      await page.getByRole("link", { name: /Volver/ }).click();
-      await expect(page.getByRole("heading", { level: 1, name: "Hola, soy Safy" })).toBeVisible();
-    });
-  }
+  // Ajuste Bolt 009: «/elegir» ya no es «Esto llega pronto» (ahora es «¿Quién eres?»); solo importar lo sigue siendo.
+  test("«Ya tengo un respaldo» lleva a «Esto llega pronto» y se puede volver", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("link", { name: "Ya tengo un respaldo" }).click();
+    await expect(page).toHaveURL(/\/importar$/);
+    await expect(page.getByRole("heading", { name: "Esto llega pronto" })).toBeVisible();
+    await page.getByRole("link", { name: /Volver/ }).click();
+    await expect(page.getByRole("heading", { level: 1, name: "Hola, soy Safy" })).toBeVisible();
+  });
+
+  test("«Ya tengo un perfil en este equipo» lleva a /elegir, que ya no es «Esto llega pronto»", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await page.getByRole("link", { name: "Ya tengo un perfil en este equipo" }).click();
+    await expect(page).toHaveURL(/\/elegir$/);
+    await expect(page.getByRole("heading", { name: "Esto llega pronto" })).toHaveCount(0);
+  });
 
   test("ignora los parámetros de la dirección (D-32) y las rutas desconocidas", async ({
     page,
@@ -158,7 +164,13 @@ test.describe("Crear perfil", () => {
     await expect(page.getByRole("heading", { level: 2, name: "¡Perfil creado!" })).toBeVisible();
     await expect(page.getByText("Mateo", { exact: true })).toBeVisible();
     await expect(page.getByTestId("avatar-creado")).toHaveAttribute("data-avatar", "gato");
-    await expect(page.getByText(/Por ahora tu perfil no se guarda/)).toBeVisible();
+    // Ajuste Bolt 009: el perfil ya se guarda; hay «Continuar» y desaparece el aviso de «no se guarda».
+    await expect(page.getByText(/Por ahora tu perfil no se guarda/)).toHaveCount(0);
+    await expect(
+      page
+        .getByRole("button", { name: "Continuar" })
+        .or(page.getByRole("link", { name: "Continuar" })),
+    ).toBeVisible();
 
     await crear(page, "Luna");
     await page.getByLabel("Tu apodo").press("Enter");
@@ -214,12 +226,18 @@ test.describe("Perfil creado", () => {
     await expect(page.getByText("Ñandú 😀", { exact: true })).toBeVisible();
   });
 
-  test("al recargar no queda nada guardado y vuelve a la Bienvenida", async ({ page }) => {
+  // Ajuste Bolt 009: antes «al recargar no queda nada guardado y vuelve a la Bienvenida». Ahora el perfil se
+  // guarda: recargar entra directo a inicio (la prueba completa vive en perfiles.spec.ts). Lo que sigue
+  // valiendo: nada del perfil va a localStorage ni sessionStorage.
+  test("al recargar el perfil se conserva y no se usa localStorage ni sessionStorage", async ({
+    page,
+  }) => {
     await crear(page, "Mateo");
     await page.getByRole("button", { name: "Listo" }).click();
     await expect(page.getByRole("heading", { name: "¡Perfil creado!" })).toBeVisible();
-    await page.reload();
-    await expect(page.getByRole("heading", { level: 1, name: "Hola, soy Safy" })).toBeVisible();
+    await page.goto("/");
+    await expect(page).toHaveURL(/\/inicio$/);
+    await expect(page.getByRole("main").getByText("Mateo", { exact: true })).toBeVisible();
     expect(await page.evaluate(() => localStorage.length + sessionStorage.length)).toBe(0);
   });
 
@@ -230,6 +248,7 @@ test.describe("Perfil creado", () => {
     page.on("pageerror", (e) => errores.push(e.message));
     await crear(page, "Mateo");
     await page.getByRole("button", { name: "Listo" }).click();
+    await expect(page.getByRole("heading", { level: 2, name: "¡Perfil creado!" })).toBeVisible();
     await page.goBack();
     await expect(page.getByRole("heading", { level: 2, name: "Crea tu perfil" })).toBeVisible();
     expect(errores).toEqual([]);
@@ -245,6 +264,7 @@ test.describe("Diseño responsivo y accesibilidad", () => {
       await page.setViewportSize({ width: ancho, height: 800 });
       for (const ruta of rutas) {
         await page.goto(ruta);
+        await expect(page.getByRole("heading").first()).toBeVisible();
         await page.evaluate(() => document.fonts.ready);
         const m = await page.evaluate(() => {
           const W = innerWidth;
@@ -275,6 +295,7 @@ test.describe("Diseño responsivo y accesibilidad", () => {
     page,
   }) => {
     await page.goto("/");
+    await expect(page.getByRole("heading", { level: 1, name: "Hola, soy Safy" })).toBeVisible();
     const orden = async () => {
       const nombres: string[] = [];
       for (let i = 0; i < 6; i++) {
@@ -308,6 +329,7 @@ test.describe("Diseño responsivo y accesibilidad", () => {
     const fondo = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
     await page.emulateMedia({ colorScheme: "dark" });
     await page.goto("/");
+    await expect(page.getByRole("heading", { level: 1, name: "Hola, soy Safy" })).toBeVisible();
     expect(await fondo()).toBe("rgb(17, 24, 39)");
     await page.emulateMedia({ colorScheme: "light" });
     expect(await fondo()).toBe("rgb(250, 247, 255)");
@@ -316,6 +338,7 @@ test.describe("Diseño responsivo y accesibilidad", () => {
   test("con movimiento reducido, Safy no rebota y no hay transiciones", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/");
+    await expect(page.getByTestId("safy")).toBeVisible();
     const r = await page.evaluate(() => {
       const s = getComputedStyle(document.querySelector("[data-testid=safy]") as Element);
       const b = getComputedStyle(document.querySelector("a") as Element);
@@ -328,6 +351,7 @@ test.describe("Diseño responsivo y accesibilidad", () => {
   test("sin reducir movimiento, Safy rebota", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "no-preference" });
     await page.goto("/");
+    await expect(page.getByTestId("safy")).toBeVisible();
     const anim = await page.evaluate(
       () => getComputedStyle(document.querySelector("[data-testid=safy]") as Element).animationName,
     );
@@ -338,6 +362,7 @@ test.describe("Diseño responsivo y accesibilidad", () => {
     const pedidas: string[] = [];
     page.on("request", (r) => pedidas.push(r.url()));
     await page.goto("/");
+    await expect(page.getByRole("heading", { level: 1, name: "Hola, soy Safy" })).toBeVisible();
     const r = await page.evaluate(async () => {
       await document.fonts.ready;
       const cargadas = [...document.fonts].filter(

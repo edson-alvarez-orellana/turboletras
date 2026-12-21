@@ -82,14 +82,15 @@ describe("skills del proyecto", () => {
   });
 
   it("las skills diferidas todavía no existen", () => {
-    for (const n of [
-      "esquema-datos-local",
-      "motor-de-racha",
-      "escribir-capitulo",
-      "validar-contenido",
-    ]) {
+    for (const n of ["motor-de-racha", "escribir-capitulo", "validar-contenido"]) {
       expect(existsSync(join(raiz, ".claude", "skills", n))).toBe(false);
     }
+  });
+
+  it("esquema-datos-local existe (Bolt 009) con name y description", () => {
+    const c = cabecera(leer(".claude/skills/esquema-datos-local/SKILL.md"));
+    expect(c.name).toBe("esquema-datos-local");
+    expect(c.description?.trim().length ?? 0).toBeGreaterThan(0);
   });
 });
 

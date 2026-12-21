@@ -49,3 +49,54 @@
   color: var(--muted);
   margin: 0 0 16px;
 }
+.lista {
+  list-style: none;
+  margin: 12px 0;
+  padding: 0;
+}
+.lista li {
+  margin: 10px 0;
+}
+.tarjetaPerfil {
+  font: inherit;
+  color: var(--text);
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  text-align: left;
+  background: var(--card);
+  border: 2px solid var(--border);
+  border-radius: 20px;
+  box-shadow: 0 4px 0 var(--border);
+  padding: 12px;
+  min-height: 76px;
+  cursor: pointer;
+}
+.tarjetaPerfil:active {
+  transform: translateY(4px);
+  box-shadow: none;
+}
+.tarjetaPerfil b {
+  font-size: 20px;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.avatarChico {
+  width: 60px;
+  height: 60px;
+  flex: none;
+  display: block;
+}
+.avatarChico svg {
+  width: 100%;
+  height: 100%;
+}
+.aviso {
+  background: var(--near-bg);
+  color: var(--near);
+  font-weight: 800;
+  border-radius: 14px;
+  padding: 10px 14px;
+  margin: 12px 0;
+}

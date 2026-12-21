@@ -1,4 +1,4 @@
-import type { ButtonHTMLAttributes } from "react";
+import { type ButtonHTMLAttributes, forwardRef } from "react";
 import { Link, type LinkProps } from "react-router";
 import estilos from "./Boton.module.css";
 
@@ -12,9 +12,12 @@ function clase(variante: VarianteBoton): string {
 
 type PropsBoton = ButtonHTMLAttributes<HTMLButtonElement> & { variante?: VarianteBoton };
 
-export function Boton({ variante = "principal", type = "button", ...resto }: PropsBoton) {
-  return <button type={type} className={clase(variante)} {...resto} />;
-}
+export const Boton = forwardRef<HTMLButtonElement, PropsBoton>(function Boton(
+  { variante = "principal", type = "button", ...resto },
+  ref,
+) {
+  return <button ref={ref} type={type} className={clase(variante)} {...resto} />;
+});
 
 type PropsEnlace = Omit<LinkProps, "className"> & { variante?: VarianteBoton };
 
