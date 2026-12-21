@@ -17,7 +17,7 @@ export function Pronto() {
         Esto llega pronto
       </h2>
       <p className={estilos.centro}>
-        Todavía no se puede guardar ni recuperar nada. Lo estamos preparando.
+        Todavía no se puede guardar ni recuperar nada. Lo estamos preparando con cuidado.
       </p>
     </Pantalla>
   );
