@@ -1,0 +1,84 @@
+.tarjeta {
+  background: var(--card);
+  border: 2px solid var(--border);
+  border-radius: 20px;
+  box-shadow: 0 4px 0 var(--border);
+  padding: 16px;
+  margin: 12px 0;
+}
+.tarjeta h3 {
+  margin: 0 0 8px;
+}
+.tarjeta ul {
+  margin: 0 0 10px;
+  padding-left: 20px;
+}
+.ultimo {
+  font-weight: 900;
+  font-size: 20px;
+}
+.nota {
+  color: var(--muted);
+  font-size: 15px;
+  margin: 0;
+}
+.grupo {
+  border: 0;
+  padding: 0;
+  margin: 16px 0 8px;
+}
+.grupo legend {
+  padding: 0;
+  font-weight: 800;
+  margin-bottom: 6px;
+}
+.opcion {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  background: var(--card);
+  border: 2px solid var(--border);
+  border-radius: 16px;
+  padding: 12px 14px;
+  margin: 8px 0;
+  cursor: pointer;
+}
+.opcion input {
+  width: 22px;
+  height: 22px;
+  margin-top: 2px;
+  flex: none;
+}
+.opcion b {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.opcion small {
+  color: var(--muted);
+  font-weight: 700;
+  font-size: 15px;
+}
+.nombre {
+  display: block;
+  background: var(--soft);
+  border-radius: 12px;
+  padding: 10px 12px;
+  margin: 4px 0 14px;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.ok {
+  background: var(--soft);
+  font-weight: 800;
+  border-radius: 14px;
+  padding: 10px 14px;
+  margin: 12px 0;
+}
+.error {
+  background: var(--near-bg);
+  color: var(--near);
+  font-weight: 800;
+  border-radius: 14px;
+  padding: 10px 14px;
+  margin: 12px 0;
+}

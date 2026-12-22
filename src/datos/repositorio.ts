@@ -6,6 +6,7 @@ import {
   type ErrorRepositorio,
   MAX_PERFILES,
   type Perfil,
+  type RegistrosPerfil,
   type RepositorioProgreso,
   type Resultado,
   VERSION_ESQUEMA,
@@ -200,6 +201,51 @@ export function crearRepositorio(opciones: { nombreBase?: string } = {}): Reposi
             await db.perfiles.delete(id);
           },
         );
+      }),
+
+    leerParaRespaldo: (perfilIds) =>
+      ejecutar(async (db) => {
+        const ids = [...new Set(perfilIds)];
+        // Una sola transacción de solo lectura: el archivo refleja un instante coherente.
+        return db.transaction(
+          "r",
+          [db.perfiles, db.progreso_leccion, db.sesiones, db.respuestas, db.medallas_perfil],
+          async () => {
+            const registros: RegistrosPerfil[] = [];
+            for (const id of ids) {
+              const fila = await db.perfiles.get(id);
+              if (!fila) continue;
+              const sesiones = await db.sesiones.where("perfil_id").equals(id).toArray();
+              const idsSesion = sesiones.map((s) => String(s.id));
+              registros.push({
+                perfil: aPerfil(fila),
+                progreso_leccion: (await db.progreso_leccion
+                  .where("[perfil_id+leccion_id]")
+                  .between([id, Dexie.minKey], [id, Dexie.maxKey])
+                  .toArray()) as RegistrosPerfil["progreso_leccion"],
+                sesiones: sesiones as RegistrosPerfil["sesiones"],
+                respuestas: (idsSesion.length > 0
+                  ? await db.respuestas.where("sesion_id").anyOf(idsSesion).toArray()
+                  : []) as RegistrosPerfil["respuestas"],
+                medallas_perfil: (await db.medallas_perfil
+                  .where("[perfil_id+medalla_id]")
+                  .between([id, Dexie.minKey], [id, Dexie.maxKey])
+                  .toArray()) as RegistrosPerfil["medallas_perfil"],
+              });
+            }
+            return registros;
+          },
+        );
+      }),
+
+    marcarRespaldo: (perfilIds, cuando) =>
+      ejecutar(async (db) => {
+        await db.transaction("rw", db.perfiles, async () => {
+          for (const id of new Set(perfilIds)) {
+            // Un perfil borrado entre medio (otra pestaña) simplemente no se marca.
+            await db.perfiles.update(id, { ultimo_respaldo: cuando });
+          }
+        });
       }),
 
     cerrar() {

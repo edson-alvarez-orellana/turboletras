@@ -1,6 +1,6 @@
 import { Navigate, useNavigate } from "react-router";
 import { useDatos } from "../../app/DatosContexto";
-import { Boton } from "../../diseno/Boton";
+import { Boton, EnlaceBoton } from "../../diseno/Boton";
 import { Pantalla } from "../../diseno/Pantalla";
 import { Safy } from "../../diseno/Safy";
 import { Nota } from "../../diseno/Tarjeta";
@@ -43,6 +43,9 @@ export function Inicio() {
       <Boton variante="secundario" onClick={() => void cambiarDePerfil()}>
         Cambiar de perfil
       </Boton>
+      <EnlaceBoton to="/respaldo" variante="secundario">
+        Guardar un respaldo
+      </EnlaceBoton>
       <BorrarPerfil perfil={activo} />
     </Pantalla>
   );

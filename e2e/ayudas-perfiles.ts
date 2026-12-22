@@ -26,6 +26,27 @@ export const bienvenida = (page: Page) =>
   page.getByRole("heading", { level: 1, name: "Hola, soy Safy" });
 export const quienEres = (page: Page) => page.getByRole("heading", { name: TITULO_ELEGIR });
 
+/** El cuadro de confirmación de borrar perfil. */
+export const cuadroBorrar = (page: Page) => page.getByRole("alertdialog");
+
+/**
+ * Espera a que el cuadro de borrar esté listo: visible y con el foco inicial en Cancelar.
+ * Desde el Bolt 010 el cuadro se abre unos milisegundos después del toque (antes consulta si el
+ * perfil tiene datos), así que nada de teclado, lecturas de texto ni foco antes de esto.
+ */
+export async function esperarCuadroBorrar(page: Page): Promise<Locator> {
+  const d = cuadroBorrar(page);
+  await expect(d).toBeVisible();
+  await expect(d.getByRole("button", { name: "Cancelar" })).toBeFocused();
+  return d;
+}
+
+/** Toca «Borrar este perfil» y espera a que el cuadro esté listo. */
+export async function abrirCuadroBorrar(page: Page): Promise<Locator> {
+  await accion(page, "Borrar este perfil").click();
+  return esperarCuadroBorrar(page);
+}
+
 /** Crea un perfil con la interfaz y se queda en «¡Perfil creado!». */
 export async function crearConLaInterfaz(page: Page, apodo: string, avatar?: string) {
   await page.goto("/crear");

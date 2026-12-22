@@ -6,6 +6,7 @@ import { CrearPerfil } from "../features/perfiles/CrearPerfil";
 import { Elegir } from "../features/perfiles/Elegir";
 import { Entrada } from "../features/perfiles/Entrada";
 import { PerfilCreado } from "../features/perfiles/PerfilCreado";
+import { Respaldo } from "../features/respaldo/Respaldo";
 import { AvisoActualizacion } from "../pwa/AvisoActualizacion";
 import { DatosProvider } from "./DatosContexto";
 
@@ -22,6 +23,7 @@ export function App() {
           <Route path="/creado" element={<PerfilCreado />} />
           <Route path="/inicio" element={<Inicio />} />
           <Route path="/elegir" element={<Elegir />} />
+          <Route path="/respaldo" element={<Respaldo />} />
           <Route path="/importar" element={<Pronto />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

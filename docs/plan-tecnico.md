@@ -237,7 +237,8 @@ Almacenamiento: **IndexedDB** con **Dexie**. Convenciones: nombres en español, 
 | `listarPerfiles()` / `crearPerfil()` / `borrarPerfil()` | Gestión de perfiles. Borrar elimina todos sus datos. |
 | `obtenerEstado(perfilId)` | Perfil, progreso y medallas en una sola consulta. |
 | `guardarSesion(perfilId, sesion, respuestas)` | En una sola transacción: guarda la sesión, aplica los servicios (XP, racha, desbloqueo, medallas) y devuelve el resumen para las celebraciones. |
-| `exportarRespaldo(perfilIds)` | Arma el objeto de respaldo (sección 5.4) con los perfiles indicados, calcula la huella de integridad y marca `ultimo_respaldo`. |
+| `leerParaRespaldo(perfilIds)` | Lee, en una transacción de solo lectura, los perfiles indicados con sus cuatro tablas de datos. El armado del archivo (sección 5.4) y la huella de integridad son funciones puras en `src/respaldo/`. |
+| `marcarRespaldo(perfilIds, cuando)` | Marca `ultimo_respaldo`. Se llama **solo después** de entregar el archivo (5.4, exportar, paso 4); por eso va separado de la lectura. |
 | `analizarRespaldo(texto)` | Lee y valida el archivo **sin escribir nada**; devuelve un informe (perfiles que contiene, conflictos, versión) o un error claro. |
 | `importarRespaldo(respaldo, decisiones)` | En una sola transacción aplica la decisión del usuario para cada perfil (reemplazar o guardar como copia). Si algo falla, no cambia nada. |
 

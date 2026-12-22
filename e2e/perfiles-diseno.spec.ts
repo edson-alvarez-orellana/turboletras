@@ -1,8 +1,10 @@
 // @QA Bolt 009: accesibilidad y diseno de las pantallas nuevas (¿Quién eres?, inicio, aviso de máximo, borrar).
 import { expect, type Page, test } from "@playwright/test";
 import {
+  abrirCuadroBorrar,
   accion,
   crearConLaInterfaz,
+  esperarCuadroBorrar,
   focoEnTitulo,
   medir,
   quienEres,
@@ -41,8 +43,7 @@ async function pantallas(page: Page): Promise<[string, () => Promise<void>, stri
       async () => {
         await page.goto("/");
         await tarjeta(page, "Ana").click();
-        await accion(page, "Borrar este perfil").click();
-        await expect(page.getByRole("alertdialog")).toBeVisible();
+        await abrirCuadroBorrar(page);
       },
       "[role=alertdialog]",
     ],
@@ -149,8 +150,7 @@ test("el cuadro de borrar devuelve el foco a quien lo abrió y se anuncia como d
   const abridor = accion(page, "Borrar este perfil");
   await abridor.focus();
   await page.keyboard.press("Enter");
-  const d = page.getByRole("alertdialog");
-  await expect(d).toBeVisible();
+  const d = await esperarCuadroBorrar(page);
   await expect(d).toHaveAccessibleName(/Borrar el perfil de Ana/);
   await page.keyboard.press("Escape");
   await expect(d).toHaveCount(0);

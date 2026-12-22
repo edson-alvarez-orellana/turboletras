@@ -6,7 +6,8 @@ export default defineConfig({
   testDir: "e2e",
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
-  reporter: "list",
+  // En CI, además, cada falla queda como anotación del check (legible sin abrir el registro).
+  reporter: process.env.CI ? [["list"], ["github"]] : "list",
   use: { baseURL: direccion },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
   // Se prueba la versión compilada (`dist/`), la misma que se publicará.
