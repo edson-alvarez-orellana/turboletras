@@ -338,7 +338,10 @@ test.describe("recuperar desde un respaldo", () => {
 
     await cuotaLlena(page, true);
     await confirmarRecuperar(page);
-    await expect(page.getByRole("alert").filter({ hasText: /\S/ }).first()).toBeVisible();
+    // Se espera el aviso propio de este estado: el texto de motivo de la pantalla de recuperación
+    // también va en role="alert" y ya está visible antes de que termine reiniciar + importar.
+    await expect(page.getByRole("alert").filter({ hasText: /ya se borraron/i })).toBeVisible();
+    await expect(botonReintentar(page)).toBeVisible();
     await expect(listo(page)).toHaveCount(0);
     await expect(page.getByText(TECNICO_RECUPERACION)).toHaveCount(0);
     await baseVacia(page); // vacía (o sin base), nunca una mezcla
