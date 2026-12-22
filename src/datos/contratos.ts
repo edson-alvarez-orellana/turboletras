@@ -36,6 +36,7 @@ export type ErrorRepositorio =
   | "conflicto_ids"
   | "apodo_invalido"
   | "avatar_invalido"
+  | "bloqueado" // otra pestaña impide borrar la base
   | "desconocido";
 
 /** El repositorio nunca lanza hacia las pantallas: devuelve un resultado. */
@@ -54,6 +55,12 @@ export interface RepositorioProgreso {
   leerParaRespaldo(perfilIds: string[]): Promise<Resultado<RegistrosPerfil[]>>;
   /** Marca `ultimo_respaldo` de esos perfiles. Se llama SOLO después de entregar el archivo. Los ids borrados se ignoran. */
   marcarRespaldo(perfilIds: string[], cuando: string): Promise<Resultado<void>>;
+  /**
+   * Borra la base completa del dispositivo y deja una nueva y vacía. Solo se llama después de una
+   * confirmación explícita en la pantalla de recuperación; nunca lo llama la app por su cuenta.
+   * Si otra pestaña no suelta la base, devuelve `bloqueado` sin borrar nada.
+   */
+  reiniciarDatos(): Promise<Resultado<void>>;
   /**
    * En UNA transacción: vuelve a comprobar límite, apodos e ids contra lo que hay en ese momento
    * y aplica cada decisión (clave: id del perfil EN EL ARCHIVO). Si algo falla, no cambia nada.

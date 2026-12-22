@@ -5,6 +5,7 @@ import { CrearPerfil } from "../features/perfiles/CrearPerfil";
 import { Elegir } from "../features/perfiles/Elegir";
 import { Entrada } from "../features/perfiles/Entrada";
 import { PerfilCreado } from "../features/perfiles/PerfilCreado";
+import { ComprobarDatos } from "../features/recuperacion/ComprobarDatos";
 import { Importar } from "../features/respaldo/Importar";
 import { Respaldo } from "../features/respaldo/Respaldo";
 import { AvisoActualizacion } from "../pwa/AvisoActualizacion";
@@ -17,16 +18,18 @@ export function App() {
       <BrowserRouter>
         <Encabezado />
         <AvisoActualizacion />
-        <Routes>
-          <Route path="/" element={<Entrada />} />
-          <Route path="/crear" element={<CrearPerfil />} />
-          <Route path="/creado" element={<PerfilCreado />} />
-          <Route path="/inicio" element={<Inicio />} />
-          <Route path="/elegir" element={<Elegir />} />
-          <Route path="/respaldo" element={<Respaldo />} />
-          <Route path="/importar" element={<Importar />} />
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
+        <ComprobarDatos>
+          <Routes>
+            <Route path="/" element={<Entrada />} />
+            <Route path="/crear" element={<CrearPerfil />} />
+            <Route path="/creado" element={<PerfilCreado />} />
+            <Route path="/inicio" element={<Inicio />} />
+            <Route path="/elegir" element={<Elegir />} />
+            <Route path="/respaldo" element={<Respaldo />} />
+            <Route path="/importar" element={<Importar />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </ComprobarDatos>
       </BrowserRouter>
     </DatosProvider>
   );

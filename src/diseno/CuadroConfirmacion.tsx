@@ -4,7 +4,8 @@ import estilos from "./CuadroConfirmacion.module.css";
 
 /**
  * Cuadro de confirmación (alertdialog): foco inicial en Cancelar, foco atrapado, Escape y tocar
- * fuera cancelan. Para acciones que no se pueden deshacer.
+ * fuera cancelan, y al cerrarse el foco vuelve a quien lo abrió. Para acciones que no se pueden
+ * deshacer.
  */
 export function CuadroConfirmacion({
   titulo,
@@ -25,7 +26,12 @@ export function CuadroConfirmacion({
   const cancelar = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
+    // Al cerrarse, el foco vuelve a quien abrió el cuadro (si sigue en la pantalla).
+    const previo = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     cancelar.current?.focus();
+    return () => {
+      if (previo?.isConnected) previo.focus();
+    };
   }, []);
 
   function alTeclear(e: KeyboardEvent) {

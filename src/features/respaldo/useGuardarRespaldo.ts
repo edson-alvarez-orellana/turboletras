@@ -8,7 +8,13 @@ import { esquemaRespaldo } from "../../respaldo/formato";
 export type ErrorRespaldo = ErrorRepositorio | "huella" | "formato" | "entrega";
 
 export type ResultadoGuardado =
-  | { estado: "guardado"; cuando: string; marcado: boolean }
+  | {
+      estado: "guardado";
+      cuando: string;
+      marcado: boolean;
+      /** Por qué no se pudo anotar la fecha (el archivo igual se entregó). */
+      errorMarca?: ErrorRepositorio;
+    }
   | { estado: "cancelado" }
   | { estado: "error"; error: ErrorRespaldo };
 
@@ -54,7 +60,9 @@ export async function guardarRespaldo(opciones: {
       leidos.valor.map((r) => r.perfil.id),
       cuando,
     );
-    return { estado: "guardado", cuando, marcado: marca.ok };
+    return marca.ok
+      ? { estado: "guardado", cuando, marcado: true }
+      : { estado: "guardado", cuando, marcado: false, errorMarca: marca.error };
   } catch {
     return { estado: "error", error: "desconocido" };
   }
@@ -63,7 +71,7 @@ export async function guardarRespaldo(opciones: {
 export type EstadoUi =
   | { tipo: "inactivo" }
   | { tipo: "guardando" }
-  | { tipo: "guardado"; cuando: string; marcado: boolean }
+  | { tipo: "guardado"; cuando: string; marcado: boolean; errorMarca?: ErrorRepositorio }
   | { tipo: "cancelado" }
   | { tipo: "error"; error: ErrorRespaldo };
 
@@ -82,7 +90,7 @@ export function useGuardarRespaldo() {
       enCurso.current = false;
       setEstado(
         r.estado === "guardado"
-          ? { tipo: "guardado", cuando: r.cuando, marcado: r.marcado }
+          ? { tipo: "guardado", cuando: r.cuando, marcado: r.marcado, errorMarca: r.errorMarca }
           : r.estado === "cancelado"
             ? { tipo: "cancelado" }
             : { tipo: "error", error: r.error },

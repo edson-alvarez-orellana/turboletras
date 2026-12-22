@@ -31,6 +31,8 @@ export function mensajeDeImportacion(error: ErrorRepositorio): string {
       return "En este equipo ya hay otro perfil con uno de esos apodos. No se cambió nada: toca «Reintentar» y elige «Guardar como copia» u «Omitir» para ese perfil.";
     case "limite_perfiles":
       return "Esos perfiles ya no caben en este equipo. No se cambió nada: toca «Reintentar» para revisar el archivo de nuevo.";
+    case "cuota_llena":
+      return `${mensajeDeError(error)} No se cambió nada.`;
     case "conflicto_ids":
       return "El archivo choca con datos de otro perfil de este equipo. No se cambió nada.";
     default:
