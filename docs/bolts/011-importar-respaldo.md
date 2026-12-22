@@ -5,7 +5,7 @@
 - **Estado:** Cerrado
 - **Rama:** `bolt/011-importar-respaldo`
 - **Fecha de plan:** 2026-12-22
-- **Cierre:** *(pendiente)*
+- **Cierre:** 2026-12-22
 
 ## 1. Qué se construye
 
@@ -187,4 +187,4 @@ Yo, antes de pedirte la aprobación, corro `npm run check` completo y te muestro
 - **Diferencias con el plan:** error extra `no_verificable` (sin `crypto.subtle` no se puede comprobar la huella: se rechaza el archivo); las comprobaciones cruzadas están en `analizar.ts` y la migración va antes de zod; «Pronto» se borró al quedar sin uso; el cuadro de confirmación pasó a `src/diseno/CuadroConfirmacion.tsx`.
 - **Aprobación de Edson:** 2026-12-22, tras probar en el computador (`localhost`): importar tras borrar, guardar como copia, reemplazar con confirmación y archivo alterado. Pendiente la prueba de la fase en el celular, en el sitio publicado: guardar en un dispositivo e importar en otro sin perfiles.
 - **Nota de la prueba:** por una dirección de red sin `https` (`http://192.168.…`) el navegador no ofrece `crypto.randomUUID` ni `crypto.subtle`, así que ni siquiera se puede crear un perfil. No afecta al sitio publicado; las pruebas en el celular se hacen siempre en el sitio `https`.
-- **Commit o PR:** rama `bolt/011-importar-respaldo` (el enlace del PR se anota al fusionar).
+- **Commit o PR:** Pull Request #7, commit `ad8c7c1` en `main`.

@@ -7,6 +7,7 @@ import { useFocoEnTitulo } from "../../diseno/useFocoEnTitulo";
 import { nombreArchivo } from "../../respaldo/nombre";
 import { textoUltimoRespaldo } from "../../respaldo/ultimo";
 import { ErrorDatos } from "../perfiles/ErrorDatos";
+import { mensajeDeError } from "../perfiles/mensajes";
 import { useListaPerfiles } from "../perfiles/useListaPerfiles";
 import { mensajeDeRespaldo } from "./mensajes";
 import estilos from "./Respaldo.module.css";
@@ -116,7 +117,10 @@ export function Respaldo() {
       {estado.tipo === "guardado" && (
         <p className={estilos.ok} role="status">
           Respaldo guardado
-          {!estado.marcado && ". No pudimos anotar la fecha, pero el archivo ya está guardado."}
+          {!estado.marcado &&
+            (estado.errorMarca === "cuota_llena"
+              ? `. ${mensajeDeError("cuota_llena")}`
+              : ". No pudimos anotar la fecha, pero el archivo ya está guardado.")}
         </p>
       )}
       <Boton onClick={() => void alGuardar()} aria-disabled={guardando || lista.tipo !== "listo"}>

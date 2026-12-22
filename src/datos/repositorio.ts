@@ -66,12 +66,15 @@ async function borrarConFilas(db: BaseLectura, id: string): Promise<void> {
 
 const aPerfil = ({ apodo_normalizado: _interno, ...perfil }: FilaPerfil): Perfil => perfil;
 
+type BaseExistente = { version: number; tablas: string[] };
+
 /**
- * Lee la versión de la base con la API nativa, sin crear ni modificar nada. Dexie 4 abre (y sube
- * de versión) una base más nueva que la suya; eso borraría la protección de «no modificar datos de
- * una versión que no entiendo». Devuelve 0 si la base no existe todavía.
+ * Lee la versión y las tablas de la base con la API nativa, sin crear ni modificar nada. Dexie 4
+ * abre (y sube de versión) una base más nueva que la suya, y completa por su cuenta una base a la
+ * que le faltan tablas; las dos cosas romperían la regla de «nunca tocar unos datos que no se
+ * entienden». Devuelve versión 0 si la base no existe todavía.
  */
-function versionExistente(nombre: string): Promise<number> {
+function baseExistente(nombre: string): Promise<BaseExistente> {
   return new Promise((resolver, rechazar) => {
     if (typeof indexedDB === "undefined") {
       rechazar(new ErrorDeRegla("no_disponible"));
@@ -84,14 +87,47 @@ function versionExistente(nombre: string): Promise<number> {
       peticion.transaction?.abort();
     };
     peticion.onsuccess = () => {
-      const version = peticion.result.version;
+      const { version, objectStoreNames } = peticion.result;
+      const tablas = [...objectStoreNames];
       peticion.result.close();
-      resolver(existia ? version : 0);
+      resolver(existia ? { version, tablas } : { version: 0, tablas: [] });
     };
     peticion.onerror = () => {
-      if (!existia) resolver(0);
+      if (!existia) resolver({ version: 0, tablas: [] });
       else rechazar(peticion.error);
     };
+  });
+}
+
+/**
+ * ¿Hay otra conexión que no suelta la base? Se pide abrirla con una versión mayor y la subida se
+ * cancela siempre: si nadie bloquea, la base queda igual; si alguien bloquea, la petición queda en
+ * espera y, cuando por fin pase, también se cancela (nunca cambia nada después).
+ */
+function hayBloqueo(nombre: string, version: number): Promise<boolean> {
+  return new Promise((resolver) => {
+    const peticion = indexedDB.open(nombre, version + 1);
+    peticion.onblocked = () => resolver(true);
+    peticion.onupgradeneeded = () => peticion.transaction?.abort();
+    peticion.onsuccess = () => {
+      peticion.result.close();
+      resolver(false);
+    };
+    peticion.onerror = () => resolver(false);
+  });
+}
+
+/**
+ * Borra la base. Se llama solo después de `hayBloqueo`: si aun así llega un `blocked` (una pestaña
+ * de la app que abrió justo entre medio), se espera, porque Dexie suelta la base sola al recibir el
+ * aviso. No se responde «bloqueado» aquí: el borrado ya está en camino y decir «sin cambios» sería
+ * falso.
+ */
+function borrarBase(nombre: string): Promise<void> {
+  return new Promise((resolver, rechazar) => {
+    const peticion = indexedDB.deleteDatabase(nombre);
+    peticion.onsuccess = () => resolver();
+    peticion.onerror = () => rechazar(peticion.error);
   });
 }
 
@@ -108,8 +144,10 @@ export function crearRepositorio(opciones: { nombreBase?: string } = {}): Reposi
     try {
       if (!actual.isOpen()) {
         // Dexie guarda la versión del esquema multiplicada por 10 en IndexedDB.
-        if ((await versionExistente(nombreBase)) > VERSION_ESQUEMA * 10)
-          throw new ErrorDeRegla("version_desconocida");
+        const existente = await baseExistente(nombreBase);
+        if (existente.version > VERSION_ESQUEMA * 10) throw new ErrorDeRegla("version_desconocida");
+        if (existente.version > 0 && !TABLAS.every((t) => existente.tablas.includes(t)))
+          throw new ErrorDeRegla("base_danada");
         await actual.open();
       }
       const almacenes = actual.backendDB().objectStoreNames;
@@ -134,13 +172,17 @@ export function crearRepositorio(opciones: { nombreBase?: string } = {}): Reposi
     return abriendo;
   }
 
-  async function ejecutar<T>(operacion: (db: BaseLectura) => Promise<T>): Promise<Resultado<T>> {
+  /** Convierte cualquier fallo en un `Resultado`: hacia las pantallas nunca sale una excepción. */
+  async function capturar<T>(operacion: () => Promise<T>): Promise<Resultado<T>> {
     try {
-      return { ok: true, valor: await operacion(await abrir()) };
+      return { ok: true, valor: await operacion() };
     } catch (e) {
       return { ok: false, error: clasificar(e) };
     }
   }
+
+  const ejecutar = <T>(operacion: (db: BaseLectura) => Promise<T>) =>
+    capturar(async () => operacion(await abrir()));
 
   return {
     listarPerfiles: () =>
@@ -358,6 +400,24 @@ export function crearRepositorio(opciones: { nombreBase?: string } = {}): Reposi
           }
           return resultado;
         });
+      }),
+
+    // No abre la base antes (puede estar dañada): la borra con la API nativa y crea una vacía.
+    reiniciarDatos: () =>
+      capturar(async () => {
+        if (typeof indexedDB === "undefined") throw new ErrorDeRegla("no_disponible");
+        // La conexión propia se suelta primero; las de otras pestañas de la app (Dexie) se
+        // cierran solas al recibir el aviso de cambio de versión.
+        base?.close();
+        base = null;
+        const { version } = await baseExistente(nombreBase);
+        if (version > 0) {
+          if (await hayBloqueo(nombreBase, version)) throw new ErrorDeRegla("bloqueado");
+          await borrarBase(nombreBase);
+        }
+        // Se intenta dejar creada la base nueva y vacía. Si eso falla, la respuesta sigue siendo
+        // «borrada» (es la verdad); la operación siguiente informará su propio error.
+        await abrir().catch(() => undefined);
       }),
 
     cerrar() {

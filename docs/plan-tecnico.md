@@ -241,6 +241,9 @@ Almacenamiento: **IndexedDB** con **Dexie**. Convenciones: nombres en español, 
 | `marcarRespaldo(perfilIds, cuando)` | Marca `ultimo_respaldo`. Se llama **solo después** de entregar el archivo (5.4, exportar, paso 4); por eso va separado de la lectura. |
 | `analizarRespaldo(texto)` | Lee y valida el archivo **sin escribir nada**; devuelve un informe (perfiles que contiene, conflictos, versión) o un error claro. |
 | `importarRespaldo(respaldo, decisiones)` | En una sola transacción aplica la decisión del usuario para cada perfil (reemplazar o guardar como copia). Si algo falla, no cambia nada. |
+| `reiniciarDatos()` | Borra la base completa y deja una nueva y vacía. Solo desde la pantalla de recuperación y tras una confirmación explícita (D-32). Antes de borrar comprueba que ninguna otra pestaña retenga la base; si alguna lo hace, devuelve `bloqueado` sin borrar nada. |
+
+Al abrir la base, la versión y las tablas se leen primero con la API nativa de IndexedDB. Así una base de una versión más nueva (`version_desconocida`) o con tablas faltantes (`base_danada`) se detecta **antes** de que Dexie la abra, porque Dexie la subiría de versión o completaría las tablas por su cuenta. La app, al arrancar, comprueba una vez la base: en esos dos casos muestra la pantalla de recuperación en cualquier dirección (Bolt 012).
 
 ### 5.4 Archivo de respaldo
 
