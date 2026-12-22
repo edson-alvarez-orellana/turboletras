@@ -399,11 +399,13 @@ test.describe("Historia 2: entrar con el perfil correcto", () => {
     await expect(quienEres(page)).toBeVisible();
   });
 
-  test("«Ya tengo un respaldo» sigue llevando a «Esto llega pronto»", async ({ page }) => {
+  // Ajuste Bolt 011: «/importar» es ahora la pantalla «Importar respaldo».
+  test("«Ya tengo un respaldo» lleva a «Importar respaldo»", async ({ page }) => {
     await page.goto("/");
     await page.getByRole("link", { name: "Ya tengo un respaldo" }).click();
     await expect(page).toHaveURL(/\/importar$/);
-    await expect(page.getByRole("heading", { name: "Esto llega pronto" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Importar respaldo" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Esto llega pronto" })).toHaveCount(0);
   });
 
   test("«Ya tengo un perfil en este equipo» lleva a «¿Quién eres?» cuando hay perfiles", async ({

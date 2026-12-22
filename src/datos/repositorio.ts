@@ -1,14 +1,17 @@
 import Dexie from "dexie";
 import { validarApodo } from "../features/perfiles/apodo";
 import { AVATARES } from "../features/perfiles/avatares";
+import { apodoDeCopia, comoCopia } from "../respaldo/copia";
 import {
   type DatosPerfilNuevo,
+  type DecisionImportar,
   type ErrorRepositorio,
   MAX_PERFILES,
   type Perfil,
   type RegistrosPerfil,
   type RepositorioProgreso,
   type Resultado,
+  type ResultadoImportacion,
   VERSION_ESQUEMA,
 } from "./contratos";
 import { abrirBase, type BaseLectura, type FilaPerfil, TABLAS } from "./esquema";
@@ -43,6 +46,22 @@ function clasificar(e: unknown): ErrorRepositorio {
     default:
       return inner && inner !== e ? clasificar(inner) : "desconocido";
   }
+}
+
+/** Borra un perfil y todas sus filas. Se llama DENTRO de una transacción de escritura. */
+async function borrarConFilas(db: BaseLectura, id: string): Promise<void> {
+  const sesiones = await db.sesiones.where("perfil_id").equals(id).primaryKeys();
+  if (sesiones.length > 0) await db.respuestas.where("sesion_id").anyOf(sesiones).delete();
+  await db.sesiones.where("perfil_id").equals(id).delete();
+  await db.progreso_leccion
+    .where("[perfil_id+leccion_id]")
+    .between([id, Dexie.minKey], [id, Dexie.maxKey])
+    .delete();
+  await db.medallas_perfil
+    .where("[perfil_id+medalla_id]")
+    .between([id, Dexie.minKey], [id, Dexie.maxKey])
+    .delete();
+  await db.perfiles.delete(id);
 }
 
 const aPerfil = ({ apodo_normalizado: _interno, ...perfil }: FilaPerfil): Perfil => perfil;
@@ -186,19 +205,7 @@ export function crearRepositorio(opciones: { nombreBase?: string } = {}): Reposi
           [db.perfiles, db.progreso_leccion, db.sesiones, db.respuestas, db.medallas_perfil],
           async () => {
             if (!(await db.perfiles.get(id))) throw new ErrorDeRegla("perfil_inexistente");
-            const sesiones = await db.sesiones.where("perfil_id").equals(id).primaryKeys();
-            if (sesiones.length > 0)
-              await db.respuestas.where("sesion_id").anyOf(sesiones).delete();
-            await db.sesiones.where("perfil_id").equals(id).delete();
-            await db.progreso_leccion
-              .where("[perfil_id+leccion_id]")
-              .between([id, Dexie.minKey], [id, Dexie.maxKey])
-              .delete();
-            await db.medallas_perfil
-              .where("[perfil_id+medalla_id]")
-              .between([id, Dexie.minKey], [id, Dexie.maxKey])
-              .delete();
-            await db.perfiles.delete(id);
+            await borrarConFilas(db, id);
           },
         );
       }),
@@ -245,6 +252,111 @@ export function crearRepositorio(opciones: { nombreBase?: string } = {}): Reposi
             // Un perfil borrado entre medio (otra pestaña) simplemente no se marca.
             await db.perfiles.update(id, { ultimo_respaldo: cuando });
           }
+        });
+      }),
+
+    importarRespaldo: (informe, decisiones) =>
+      ejecutar(async (db) => {
+        const tablas = [
+          db.perfiles,
+          db.progreso_leccion,
+          db.sesiones,
+          db.respuestas,
+          db.medallas_perfil,
+        ];
+        // Todo dentro de una transacción: las comprobaciones miran lo que hay en ESTE momento
+        // (otra pestaña pudo cambiar algo desde el resumen) y cualquier fallo deshace todo.
+        return db.transaction("rw", tablas, async () => {
+          const locales = await db.perfiles.toArray();
+          const aBorrar = new Set<string>();
+          const aEscribir: {
+            registros: RegistrosPerfil;
+            como: ResultadoImportacion[number]["como"];
+          }[] = [];
+          // La copia no puede tomar el apodo de un perfil local ni de otro perfil del archivo que entra.
+          const apodosOcupados = [
+            ...locales.map((p) => p.apodo),
+            ...informe.perfiles
+              .filter((p) => {
+                const d = decisiones[p.registros.perfil.id] ?? "omitir";
+                return d === "importar" || d === "reemplazar";
+              })
+              .map((p) => p.registros.perfil.apodo),
+          ];
+
+          for (const { registros } of informe.perfiles) {
+            const decision: DecisionImportar = decisiones[registros.perfil.id] ?? "omitir";
+            if (decision === "omitir") continue;
+            if (decision === "copia") {
+              const apodo = apodoDeCopia(registros.perfil.apodo, apodosOcupados);
+              apodosOcupados.push(apodo);
+              const copia = comoCopia(registros);
+              aEscribir.push({
+                registros: { ...copia, perfil: { ...copia.perfil, apodo } },
+                como: "copia",
+              });
+              continue;
+            }
+            let reemplaza = false;
+            if (decision === "reemplazar") {
+              const normal = normalizarApodo(registros.perfil.apodo);
+              const porId = locales.find((p) => p.id === registros.perfil.id);
+              const porApodo = locales.find((p) => p.apodo_normalizado === normal);
+              // El archivo apunta a dos perfiles distintos del equipo: no se adivina cuál reemplazar.
+              if (porId && porApodo && porId.id !== porApodo.id)
+                throw new ErrorDeRegla("apodo_repetido");
+              const local = porId ?? porApodo;
+              if (local) {
+                aBorrar.add(local.id);
+                reemplaza = true;
+              }
+            }
+            // Si el perfil a reemplazar ya no estaba (se borró en otra pestaña), entra como nuevo.
+            aEscribir.push({ registros, como: reemplaza ? "reemplazado" : "nuevo" });
+          }
+
+          const quedan = locales.filter((p) => !aBorrar.has(p.id));
+          if (quedan.length + aEscribir.length > MAX_PERFILES)
+            throw new ErrorDeRegla("limite_perfiles");
+          const idsQuedan = new Set(quedan.map((p) => p.id));
+          const apodosQuedan = new Set(quedan.map((p) => p.apodo_normalizado));
+          const nuevosIds = new Set<string>();
+          for (const { registros } of aEscribir) {
+            const normal = normalizarApodo(registros.perfil.apodo);
+            if (apodosQuedan.has(normal)) throw new ErrorDeRegla("apodo_repetido");
+            apodosQuedan.add(normal);
+            if (idsQuedan.has(registros.perfil.id) || nuevosIds.has(registros.perfil.id))
+              throw new ErrorDeRegla("conflicto_ids");
+            nuevosIds.add(registros.perfil.id);
+          }
+
+          for (const id of aBorrar) await borrarConFilas(db, id);
+
+          // Ninguna sesión o respuesta del archivo puede pisar una fila de otro perfil del equipo.
+          const idsSesion = aEscribir.flatMap((e) => e.registros.sesiones.map((s) => s.id));
+          const idsRespuesta = aEscribir.flatMap((e) => e.registros.respuestas.map((x) => x.id));
+          const existentes = [
+            ...(await db.sesiones.bulkGet(idsSesion)),
+            ...(await db.respuestas.bulkGet(idsRespuesta)),
+          ];
+          if (existentes.some((f) => f !== undefined)) throw new ErrorDeRegla("conflicto_ids");
+
+          const resultado: ResultadoImportacion = [];
+          for (const { registros, como } of aEscribir) {
+            const { perfil } = registros;
+            await db.perfiles.add({
+              ...perfil,
+              apodo_normalizado: normalizarApodo(perfil.apodo),
+              // Este progreso ya está respaldado en el archivo que se importa.
+              ultimo_respaldo: informe.exportado_en,
+            });
+            await db.progreso_leccion.bulkAdd(registros.progreso_leccion);
+            await db.sesiones.bulkAdd(registros.sesiones);
+            await db.respuestas.bulkAdd(registros.respuestas);
+            await db.medallas_perfil.bulkAdd(registros.medallas_perfil);
+            resultado.push({ apodo: perfil.apodo, como });
+          }
+          return resultado;
         });
       }),
 

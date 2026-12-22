@@ -27,3 +27,4 @@ Registro de las iteraciones cortas del proyecto. El proceso completo está en [.
 | [008](008-pwa-github-ci-despliegue.md) | PWA, GitHub, CI y despliegue al sitio `dev` (fase 3) | UT-1 | 4 | Cerrado (2026-12-21) |
 | [009](009-perfiles-guardados.md) | Perfiles guardados en el dispositivo: base local, crear, conservar, elegir y borrar perfil (fase 4) | UT-3 | 3 | Cerrado (2026-12-21) |
 | [010](010-exportar-respaldo.md) | Exportar respaldo: archivo versionado con huella, guardar de un perfil o de todos, y ofrecerlo antes de borrar (fase 4) | UT-3 | 2 | Cerrado (2026-12-21) |
+| [011](011-importar-respaldo.md) | Importar respaldo: revisar el archivo, ver el resumen y reemplazar, copiar u omitir cada perfil (fase 4) | UT-3 | 2 | Cerrado (2026-12-22) |

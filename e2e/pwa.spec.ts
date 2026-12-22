@@ -55,7 +55,7 @@ test("sin conexión abre en /, /crear y /importar, con Nunito y sin errores", as
   for (const [ruta, titulo] of [
     ["/", "Hola, soy Safy"],
     ["/crear", "Crea tu perfil"],
-    ["/importar", "Esto llega pronto"],
+    ["/importar", "Importar respaldo"], // Ajuste Bolt 011: antes «Esto llega pronto»
   ] as const) {
     await page.goto(ruta);
     await expect(page.getByRole("heading", { name: titulo })).toBeVisible();

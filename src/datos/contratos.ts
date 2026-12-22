@@ -33,6 +33,7 @@ export type ErrorRepositorio =
   | "apodo_repetido"
   | "limite_perfiles"
   | "perfil_inexistente"
+  | "conflicto_ids"
   | "apodo_invalido"
   | "avatar_invalido"
   | "desconocido";
@@ -53,6 +54,14 @@ export interface RepositorioProgreso {
   leerParaRespaldo(perfilIds: string[]): Promise<Resultado<RegistrosPerfil[]>>;
   /** Marca `ultimo_respaldo` de esos perfiles. Se llama SOLO después de entregar el archivo. Los ids borrados se ignoran. */
   marcarRespaldo(perfilIds: string[], cuando: string): Promise<Resultado<void>>;
+  /**
+   * En UNA transacción: vuelve a comprobar límite, apodos e ids contra lo que hay en ese momento
+   * y aplica cada decisión (clave: id del perfil EN EL ARCHIVO). Si algo falla, no cambia nada.
+   */
+  importarRespaldo(
+    informe: InformeRespaldo,
+    decisiones: Record<string, DecisionImportar>,
+  ): Promise<Resultado<ResultadoImportacion>>;
 }
 
 // Contratos del Bolt 010 (respaldo). El formato completo está en docs/plan-tecnico.md, 5.4.
@@ -83,6 +92,35 @@ export type Respaldo = {
   perfiles: RegistrosPerfil[];
   integridad: { algoritmo: "SHA-256"; huella: string }; // hexadecimal en minúsculas
 };
+
+// Contratos del Bolt 011 (importar). Detalle: docs/bolts/011-importar-respaldo.md, sección 4.
+
+export type DecisionImportar = "importar" | "reemplazar" | "copia" | "omitir";
+
+/** Un perfil del archivo, ya validado, con lo necesario para el resumen y la decisión. */
+export type PerfilDelArchivo = {
+  registros: RegistrosPerfil; // ya migrados al esquema actual y validados
+  resumen: { sesiones: number; xp: number; medallas: number };
+  /** Perfil local con el que choca (mismo id o mismo apodo normalizado), si hay. */
+  choca: { perfil: Perfil; por: "id" | "apodo"; localMasReciente: boolean } | null;
+};
+
+export type InformeRespaldo = {
+  exportado_en: string;
+  perfiles: PerfilDelArchivo[];
+};
+
+export type ErrorArchivo =
+  | "muy_grande"
+  | "no_es_respaldo"
+  | "danado" // huella que no coincide (cortado o modificado)
+  | "version_nueva"
+  | "datos_invalidos"
+  | "no_verificable"; // el navegador no puede calcular la huella (contexto no seguro)
+
+export type ResultadoImportacion = { apodo: string; como: "nuevo" | "reemplazado" | "copia" }[];
+
+export const MAX_BYTES_RESPALDO = 10 * 1024 * 1024;
 
 export const MAX_PERFILES = 8;
 export const VERSION_ESQUEMA = 1;

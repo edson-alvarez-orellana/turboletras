@@ -41,12 +41,13 @@ test.describe("Bienvenida", () => {
     await expect(page.getByRole("heading", { level: 1, name: "Hola, soy Safy" })).toBeVisible();
   });
 
-  // Ajuste Bolt 009: «/elegir» ya no es «Esto llega pronto» (ahora es «¿Quién eres?»); solo importar lo sigue siendo.
-  test("«Ya tengo un respaldo» lleva a «Esto llega pronto» y se puede volver", async ({ page }) => {
+  // Ajuste Bolt 011: «/importar» ya no es «Esto llega pronto»: es la pantalla «Importar respaldo».
+  test("«Ya tengo un respaldo» lleva a «Importar respaldo» y se puede volver", async ({ page }) => {
     await page.goto("/");
     await page.getByRole("link", { name: "Ya tengo un respaldo" }).click();
     await expect(page).toHaveURL(/\/importar$/);
-    await expect(page.getByRole("heading", { name: "Esto llega pronto" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Importar respaldo" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Esto llega pronto" })).toHaveCount(0);
     await page.getByRole("link", { name: /Volver/ }).click();
     await expect(page.getByRole("heading", { level: 1, name: "Hola, soy Safy" })).toBeVisible();
   });

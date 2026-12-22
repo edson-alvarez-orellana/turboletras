@@ -282,15 +282,18 @@ Almacenamiento: **IndexedDB** con **Dexie**. Convenciones: nombres en español, 
 
 **Importar**
 1. El usuario elige el archivo con un selector de archivos (`.json`).
-2. Se aplica **`analizarRespaldo`**: tamaño máximo (por ejemplo, 10 MB), JSON válido, `formato` correcto, estructura validada con zod, huella de integridad correcta y `version_formato` no mayor que la que entiende la app (si lo es: *"Este archivo es de una versión más nueva; actualiza la app"*).
-3. Si viene de un esquema anterior, se migra en memoria al esquema actual.
+2. Se aplica **`analizarRespaldo`**, en este orden: tamaño máximo (10 MB), JSON válido, `formato` correcto, `version_formato` y `version_esquema` no mayores que las que entiende la app (si lo son: *"Este archivo es de una versión más nueva de la app; actualízala"*), huella de integridad correcta (si el navegador no puede calcularla, el archivo se rechaza como «no verificable»), migración y estructura validada con zod.
+3. Si viene de un esquema anterior, se migra en memoria al esquema actual **antes** de validarlo con zod (el esquema zod describe el esquema actual).
 4. Se muestra un **resumen antes de tocar nada**: perfiles, fecha de exportación, número de sesiones, XP y racha.
-5. Para cada perfil, si **ya existe** uno con el mismo id en el dispositivo:
+5. Para cada perfil, si **ya existe** uno con el mismo id **o con el mismo apodo** (sin distinguir mayúsculas, tildes ni espacios, porque un equipo no admite apodos repetidos) en el dispositivo (decidido el 2026-12-22; la opción elegida por defecto es **Guardar como copia**, la única que nunca pierde nada):
    - **Reemplazar:** sustituye el perfil local por el del archivo. Si el archivo es **más antiguo** que la última actividad local, se advierte *"Tienes progreso más reciente que este archivo"* y se pide confirmación.
-   - **Guardar como copia:** crea un perfil nuevo con ids nuevos y el apodo con la marca *(copia)*. No se pierde nada.
+   - **Guardar como copia:** crea un perfil nuevo con ids nuevos y el apodo con la marca « (copia)» (recortado para no pasar de 16 letras; « (copia 2)» si ya existe). No se pierde nada.
    - **Omitir.**
    Si no existe, se importa directamente.
-6. Se aplica todo **en una sola transacción**: o entra completo o no entra nada.
+   Reemplazar pide **una confirmación** que nombra los perfiles afectados.
+6. Se aplica todo **en una sola transacción**: o entra completo o no entra nada. Dentro de ella se vuelven a comprobar el límite de perfiles, los apodos y que ningún id del archivo pertenezca a otro perfil del equipo.
+   - La **huella** se verifica sobre el objeto tal como se leyó, antes de que zod descarte nada; luego se aplican comprobaciones cruzadas (cada fila pertenece a su perfil, cada respuesta a una sesión de ese perfil, sin ids ni apodos repetidos, una sola fila por lección y por medalla) y `validarApodo`.
+   - Un avatar que no existe en esta versión se reemplaza por el zorro. Un perfil importado queda con `ultimo_respaldo` igual a la fecha del archivo.
 7. Mensaje final con lo importado.
 
 **Qué no hace (decisión de alcance):** no combina progresos de dos dispositivos en uno (fusionar sesiones, XP y rachas introduce conflictos difíciles de explicar a un niño). Quien use dos dispositivos exporta de uno e importa en el otro, con "Reemplazar". Fusionar queda como mejora futura si el piloto lo pide.
