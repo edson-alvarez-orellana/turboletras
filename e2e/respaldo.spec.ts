@@ -198,6 +198,8 @@ test.describe("guardar con descarga directa (Chromium real)", () => {
       expect(p.sesiones).toHaveLength(2);
     }
     expect(archivo.integridad.huella).toBe(huellaDe(archivo));
+    // La marca se escribe después de entregar el archivo: se espera a «Respaldo guardado».
+    await expect(respaldoGuardado(page)).toBeVisible();
     const marcas = await respaldosPorApodo(page);
     expect(marcas.Ana).not.toBeNull();
     expect(marcas.Beto).not.toBeNull();
@@ -323,7 +325,8 @@ test.describe("guardar con la hoja de compartir", () => {
     await expect(page.getByRole("alert")).toHaveCount(0);
     await expect(page.getByRole("main").getByText("Nunca").first()).toBeVisible();
     expect((await respaldosPorApodo(page)).Ana).toBeNull();
-    // Se puede volver a intentar y ahora sí.
+    // Se puede volver a intentar y ahora sí (el botón ya no está ocupado).
+    await expect(botonGuardar(page)).not.toHaveAttribute("aria-disabled", "true");
     await cambiarModoCompartir(page, "ok");
     await botonGuardar(page).click();
     await expect(respaldoGuardado(page)).toBeVisible();

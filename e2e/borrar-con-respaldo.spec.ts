@@ -1,6 +1,13 @@
 // @QA Bolt 010, historia 2: «Guardar un respaldo antes» dentro del cuadro de borrar perfil.
 import { expect, type Page, test } from "@playwright/test";
-import { accion, leerBase, romperBase, sembrarPerfiles } from "./ayudas-perfiles";
+import {
+  abrirCuadroBorrar,
+  accion,
+  cuadroBorrar,
+  leerBase,
+  romperBase,
+  sembrarPerfiles,
+} from "./ayudas-perfiles";
 import {
   cambiarModoCompartir,
   entrarComo,
@@ -12,7 +19,7 @@ import {
   simularCompartir,
 } from "./ayudas-respaldo";
 
-const dialogo = (page: Page) => page.getByRole("alertdialog");
+const dialogo = cuadroBorrar;
 const borrarEste = (page: Page) => accion(page, "Borrar este perfil");
 const oferta = (page: Page) =>
   dialogo(page).getByRole("button", { name: "Guardar un respaldo antes" });
@@ -22,7 +29,7 @@ const guardadoEnCuadro = (page: Page) => dialogo(page).getByText("Respaldo guard
 
 async function abrirCuadro(page: Page, apodo: string) {
   await entrarComo(page, apodo);
-  await borrarEste(page).click();
+  await abrirCuadroBorrar(page);
   await expect(dialogo(page)).toContainText(`¿Borrar el perfil de ${apodo}?`);
 }
 
@@ -63,8 +70,7 @@ test.describe("oferta de respaldo en el cuadro de borrar", () => {
     await sembrarPerfiles(page, [{ apodo: "Ana" }]);
     await entrarComo(page, "Ana");
     await romperBase(page);
-    await borrarEste(page).click();
-    await expect(dialogo(page)).toBeVisible();
+    await abrirCuadroBorrar(page);
     await expect(oferta(page)).toBeVisible();
   });
 });
@@ -119,6 +125,8 @@ test.describe("guardar el respaldo desde el cuadro", () => {
     await abrirCuadro(page, "Ana");
     await oferta(page).click();
     await expect.poll(async () => (await llamadasCompartir(page)).length).toBe(1);
+    // La cancelación termina unos instantes después de llamar a share: se espera a que deje de estar ocupado.
+    await expect(oferta(page)).not.toHaveAttribute("aria-disabled", "true");
     await page.waitForTimeout(300);
     await expect(dialogo(page)).toBeVisible();
     await expect(guardadoEnCuadro(page)).toHaveCount(0);
@@ -140,6 +148,8 @@ test.describe("guardar el respaldo desde el cuadro", () => {
     await abrirCuadro(page, "Ana");
     await oferta(page).click();
     await expect.poll(async () => (await llamadasCompartir(page)).length).toBe(1);
+    // Mientras está ocupado Escape no hace nada: se espera a que termine la cancelación.
+    await expect(oferta(page)).not.toHaveAttribute("aria-disabled", "true");
     await page.keyboard.press("Escape");
     await expect(dialogo(page)).toHaveCount(0);
     expect((await leerBase(page)).perfiles).toHaveLength(1);

@@ -1,9 +1,11 @@
 // @QA Bolt 009, historia 3: borrar un perfil (igual para todos; respaldo previo llega en el Bolt 010).
 import { expect, type Page, test } from "@playwright/test";
 import {
+  abrirCuadroBorrar,
   accion,
   bienvenida,
   crearConLaInterfaz,
+  cuadroBorrar,
   leerBase,
   quienEres,
   romperBase,
@@ -11,7 +13,7 @@ import {
   tarjeta,
 } from "./ayudas-perfiles";
 
-const dialogo = (page: Page) => page.getByRole("alertdialog");
+const dialogo = cuadroBorrar;
 const borrarEste = (page: Page) => accion(page, "Borrar este perfil");
 
 async function entrarComo(page: Page, apodo: string) {
@@ -24,7 +26,7 @@ async function entrarComo(page: Page, apodo: string) {
 }
 
 async function borrarConfirmando(page: Page, apodo: string) {
-  await borrarEste(page).click();
+  await abrirCuadroBorrar(page);
   await expect(dialogo(page)).toContainText(`¿Borrar el perfil de ${apodo}?`);
   await dialogo(page).getByRole("button", { name: "Borrar" }).click();
 }
@@ -69,7 +71,7 @@ test.describe("el cuadro de confirmación", () => {
 
   test("el apodo con marcas aparece como texto en el cuadro", async ({ page }) => {
     await crearConLaInterfaz(page, "<b>Hola</b>");
-    await borrarEste(page).click();
+    await abrirCuadroBorrar(page);
     await expect(dialogo(page)).toContainText("¿Borrar el perfil de <b>Hola</b>?");
     await expect(dialogo(page).locator("b", { hasText: /^Hola$/ })).toHaveCount(0);
   });
@@ -78,7 +80,7 @@ test.describe("el cuadro de confirmación", () => {
     page,
   }) => {
     await crearConLaInterfaz(page, "Mateo");
-    await borrarEste(page).click();
+    await abrirCuadroBorrar(page);
     await dialogo(page).getByRole("button", { name: "Cancelar" }).click();
     await expect(dialogo(page)).toHaveCount(0);
     await expect(page.getByRole("heading", { name: "¡Perfil creado!" })).toBeVisible();
@@ -89,8 +91,7 @@ test.describe("el cuadro de confirmación", () => {
   test("Escape cierra el cuadro sin borrar y devuelve el foco", async ({ page }) => {
     await crearConLaInterfaz(page, "Mateo");
     await accion(page, "Continuar").click();
-    await borrarEste(page).click();
-    await expect(dialogo(page)).toBeVisible();
+    await abrirCuadroBorrar(page);
     await page.keyboard.press("Escape");
     await expect(dialogo(page)).toHaveCount(0);
     await expect(page).toHaveURL(/\/inicio$/);
@@ -100,8 +101,7 @@ test.describe("el cuadro de confirmación", () => {
 
   test("tocar fuera del cuadro lo cierra sin borrar", async ({ page }) => {
     await crearConLaInterfaz(page, "Mateo");
-    await borrarEste(page).click();
-    await expect(dialogo(page)).toBeVisible();
+    await abrirCuadroBorrar(page);
     await page.mouse.click(2, 2);
     await expect(dialogo(page)).toHaveCount(0);
     expect((await leerBase(page)).perfiles).toHaveLength(1);
@@ -109,7 +109,8 @@ test.describe("el cuadro de confirmación", () => {
 
   test("atrapa el foco: Tab y Mayús+Tab no salen del cuadro", async ({ page }) => {
     await crearConLaInterfaz(page, "Mateo");
-    await borrarEste(page).click();
+    // El cuadro se abre tras consultar si hay datos: primero se espera a que esté listo.
+    await abrirCuadroBorrar(page);
     for (let i = 0; i < 6; i++) {
       await page.keyboard.press("Tab");
       const dentro = await page.evaluate(
@@ -133,10 +134,12 @@ test.describe("el cuadro de confirmación", () => {
     await sembrarPerfiles(page, [{ apodo: "Ana" }, { apodo: "Beto", conDatos: true }]);
     const textoDe = async (apodo: string) => {
       await entrarComo(page, apodo);
-      await borrarEste(page).click();
-      const t = (await dialogo(page).innerText()).replace(new RegExp(apodo, "gi"), "X");
-      await expect(dialogo(page)).toContainText(/progreso/i);
+      // innerText no reintenta: se lee solo cuando el cuadro ya está listo (abre completo).
+      const d = await abrirCuadroBorrar(page);
+      await expect(d).toContainText(/progreso/i);
+      const t = (await d.innerText()).replace(new RegExp(apodo, "gi"), "X");
       await page.keyboard.press("Escape");
+      await expect(d).toHaveCount(0);
       return t;
     };
     const sinDatos = await textoDe("Ana");
@@ -324,8 +327,8 @@ test.describe("bordes del borrado", () => {
     await expect(quienEres(page)).toBeVisible();
 
     // La otra pestaña todavía muestra a Ana; al usarla debe llevarte a «¿Quién eres?», sin romperse.
-    await borrarEste(otra).click();
-    await otra.getByRole("alertdialog").getByRole("button", { name: "Borrar" }).click();
+    await abrirCuadroBorrar(otra);
+    await cuadroBorrar(otra).getByRole("button", { name: "Borrar", exact: true }).click();
     await expect(quienEres(otra)).toBeVisible();
     await expect(otra.getByTestId("avatar-tarjeta")).toHaveCount(2);
     expect(errores).toEqual([]);
