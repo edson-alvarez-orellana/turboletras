@@ -176,4 +176,4 @@ Yo, antes de pedirte la aprobación, corro `npm run check` completo y te muestro
 - **Fallo en CI tras aprobar (corregido antes de fusionar):** en GitHub, la prueba «la confirmación es la misma con y sin datos» leyó el cuadro de borrar antes de que apareciera «Guardar un respaldo antes», que se mostraba un instante después de abrirlo. Además de la carrera, eso movía «Borrar» justo cuando alguien iba a tocar. Ahora se consulta si el perfil tiene datos **antes** de abrir el cuadro, que aparece completo. Arnés en verde y las pruebas de borrar repetidas 5 veces (165 de 165).
 - **Prueba en el computador:** pasó (2026-12-21). **Pendiente tras fusionar:** probar en el celular (hoja de compartir; en iPhone, ver el riesgo anotado arriba).
 - **Aprobación de Edson (checkpoint 2):** 2026-12-21.
-- **Commit o PR:** *(se completa al fusionar)*
+- **Commit o PR:** Pull Request #6, commit `1eb605d` en `main`.

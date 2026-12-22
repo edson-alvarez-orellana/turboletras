@@ -48,6 +48,9 @@ function ListaPerfiles({ perfiles }: { perfiles: Perfil[] }) {
       <EnlaceBoton to="/crear" variante="secundario">
         + Nuevo perfil
       </EnlaceBoton>
+      <EnlaceBoton to="/importar" variante="enlace">
+        Ya tengo un respaldo
+      </EnlaceBoton>
     </Pantalla>
   );
 }
