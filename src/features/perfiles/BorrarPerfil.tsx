@@ -128,16 +128,17 @@ export function BorrarPerfil({ perfil }: { perfil: Perfil }) {
   const [ofreceRespaldo, setOfreceRespaldo] = useState(false);
   const { estado: respaldo, guardar, reiniciar, guardando } = useGuardarRespaldo();
 
-  useEffect(() => {
-    if (!abierto) return;
-    let vigente = true;
-    repositorio.tieneProgreso(perfil.id).then((r) => {
-      if (vigente) setOfreceRespaldo(r.ok ? r.valor : true);
-    });
-    return () => {
-      vigente = false;
-    };
-  }, [abierto, repositorio, perfil.id]);
+  // Se averigua si hay datos ANTES de abrir: así el cuadro aparece completo y ningún botón
+  // aparece después empujando a «Borrar» justo cuando alguien va a tocar.
+  const abriendo = useRef(false);
+  async function abrir() {
+    if (abriendo.current || abierto) return;
+    abriendo.current = true;
+    const r = await repositorio.tieneProgreso(perfil.id);
+    setOfreceRespaldo(r.ok ? r.valor : true); // ante la duda, se ofrece
+    abriendo.current = false;
+    setAbierto(true);
+  }
 
   function cerrar() {
     setAbierto(false);
@@ -168,7 +169,7 @@ export function BorrarPerfil({ perfil }: { perfil: Perfil }) {
 
   return (
     <>
-      <Boton ref={abridor} variante="enlace" onClick={() => setAbierto(true)}>
+      <Boton ref={abridor} variante="enlace" onClick={() => void abrir()}>
         Borrar este perfil
       </Boton>
       {abierto && (
