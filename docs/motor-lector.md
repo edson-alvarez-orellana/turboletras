@@ -18,7 +18,7 @@ El motor es lógica en TypeScript puro, sin React (ver [plan-tecnico.md](plan-te
   - Grupo con cantidad **impar** (3, o 1 en el último grupo): centrado bajo la **palabra del medio**.
 - El punto es grande y brillante, con una pequeña animación al saltar, y respeta `prefers-reduced-motion`.
 
-> **Revisión propuesta (2026-12-08, pendiente de confirmar: P-09).** El prototipo agrupaba solo por cantidad de palabras y ponía el punto en la unión de las palabras centrales. Probándolo se vio que (1) el punto quedaba al final de una palabra con la siguiente entera después, (2) los pares de palabras muy cortas o muy largas rompían el ritmo, y (3) la frase podía quedar partida entre dos filas. Las reglas de las secciones 2.1 a 2.5 corrigen esos tres problemas y **sustituyen** a la agrupación por cantidad y a la regla de posición par o impar de arriba, una vez confirmadas.
+> **Revisión confirmada por Edson el 2026-12-29 (P-09, D-40).** El prototipo agrupaba solo por cantidad de palabras y ponía el punto en la unión de las palabras centrales. Probándolo se vio que (1) el punto quedaba al final de una palabra con la siguiente entera después, (2) los pares de palabras muy cortas o muy largas rompían el ritmo, y (3) la frase podía quedar partida entre dos filas. Las reglas de las secciones 2.1 a 2.5 corrigen esos tres problemas y **sustituyen** a la agrupación por cantidad y a la regla de posición par o impar de arriba.
 
 ### 2.1 Principio: el salto se mide en caracteres, no solo en palabras
 
@@ -46,20 +46,23 @@ Se recorre el texto de izquierda a derecha y se forma cada grupo así:
 5. **Palabra pesada:** si una palabra por sí sola pesa lo que el salto, forma un grupo de una palabra. Una palabra más larga que el tope también se admite sola.
 6. **Grupo demasiado liviano:** si queda por debajo de peso 1 antes de una frontera dura (por ejemplo, "Sí."), se acepta tal cual.
 7. **Sin palabra suelta al final de la oración:** si el último grupo de una oración quedaría con una sola palabra, se une al grupo anterior cuando cabe; si no cabe, se **reequilibra**, pasando la última palabra del grupo anterior al último (por ejemplo, `detenido otra | vez.` pasa a `detenido | otra vez.`).
+8. **Sin palabra de contenido suelta si puede llevarse a sus vecinas** (D-41). Esta regla tiene prioridad sobre la regla 4. Se aplica a una palabra que no es funcional, no es pesada y no termina en puntuación, cuando queda sola en su grupo. Si el grupo siguiente es del mismo párrafo y empieza con palabras funcionales, la palabra se lleva esas palabras mientras el peso no pase de N (sin el margen de 0,5) ni del tope de caracteres. Hay dos límites:
+   - **Deja al menos una funcional** con la palabra de contenido que viene después (`idea en | la cabeza`, no `idea en la | cabeza`). La excepción es que la funcional termine en coma: entonces se la lleva y ahí cierra (`hora en que, | hacía`).
+   - **No se lleva nada** si la primera palabra del grupo siguiente es una conjunción o un relativo de la regla 3 (`y`, `pero`, `que`…), ni si empieza con raya. En esos casos la oración empieza otra parte y el corte es natural.
 
 La lista de palabras funcionales es **cerrada** (unas 60 palabras del español) y vive en `src/motor/palabras-funcionales`. Con esta regla, el tamaño real de los grupos varía: en el salto 2 la media será algo mayor que dos palabras en textos con muchas palabras cortas, y habrá grupos de una sola palabra ante palabras largas. La sesión guarda el tamaño pedido y la **media real de palabras por grupo** (ver [plan-tecnico.md](plan-tecnico.md), sección 5.1).
 
 **Ejemplo ilustrativo** (salto 2, primer párrafo del capítulo de ejemplo; se confirmará con una prueba de referencia):
 
-`Mateo llegó | al colegio | con las zapatillas | empapadas | y una sola | idea | en la cabeza: | el reloj | de la plaza | se había | detenido | otra vez.`
+`Mateo llegó | al colegio | con las zapatillas | empapadas | y una sola | idea en | la cabeza: | el reloj | de la plaza | se había | detenido | otra vez.`
 
-Se ve la regla 4 en acción: `con las zapatillas` supera el peso 2 en 0,5 para que `con las` no quede colgando, y `empapadas` queda sola porque no hay forma de cerrar `empapadas y una` sin terminar en una palabra funcional. Los grupos de una sola palabra (`empapadas`, `idea`, `detenido`) son lo esperado cuando la palabra es larga o está rodeada de funcionales.
+La regla 4 se ve en `con las zapatillas`: supera el peso 2 en 0,5 para que `con las` no quede colgando. `empapadas` queda sola por dos motivos. No hay forma de cerrar `empapadas y una` sin terminar en una palabra funcional, y la regla 8 no se lleva la `y`, porque es una conjunción. La regla 8 se ve en `idea en | la cabeza:`. Sin esa regla, `idea` habría quedado sola (`idea | en la cabeza:`). En el resto del texto, con salto 2, la regla 8 da `hora en que, | hacía`, `quedado sin | su libro` y `mira donde | el tiempo`. Con los saltos 3 y 4 no cambia nada en el texto de Mateo. Siguen siendo de una sola palabra los grupos de palabras largas o sin funcionales detrás que llevarse (`empapadas`, `detenido`, `exactamente`).
 
 ### 2.3 Posición del punto: centro visual del grupo
 
 El punto se coloca **bajo el centro geométrico del grupo**, es decir, a medio camino entre el borde izquierdo y el derecho del grupo ya dibujado: `x = (izquierda + derecha) / 2`. Con esto desaparece la regla de par e impar y el punto ya no cae al final de una palabra con la siguiente entera después. Sigue yendo **justo debajo de la línea de texto**.
 
-Esto cambia una regla que venía del diseño inicial (punto en la unión de las dos palabras centrales). Si Edson prefiere conservar la regla original, hay que decidirlo en P-09.
+Esto cambia una regla que venía del diseño inicial (punto en la unión de las dos palabras centrales); Edson lo confirmó (D-40).
 
 ### 2.4 Composición fija de renglones (igual en todos los dispositivos)
 

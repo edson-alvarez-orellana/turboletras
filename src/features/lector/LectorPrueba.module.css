@@ -1,0 +1,83 @@
+.controles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  margin: 8px 0 16px;
+}
+.grupo {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  /* Un fieldset no se encoge por debajo de su contenido salvo que se lo pidan. */
+  min-width: 0;
+}
+.grupo legend {
+  font-weight: 800;
+  margin-bottom: 6px;
+  padding: 0;
+}
+.opciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.opcion {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 2px solid var(--border);
+  border-radius: 12px;
+  background: var(--card);
+  font-weight: 700;
+  cursor: pointer;
+}
+.opcion:has(input:checked) {
+  border-color: var(--primary);
+  background: var(--soft);
+}
+.opcion:has(input:focus-visible) {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+.opcion input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--primary);
+}
+.titulo {
+  font-weight: 800;
+  margin: 0 0 8px;
+}
+/* La letra la calcula la pantalla: el renglón más largo llena el ancho (motor-lector.md, 2.4). */
+.texto {
+  font-family: "Literata", Georgia, serif;
+  line-height: 1.6;
+  color: var(--text);
+  /* Red de seguridad: si con el mínimo de 15 px el renglón no cabe (letra pequeña a 320 px), se
+     puede desplazar en vez de perder texto. */
+  overflow-x: auto;
+}
+.texto p {
+  margin: 0 0 0.8em;
+}
+/* Cada renglón es un bloque que nunca se parte: no hay reflujo. */
+.renglon {
+  display: block;
+  white-space: nowrap;
+}
+/* Solo en esta vista previa: un fondo suave alterno para ver dónde empieza cada grupo. */
+.grupoPar,
+.grupoImpar {
+  border-radius: 4px;
+}
+.grupoPar {
+  background: var(--soft);
+  box-shadow: 0 0 0 2px var(--soft);
+}
+.grupoImpar {
+  background: var(--near-bg);
+  box-shadow: 0 0 0 2px var(--near-bg);
+}
