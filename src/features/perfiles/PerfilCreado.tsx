@@ -11,7 +11,7 @@ import { VistaPreviaAvatar } from "./SelectorAvatar";
 
 export function PerfilCreado() {
   const titulo = useFocoEnTitulo<HTMLHeadingElement>();
-  const { activo } = useDatos();
+  const { activo, temporal } = useDatos();
   // Sin perfil activo (recarga o «atrás» tras borrar) no hay nada que mostrar: se vuelve a la entrada.
   if (!activo) return <Navigate to="/" replace />;
   return (
@@ -30,7 +30,11 @@ export function PerfilCreado() {
           <small>Perfil nuevo</small>
         </div>
       </div>
-      <Nota>Tu perfil quedó guardado en este dispositivo.</Nota>
+      <Nota>
+        {temporal
+          ? "Este navegador no guarda: tu perfil se pierde al cerrar la pestaña, salvo que guardes un respaldo."
+          : "Tu perfil quedó guardado en este dispositivo."}
+      </Nota>
       <EnlaceBoton to="/inicio">Continuar</EnlaceBoton>
       <BorrarPerfil perfil={activo} />
     </Pantalla>

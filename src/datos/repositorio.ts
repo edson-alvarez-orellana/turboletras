@@ -14,7 +14,16 @@ import {
   type ResultadoImportacion,
   VERSION_ESQUEMA,
 } from "./contratos";
-import { abrirBase, type BaseLectura, type FilaPerfil, TABLAS } from "./esquema";
+import {
+  abrirBase,
+  type BaseLectura,
+  type FabricaIndexedDB,
+  type FilaPerfil,
+  TABLAS,
+} from "./esquema";
+
+export type { FabricaIndexedDB } from "./esquema";
+
 import { normalizarApodo } from "./normalizar";
 
 /** Nombre de la base. No cambia nunca, aunque cambie el nombre de la app (P-01). */
@@ -74,13 +83,13 @@ type BaseExistente = { version: number; tablas: string[] };
  * que le faltan tablas; las dos cosas romperían la regla de «nunca tocar unos datos que no se
  * entienden». Devuelve versión 0 si la base no existe todavía.
  */
-function baseExistente(nombre: string): Promise<BaseExistente> {
+function baseExistente(fabrica: IDBFactory | null, nombre: string): Promise<BaseExistente> {
   return new Promise((resolver, rechazar) => {
-    if (typeof indexedDB === "undefined") {
+    if (!fabrica) {
       rechazar(new ErrorDeRegla("no_disponible"));
       return;
     }
-    const peticion = indexedDB.open(nombre);
+    const peticion = fabrica.open(nombre);
     let existia = true;
     peticion.onupgradeneeded = () => {
       existia = false; // la base no existía: se cancela para no dejar una base vacía
@@ -104,9 +113,9 @@ function baseExistente(nombre: string): Promise<BaseExistente> {
  * cancela siempre: si nadie bloquea, la base queda igual; si alguien bloquea, la petición queda en
  * espera y, cuando por fin pase, también se cancela (nunca cambia nada después).
  */
-function hayBloqueo(nombre: string, version: number): Promise<boolean> {
+function hayBloqueo(fabrica: IDBFactory, nombre: string, version: number): Promise<boolean> {
   return new Promise((resolver) => {
-    const peticion = indexedDB.open(nombre, version + 1);
+    const peticion = fabrica.open(nombre, version + 1);
     peticion.onblocked = () => resolver(true);
     peticion.onupgradeneeded = () => peticion.transaction?.abort();
     peticion.onsuccess = () => {
@@ -123,9 +132,9 @@ function hayBloqueo(nombre: string, version: number): Promise<boolean> {
  * aviso. No se responde «bloqueado» aquí: el borrado ya está en camino y decir «sin cambios» sería
  * falso.
  */
-function borrarBase(nombre: string): Promise<void> {
+function borrarBase(fabrica: IDBFactory, nombre: string): Promise<void> {
   return new Promise((resolver, rechazar) => {
-    const peticion = indexedDB.deleteDatabase(nombre);
+    const peticion = fabrica.deleteDatabase(nombre);
     peticion.onsuccess = () => resolver();
     peticion.onerror = () => rechazar(peticion.error);
   });
@@ -133,18 +142,32 @@ function borrarBase(nombre: string): Promise<void> {
 
 export type Repositorio = RepositorioProgreso & { cerrar(): void };
 
-export function crearRepositorio(opciones: { nombreBase?: string } = {}): Repositorio {
+/** El IndexedDB del navegador, si existe. */
+function fabricaDelNavegador(): FabricaIndexedDB | null {
+  return typeof indexedDB === "undefined" || typeof IDBKeyRange === "undefined"
+    ? null
+    : { indexedDB, IDBKeyRange };
+}
+
+export function crearRepositorio(
+  opciones: {
+    nombreBase?: string;
+    /** Por defecto, la del navegador. El modo temporal pasa una en memoria. */
+    fabrica?: FabricaIndexedDB;
+  } = {},
+): Repositorio {
   const nombreBase = opciones.nombreBase ?? NOMBRE_BASE;
+  const fabrica = opciones.fabrica ?? fabricaDelNavegador();
   let base: BaseLectura | null = null;
 
   /** Abre la base (o la reabre si se cerró) y comprueba que sea de esta versión y esté completa. */
   async function abrirUnaVez(): Promise<BaseLectura> {
-    const actual = base ?? abrirBase(nombreBase);
+    const actual = base ?? abrirBase(nombreBase, fabrica ?? undefined);
     base = actual;
     try {
       if (!actual.isOpen()) {
         // Dexie guarda la versión del esquema multiplicada por 10 en IndexedDB.
-        const existente = await baseExistente(nombreBase);
+        const existente = await baseExistente(fabrica?.indexedDB ?? null, nombreBase);
         if (existente.version > VERSION_ESQUEMA * 10) throw new ErrorDeRegla("version_desconocida");
         if (existente.version > 0 && !TABLAS.every((t) => existente.tablas.includes(t)))
           throw new ErrorDeRegla("base_danada");
@@ -157,6 +180,13 @@ export function crearRepositorio(opciones: { nombreBase?: string } = {}): Reposi
       // Se descarta la conexión fallida; nunca se borra ni se modifica nada de lo guardado.
       actual.close();
       if (base === actual) base = null;
+      // Chrome, con los datos del sitio bloqueados, responde al abrir «UnknownError: The user
+      // denied permission…»: para la persona es lo mismo que un navegador que no deja guardar.
+      // Solo ese caso y solo al abrir: un UnknownError por una base dañada en el disco no se
+      // confunde con «no deja guardar».
+      const { name, message } = (e ?? {}) as { name?: string; message?: string };
+      if (name === "UnknownError" && /denied|permission/i.test(message ?? ""))
+        throw new ErrorDeRegla("no_disponible");
       throw e;
     }
   }
@@ -405,15 +435,16 @@ export function crearRepositorio(opciones: { nombreBase?: string } = {}): Reposi
     // No abre la base antes (puede estar dañada): la borra con la API nativa y crea una vacía.
     reiniciarDatos: () =>
       capturar(async () => {
-        if (typeof indexedDB === "undefined") throw new ErrorDeRegla("no_disponible");
+        if (!fabrica) throw new ErrorDeRegla("no_disponible");
         // La conexión propia se suelta primero; las de otras pestañas de la app (Dexie) se
         // cierran solas al recibir el aviso de cambio de versión.
         base?.close();
         base = null;
-        const { version } = await baseExistente(nombreBase);
+        const { version } = await baseExistente(fabrica.indexedDB, nombreBase);
         if (version > 0) {
-          if (await hayBloqueo(nombreBase, version)) throw new ErrorDeRegla("bloqueado");
-          await borrarBase(nombreBase);
+          if (await hayBloqueo(fabrica.indexedDB, nombreBase, version))
+            throw new ErrorDeRegla("bloqueado");
+          await borrarBase(fabrica.indexedDB, nombreBase);
         }
         // Se intenta dejar creada la base nueva y vacía. Si eso falla, la respuesta sigue siendo
         // «borrada» (es la verdad); la operación siguiente informará su propio error.

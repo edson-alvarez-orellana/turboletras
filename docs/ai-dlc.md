@@ -239,7 +239,7 @@ Una skill es un procedimiento reutilizable que Claude carga cuando corresponde. 
 
 ### 8.2 Dependencias aprobadas
 
-El Builder solo puede usar las del stack decidido: `react`, `react-dom`, `react-router`, `zustand`, `dexie` (y `dexie-react-hooks`), `zod`, `vite-plugin-pwa` y las de desarrollo (`vite`, `@vitejs/plugin-react`, `typescript`, `@types/react`, `@types/react-dom`, `@types/node`, `vitest`, `@playwright/test`, `fake-indexeddb`, `@biomejs/biome`). Las tres `@types/*` y `@vitejs/plugin-react` se aprobaron en el Bolt 006 (2026-12-18). Cualquier otra requiere aprobación en el checkpoint 1. **Dexie no es un ORM**: es una capa fina sobre IndexedDB, y se acepta como excepción explícita al principio "sin ORMs".
+El Builder solo puede usar las del stack decidido: `react`, `react-dom`, `react-router`, `zustand`, `dexie` (y `dexie-react-hooks`), `zod`, `vite-plugin-pwa` y las de desarrollo (`vite`, `@vitejs/plugin-react`, `typescript`, `@types/react`, `@types/react-dom`, `@types/node`, `vitest`, `@playwright/test`, `fake-indexeddb`, `@biomejs/biome`). Las tres `@types/*` y `@vitejs/plugin-react` se aprobaron en el Bolt 006 (2026-12-18). `fake-indexeddb` pasa además a dependencia de la app en el Bolt 013 (2026-12-29), cargada solo en el modo temporal sin guardar. Cualquier otra requiere aprobación en el checkpoint 1. **Dexie no es un ORM**: es una capa fina sobre IndexedDB, y se acepta como excepción explícita al principio "sin ORMs".
 
 ---
 

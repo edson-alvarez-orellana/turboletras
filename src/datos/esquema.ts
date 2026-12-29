@@ -19,8 +19,12 @@ export class BaseLectura extends Dexie {
   respuestas!: Table<Record<string, unknown>, string>;
   medallas_perfil!: Table<Record<string, unknown>>;
 
-  constructor(nombre: string) {
-    super(nombre);
+  constructor(nombre: string, fabrica?: FabricaIndexedDB) {
+    // Sin fábrica, Dexie usa el IndexedDB del navegador; el modo temporal pasa una en memoria.
+    super(
+      nombre,
+      fabrica ? { indexedDB: fabrica.indexedDB, IDBKeyRange: fabrica.IDBKeyRange } : {},
+    );
     // Versión 1 del esquema. Cambiarlo exige una versión nueva con su migración y su prueba.
     this.version(1).stores({
       perfiles: "id, apodo_normalizado, creado_en",
@@ -32,4 +36,8 @@ export class BaseLectura extends Dexie {
   }
 }
 
-export const abrirBase = (nombreBase: string): BaseLectura => new BaseLectura(nombreBase);
+/** De dónde sale IndexedDB: el del navegador o uno en memoria (modo temporal). */
+export type FabricaIndexedDB = { indexedDB: IDBFactory; IDBKeyRange: typeof IDBKeyRange };
+
+export const abrirBase = (nombreBase: string, fabrica?: FabricaIndexedDB): BaseLectura =>
+  new BaseLectura(nombreBase, fabrica);

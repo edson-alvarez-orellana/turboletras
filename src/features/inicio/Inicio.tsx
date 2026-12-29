@@ -12,7 +12,7 @@ import { VistaPreviaAvatar } from "../perfiles/SelectorAvatar";
 /** Pantalla de inicio provisional: la ruta del curso llega en la fase 6. */
 export function Inicio() {
   const titulo = useFocoEnTitulo<HTMLHeadingElement>();
-  const { activo, repositorio } = useDatos();
+  const { activo, repositorio, temporal } = useDatos();
   const navegar = useNavigate();
   // Sin perfil activo (recarga, enlace guardado o «atrás» tras borrar), la entrada decide a dónde ir.
   if (!activo) return <Navigate to="/" replace />;
@@ -36,7 +36,11 @@ export function Inicio() {
         <div>
           {/* El apodo se escribe como texto: React nunca lo interpreta como HTML. */}
           <b>{activo.apodo}</b>
-          <small>Perfil guardado en este dispositivo</small>
+          <small>
+            {temporal
+              ? "Modo sin guardar: guarda un respaldo"
+              : "Perfil guardado en este dispositivo"}
+          </small>
         </div>
       </div>
       <Nota>El curso llega pronto. Lo estamos preparando con cuidado.</Nota>
