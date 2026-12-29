@@ -24,3 +24,9 @@ export type Grupo = {
 
 /** Un renglón: grupos completos, nunca partidos. */
 export type Renglon = { grupos: number[]; texto: string; largo: number };
+
+/** Rectángulo en píxeles, como lo da getBoundingClientRect. */
+export type Caja = { izquierda: number; derecha: number; arriba: number; abajo: number };
+
+/** Posición del punto rojo relativa al contenedor del texto. */
+export type Punto = { x: number; y: number };

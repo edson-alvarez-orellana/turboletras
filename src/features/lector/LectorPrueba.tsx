@@ -1,11 +1,30 @@
-import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { EnlaceBoton } from "../../diseno/Boton";
+import {
+  Fragment,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import { Boton, EnlaceBoton } from "../../diseno/Boton";
 import { Pantalla } from "../../diseno/Pantalla";
 import { useFocoEnTitulo } from "../../diseno/useFocoEnTitulo";
 import { agrupar } from "../../motor/agrupar";
+import { anterior, type EstadoAvance, iniciarAvance, siguiente } from "../../motor/avance";
+import {
+  arrancar,
+  type Cronometro,
+  crearCronometro,
+  pausar,
+  tiempoActivo,
+} from "../../motor/cronometro";
+import { desplazamientoParaVer } from "../../motor/desplazamiento";
 import { tamanoDeLetra } from "../../motor/escala";
+import { formatoTiempo } from "../../motor/medidas";
+import { posicionDelPunto } from "../../motor/punto";
 import { componerRenglones } from "../../motor/renglones";
-import type { PreferenciaLetra, Salto } from "../../motor/tipos";
+import type { Caja, PreferenciaLetra, Salto } from "../../motor/tipos";
 import estilos from "./LectorPrueba.module.css";
 import { TEXTO_DE_PRUEBA, TITULO_DE_PRUEBA } from "./textoDePrueba";
 
@@ -17,17 +36,51 @@ const LETRAS: { valor: PreferenciaLetra; nombre: string }[] = [
 ];
 /** Se deja un pequeño margen para que el redondeo del navegador nunca desborde el renglón. */
 const MARGEN = 0.98;
+/** En esta pantalla se puede retroceder; en la Unidad 2 se bloqueará. */
+const RETROCESO = { retrocesoPermitido: true };
+
+type Modo = "vista" | "lectura" | "fin";
+
+const caja = (r: DOMRect): Caja => ({
+  izquierda: r.left,
+  derecha: r.right,
+  arriba: r.top,
+  abajo: r.bottom,
+});
+
+const sinMovimiento = () =>
+  typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/** Espacio o flecha pulsados sobre un control que ya los usa (botón, campo, enlace). */
+const esControl = (e: EventTarget | null) =>
+  e instanceof HTMLElement && !!e.closest("button, input, select, textarea, a, [contenteditable]");
 
 /**
- * «Lector de prueba» (Bolt 014): el texto agrupado y compuesto en renglones fijos, con la letra
- * escalada al ancho. Vista previa: todavía sin punto ni avance, y la elección no se guarda.
+ * «Lector de prueba». En la vista previa (Bolt 014) se ve cómo quedan los grupos y los renglones.
+ * Con «Empezar a leer» (Bolt 015) se lee con el punto rojo, avance manual, desplazamiento
+ * automático y cronómetro con pausa. No se guarda nada.
  */
 export function LectorPrueba() {
   const titulo = useFocoEnTitulo<HTMLHeadingElement>();
   const [salto, setSalto] = useState<Salto>(2);
   const [letra, setLetra] = useState<PreferenciaLetra>("normal");
   const [tamano, setTamano] = useState(20);
+  const [modo, setModo] = useState<Modo>("vista");
+  const [avance, setAvance] = useState<EstadoAvance>(() => iniciarAvance(0));
+  const [pausado, setPausado] = useState(false);
+  const [tiempoFinal, setTiempoFinal] = useState(0);
+  const cronometro = useRef<Cronometro>(crearCronometro());
+  const avanceRef = useRef<EstadoAvance>(avance);
   const contenedor = useRef<HTMLDivElement>(null);
+  const puntoRef = useRef<HTMLSpanElement>(null);
+  const botonSiguiente = useRef<HTMLButtonElement>(null);
+  const botonSeguir = useRef<HTMLButtonElement>(null);
+  const botonEmpezar = useRef<HTMLButtonElement>(null);
+  const tituloFin = useRef<HTMLHeadingElement>(null);
+  /** Para no mover el foco al abrir la pantalla (lo tiene el título). */
+  const modoAnterior = useRef<Modo>("vista");
+
+  const leyendo = modo === "lectura";
 
   // Solo se recompone cuando cambia el texto, el salto o la letra; nunca por el tamaño de pantalla.
   const { grupos, porParrafo } = useMemo(() => {
@@ -95,75 +148,341 @@ export function LectorPrueba() {
     return () => observador.disconnect();
   }, [escalar]);
 
+  /** Pone el punto bajo el centro del grupo actual (motor-lector.md, 2.3). */
+  const colocarPunto = useCallback(() => {
+    const c = contenedor.current;
+    const p = puntoRef.current;
+    const g = c?.querySelector<HTMLElement>('[data-actual="true"]');
+    if (!c || !p || !g) return;
+    const { x, y } = posicionDelPunto(
+      caja(g.getBoundingClientRect()),
+      caja(c.getBoundingClientRect()),
+    );
+    // El contenedor puede tener desplazamiento lateral (red de seguridad de la letra pequeña).
+    const left = x + c.scrollLeft - p.offsetWidth / 2;
+    p.style.transform = `translate(${left}px, ${y + c.scrollTop}px)`;
+  }, []);
+
+  /** Desplaza la ventana para que el renglón actual quede en la franja cómoda. */
+  const desplazar = useCallback(() => {
+    const g = contenedor.current?.querySelector<HTMLElement>('[data-actual="true"]');
+    const r = (g?.closest('[data-testid="renglon"]') ?? g)?.getBoundingClientRect();
+    if (!r) return;
+    const nuevo = desplazamientoParaVer({
+      arribaRenglon: r.top + scrollY,
+      abajoRenglon: r.bottom + scrollY,
+      altoVisible: innerHeight,
+      desplazamientoActual: scrollY,
+    });
+    if (nuevo !== null) scrollTo({ top: nuevo, behavior: sinMovimiento() ? "instant" : "smooth" });
+  }, []);
+
+  // Mientras se lee, la pantalla queda calmada: sin el encabezado de la app (diseno-ui.md, 5.6).
+  // Antes de medir y desplazar, para calcular ya sin el encabezado.
+  useLayoutEffect(() => {
+    if (!leyendo) return;
+    document.documentElement.dataset.modoLectura = "";
+    return () => {
+      delete document.documentElement.dataset.modoLectura;
+    };
+  }, [leyendo]);
+
+  // Cada vez que cambia el grupo, la letra o se sale de la pausa: punto y desplazamiento.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: el grupo, la letra y la pausa son los motivos
+  useLayoutEffect(() => {
+    if (!leyendo || pausado) return;
+    colocarPunto();
+    desplazar();
+  }, [leyendo, pausado, avance.indice, tamano, colocarPunto, desplazar]);
+
+  // Si el texto cambia de tamaño (giro, ventana, la letra termina de cargar), el punto se reubica.
+  useEffect(() => {
+    const c = contenedor.current;
+    if (!leyendo || !c) return;
+    const reubicar = () => {
+      colocarPunto();
+      desplazar();
+    };
+    const observador = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(reubicar);
+    observador?.observe(c);
+    document.fonts.addEventListener("loadingdone", reubicar);
+    addEventListener("resize", reubicar);
+    return () => {
+      observador?.disconnect();
+      document.fonts.removeEventListener("loadingdone", reubicar);
+      removeEventListener("resize", reubicar);
+    };
+  }, [leyendo, colocarPunto, desplazar]);
+
+  /**
+   * El estado del avance se lleva también en una referencia: varios toques en la misma tarea del
+   * navegador avanzan uno cada uno, y el fin se decide en el mismo toque que lo provoca.
+   */
+  const cambiarAvance = useCallback((e: EstadoAvance) => {
+    avanceRef.current = e;
+    setAvance(e);
+  }, []);
+
+  const avanzar = useCallback(() => {
+    if (pausado || avanceRef.current.terminado) return;
+    const e = siguiente(avanceRef.current);
+    cambiarAvance(e);
+    if (e.terminado) {
+      // Al pasar del último grupo, el tiempo se detiene y se muestra el fin.
+      const ahora = performance.now();
+      cronometro.current = pausar(cronometro.current, ahora);
+      setTiempoFinal(tiempoActivo(cronometro.current, ahora));
+      setModo("fin");
+    }
+  }, [pausado, cambiarAvance]);
+
+  const retroceder = useCallback(() => {
+    if (pausado) return;
+    cambiarAvance(anterior(avanceRef.current, RETROCESO));
+  }, [pausado, cambiarAvance]);
+
+  const pausarLectura = useCallback(() => {
+    cronometro.current = pausar(cronometro.current, performance.now());
+    setPausado(true);
+  }, []);
+
+  const seguirLeyendo = () => {
+    cronometro.current = arrancar(cronometro.current, performance.now());
+    setPausado(false);
+  };
+
+  const empezar = () => {
+    cronometro.current = arrancar(crearCronometro(), performance.now());
+    cambiarAvance(iniciarAvance(grupos.length));
+    setPausado(false);
+    setModo("lectura");
+  };
+
+  /** «Salir» y «Leer otra vez»: de vuelta a la vista previa, sin guardar nada. */
+  const aLaVista = () => {
+    cronometro.current = crearCronometro();
+    setPausado(false);
+    setModo("vista");
+  };
+
+  // Teclado: Espacio y flecha derecha avanzan, flecha izquierda retrocede. Espacio sobre un botón
+  // es de ese botón (si no, «Siguiente» con el foco avanzaría dos veces).
+  useEffect(() => {
+    if (!leyendo) return;
+    const alPulsar = (e: KeyboardEvent) => {
+      // Una tecla apretada sin soltar no debe avanzar decenas de grupos: un avance por pulsación.
+      if (e.altKey || e.ctrlKey || e.metaKey || e.repeat || pausado) return;
+      if (e.key === "ArrowRight") {
+        e.preventDefault();
+        avanzar();
+      } else if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        retroceder();
+      } else if (e.key === " " && !esControl(e.target)) {
+        e.preventDefault();
+        avanzar();
+      }
+    };
+    document.addEventListener("keydown", alPulsar);
+    return () => document.removeEventListener("keydown", alPulsar);
+  }, [leyendo, pausado, avanzar, retroceder]);
+
+  // Si la página pasa a segundo plano (otra app, otra pestaña), la lectura se pausa sola.
+  useEffect(() => {
+    if (!leyendo || pausado) return;
+    const alCambiar = () => {
+      if (document.visibilityState === "hidden") pausarLectura();
+    };
+    document.addEventListener("visibilitychange", alCambiar);
+    return () => document.removeEventListener("visibilitychange", alCambiar);
+  }, [leyendo, pausado, pausarLectura]);
+
+  // El foco acompaña al modo: «Siguiente» al leer, «Seguir leyendo» en pausa, el título al terminar.
+  useEffect(() => {
+    const antes = modoAnterior.current;
+    modoAnterior.current = modo;
+    if (modo === "lectura" && !pausado) botonSiguiente.current?.focus();
+    else if (modo === "lectura" && pausado) botonSeguir.current?.focus();
+    else if (modo === "fin") {
+      scrollTo({ top: 0, behavior: "instant" });
+      tituloFin.current?.focus();
+    } else if (antes !== "vista") botonEmpezar.current?.focus();
+  }, [modo, pausado]);
+
+  const actual = avance.indice;
+  const total = avance.total;
+
   return (
     <Pantalla>
-      <EnlaceBoton to="/inicio" variante="volver">
-        ← Volver
-      </EnlaceBoton>
-      <h2 ref={titulo} tabIndex={-1}>
-        Lector de prueba
-      </h2>
-      <p>Vista previa: así se agrupan las palabras y se arman los renglones.</p>
-      <div className={estilos.controles}>
-        <fieldset className={estilos.grupo}>
-          <legend>Salto</legend>
-          <div className={estilos.opciones}>
-            {SALTOS.map((s) => (
-              <label key={s} className={estilos.opcion}>
-                <input
-                  type="radio"
-                  name="salto"
-                  checked={salto === s}
-                  onChange={() => setSalto(s)}
-                />
-                {s}
-              </label>
-            ))}
+      {modo === "vista" && (
+        <>
+          <EnlaceBoton to="/inicio" variante="volver">
+            ← Volver
+          </EnlaceBoton>
+          <h2 ref={titulo} tabIndex={-1}>
+            Lector de prueba
+          </h2>
+          <p>Vista previa: así se agrupan las palabras y se arman los renglones.</p>
+          <div className={estilos.controles}>
+            <fieldset className={estilos.grupo}>
+              <legend>Salto</legend>
+              <div className={estilos.opciones}>
+                {SALTOS.map((s) => (
+                  <label key={s} className={estilos.opcion}>
+                    <input
+                      type="radio"
+                      name="salto"
+                      checked={salto === s}
+                      onChange={() => setSalto(s)}
+                    />
+                    {s}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+            <fieldset className={estilos.grupo}>
+              <legend>Tamaño de letra</legend>
+              <div className={estilos.opciones}>
+                {LETRAS.map((l) => (
+                  <label key={l.valor} className={estilos.opcion}>
+                    <input
+                      type="radio"
+                      name="letra"
+                      checked={letra === l.valor}
+                      onChange={() => setLetra(l.valor)}
+                    />
+                    {l.nombre}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
           </div>
-        </fieldset>
-        <fieldset className={estilos.grupo}>
-          <legend>Tamaño de letra</legend>
-          <div className={estilos.opciones}>
-            {LETRAS.map((l) => (
-              <label key={l.valor} className={estilos.opcion}>
-                <input
-                  type="radio"
-                  name="letra"
-                  checked={letra === l.valor}
-                  onChange={() => setLetra(l.valor)}
-                />
-                {l.nombre}
-              </label>
-            ))}
+          <Boton ref={botonEmpezar} onClick={empezar}>
+            Empezar a leer
+          </Boton>
+        </>
+      )}
+
+      {leyendo && (
+        <div className={estilos.barraArriba}>
+          <button type="button" className={estilos.control} onClick={aLaVista}>
+            <span aria-hidden="true">✕ </span>Salir
+          </button>
+          <div
+            className={estilos.progreso}
+            role="progressbar"
+            aria-label="Progreso de la lectura"
+            aria-valuemin={1}
+            aria-valuemax={total}
+            aria-valuenow={actual + 1}
+            aria-valuetext={`${actual + 1} de ${total}`}
+          >
+            <div
+              className={estilos.progresoLleno}
+              style={{ width: `${total > 0 ? ((actual + 1) / total) * 100 : 0}%` }}
+            />
           </div>
-        </fieldset>
+          <button
+            type="button"
+            className={estilos.control}
+            onClick={pausarLectura}
+            disabled={pausado}
+          >
+            <span aria-hidden="true">⏸ </span>Pausa
+          </button>
+        </div>
+      )}
+
+      {modo === "fin" && (
+        <div className={estilos.fin}>
+          <h2 ref={tituloFin} tabIndex={-1}>
+            ¡Terminaste!
+          </h2>
+          <p>Leíste el texto en {formatoTiempo(tiempoFinal)}</p>
+          <Boton onClick={aLaVista}>Leer otra vez</Boton>
+          <EnlaceBoton to="/inicio" variante="secundario">
+            Volver
+          </EnlaceBoton>
+        </div>
+      )}
+
+      <div className={estilos.zona} hidden={modo === "fin"}>
+        <p className={estilos.titulo}>{TITULO_DE_PRUEBA}</p>
+        {/* Tocar el texto avanza un grupo; con teclado se usan Espacio y las flechas (arriba). */}
+        {/* biome-ignore lint/a11y/useKeyWithClickEvents: el teclado se atiende en todo el documento */}
+        {/* biome-ignore lint/a11y/noStaticElementInteractions: el toque es un atajo; «Siguiente» es el control */}
+        <div
+          ref={contenedor}
+          className={`${estilos.texto} ${leyendo ? estilos.leyendo : ""} ${pausado ? estilos.tapado : ""}`}
+          style={{ fontSize: `${tamano}px` }}
+          data-testid={leyendo ? "texto-lector" : undefined}
+          onClick={leyendo ? avanzar : undefined}
+        >
+          {porParrafo.map((renglones) => (
+            <p key={renglones[0]?.grupos[0]}>
+              {renglones.map((r, k) => (
+                <Fragment key={r.grupos[0]}>
+                  {/* Un espacio real entre renglones, para copiar y para lectores de pantalla. */}
+                  {k > 0 && " "}
+                  <span className={estilos.renglon} data-testid="renglon">
+                    {r.grupos.map((n, k) => (
+                      <Fragment key={n}>
+                        {k > 0 && " "}
+                        <span
+                          className={
+                            leyendo
+                              ? undefined
+                              : n % 2 === 0
+                                ? estilos.grupoPar
+                                : estilos.grupoImpar
+                          }
+                          data-testid="grupo"
+                          data-actual={leyendo && n === actual ? "true" : undefined}
+                        >
+                          {grupos[n]?.texto}
+                        </span>
+                      </Fragment>
+                    ))}
+                  </span>
+                </Fragment>
+              ))}
+            </p>
+          ))}
+          {leyendo && (
+            <span ref={puntoRef} className={estilos.punto} data-testid="punto" aria-hidden="true" />
+          )}
+        </div>
+        {leyendo && pausado && (
+          <div className={estilos.aviso} role="status">
+            <p>Lectura en pausa</p>
+            <Boton ref={botonSeguir} onClick={seguirLeyendo}>
+              Seguir leyendo
+            </Boton>
+          </div>
+        )}
       </div>
-      <p className={estilos.titulo}>{TITULO_DE_PRUEBA}</p>
-      <div ref={contenedor} className={estilos.texto} style={{ fontSize: `${tamano}px` }}>
-        {porParrafo.map((renglones) => (
-          <p key={renglones[0]?.grupos[0]}>
-            {renglones.map((r, k) => (
-              <Fragment key={r.grupos[0]}>
-                {/* Un espacio real entre renglones, para copiar y para lectores de pantalla. */}
-                {k > 0 && " "}
-                <span className={estilos.renglon} data-testid="renglon">
-                  {r.grupos.map((n, k) => (
-                    <Fragment key={n}>
-                      {k > 0 && " "}
-                      <span
-                        className={n % 2 === 0 ? estilos.grupoPar : estilos.grupoImpar}
-                        data-testid="grupo"
-                      >
-                        {grupos[n]?.texto}
-                      </span>
-                    </Fragment>
-                  ))}
-                </span>
-              </Fragment>
-            ))}
-          </p>
-        ))}
-      </div>
+
+      {leyendo && (
+        <div className={estilos.barraAbajo}>
+          <button
+            type="button"
+            className={estilos.control}
+            onClick={retroceder}
+            disabled={pausado || actual === 0}
+          >
+            <span aria-hidden="true">◀ </span>Atrás
+          </button>
+          <button
+            ref={botonSiguiente}
+            type="button"
+            className={estilos.siguiente}
+            onClick={avanzar}
+            disabled={pausado}
+          >
+            Siguiente<span aria-hidden="true"> ▶</span>
+          </button>
+        </div>
+      )}
     </Pantalla>
   );
 }

@@ -5,7 +5,7 @@
 - **Estado:** Cerrado
 - **Rama:** `bolt/014-motor-agrupacion`
 - **Fecha de plan:** 2026-12-29
-- **Cierre:** *(pendiente)*
+- **Cierre:** 2026-12-29
 
 ## 1. Qué se construye
 

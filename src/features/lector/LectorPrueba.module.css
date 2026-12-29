@@ -81,3 +81,117 @@
   background: var(--near-bg);
   box-shadow: 0 0 0 2px var(--near-bg);
 }
+
+/* ---- Modo lectura (Bolt 015): calmado, lo único que se mueve es el punto (diseno-ui.md, 5.6). ---- */
+.zona {
+  position: relative;
+}
+.texto {
+  /* El punto se coloca relativo al texto. */
+  position: relative;
+}
+.leyendo {
+  cursor: pointer;
+  /* Tocar varias veces seguidas no debe seleccionar palabras. */
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  /* Dos toques rápidos avanzan dos grupos, no hacen zoom (Safari en iPhone). */
+  touch-action: manipulation;
+  /* Lugar para el punto bajo el último renglón. */
+  padding-bottom: 12px;
+}
+/* En pausa el texto se tapa: con el tiempo detenido no se puede seguir leyendo. */
+.tapado {
+  visibility: hidden;
+}
+.punto {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--dot);
+  pointer-events: none;
+  /* El saltito; con movimiento reducido, base.css lo quita. */
+  transition: transform 0.15s ease-out;
+}
+.barraArriba,
+.barraAbajo {
+  position: sticky;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--bg);
+}
+.barraArriba {
+  top: 0;
+  padding: 8px 0;
+  margin-bottom: 8px;
+}
+.barraAbajo {
+  bottom: 0;
+  padding: 8px 0 12px;
+  margin-top: 8px;
+}
+.control,
+.siguiente {
+  touch-action: manipulation;
+  font: inherit;
+  font-weight: 800;
+  min-height: 44px;
+  border-radius: 12px;
+  cursor: pointer;
+}
+.control {
+  padding: 0 12px;
+  border: 2px solid var(--border);
+  background: var(--card);
+  color: var(--text);
+}
+.siguiente {
+  flex: 1;
+  min-height: 56px;
+  font-size: 18px;
+  border: 0;
+  background: var(--primary);
+  color: var(--primary-ink);
+  box-shadow: 0 4px 0 var(--primary-dark);
+}
+.control:disabled,
+.siguiente:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+.progreso {
+  flex: 1;
+  height: 10px;
+  border-radius: 5px;
+  background: var(--border);
+  overflow: hidden;
+}
+.progresoLleno {
+  height: 100%;
+  background: var(--primary);
+}
+.aviso {
+  position: fixed;
+  z-index: 3;
+  left: 50%;
+  top: 40%;
+  transform: translate(-50%, -50%);
+  width: min(320px, calc(100% - 32px));
+  padding: 16px 20px;
+  border: 2px solid var(--border);
+  border-radius: 16px;
+  background: var(--card);
+  text-align: center;
+  font-weight: 700;
+}
+.aviso p {
+  margin: 0 0 4px;
+}
+.fin {
+  text-align: center;
+}
