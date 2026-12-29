@@ -89,7 +89,7 @@ Incluye: Vite, React y TypeScript, PWA, fuentes locales, **sistema de diseño en
 **Antes de empezar:** Edson confirma **P-09** (agrupación y composición de renglones). **Confirmada el 2026-12-29 (D-40).**
 **Hecho cuando:** las pruebas pasan, el punto sigue al texto aunque haya scroll y Edson lo prueba en su celular y en una tablet.
 
-**Bolts previstos:** [014](bolts/014-motor-agrupacion.md) agrupación por peso, renglones fijos y Literata (pantalla «Lector de prueba», sin punto), cerrado (2026-12-29); 015 punto rojo, modo manual, desplazamiento automático y cronómetro; 016 modo automático y resultados con comprensión.
+**Bolts previstos:** [014](bolts/014-motor-agrupacion.md) agrupación por peso, renglones fijos y Literata (pantalla «Lector de prueba», sin punto), cerrado (2026-12-29); [015](bolts/015-punto-y-manual.md) punto rojo, modo manual, desplazamiento automático y cronómetro con pausa, cerrado (2026-12-29); 016 modo automático y resultados con comprensión.
 
 ### Fase 6. Unidades 0 y 1 (UT-4)
 

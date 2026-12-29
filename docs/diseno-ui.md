@@ -177,6 +177,8 @@ Barra de progreso arriba, botón "Salir" que pide confirmación.
 
 Sin mascota, sin confeti, sin colores fuertes: lo único que se mueve es el punto.
 
+Mientras se lee, el encabezado de la app (logo y nombre) se oculta: el logo también lleva un punto rojo y el rojo queda reservado al punto del lector (Bolt 015). La franja del modo temporal sí se sigue viendo.
+
 ### 5.7 Resultados
 
 ```

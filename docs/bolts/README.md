@@ -31,3 +31,4 @@ Registro de las iteraciones cortas del proyecto. El proceso completo está en [.
 | [012](012-recuperacion.md) | Recuperación cuando los datos no se pueden abrir (reintentar, recuperar desde un respaldo, empezar de cero) y aviso de espacio lleno (fase 4) | UT-3 | 2 | Cerrado (2026-12-22) |
 | [013](013-modo-temporal.md) | Modo temporal sin guardar cuando el navegador no deja guardar: aviso, franja fija, respaldo e importación en memoria, aviso al salir (fase 4) | UT-3 | 2 | Cerrado (2026-12-29) |
 | [014](014-motor-agrupacion.md) | Motor del lector, parte 1: agrupación por peso, renglones fijos iguales en todo aparato y letra Literata, en la pantalla «Lector de prueba» (fase 5) | UT-2 | 2 | Cerrado (2026-12-29) |
+| [015](015-punto-y-manual.md) | Motor del lector, parte 2: punto rojo, avance manual, desplazamiento automático y cronómetro con pausa, en «Lector de prueba» (fase 5) | UT-2 | 2 | Cerrado (2026-12-29) |
