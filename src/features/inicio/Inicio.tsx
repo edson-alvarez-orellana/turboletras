@@ -44,6 +44,9 @@ export function Inicio() {
         </div>
       </div>
       <Nota>El curso llega pronto. Lo estamos preparando con cuidado.</Nota>
+      <EnlaceBoton to="/lector-prueba" variante="secundario">
+        Probar el lector (vista previa)
+      </EnlaceBoton>
       <Boton variante="secundario" onClick={() => void cambiarDePerfil()}>
         Cambiar de perfil
       </Boton>

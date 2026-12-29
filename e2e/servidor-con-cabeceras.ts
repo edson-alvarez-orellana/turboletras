@@ -69,7 +69,15 @@ export async function servirDistConCabeceras(
   if (!dir || typeof dir === "string") throw new Error("Sin puerto");
   return {
     url: `http://127.0.0.1:${dir.port}`,
-    cerrar: () => new Promise((ok) => servidor.close(() => ok())),
+    // `close()` solo corta las conexiones inactivas con un pedido ya atendido. Un socket que
+    // Chromium abrió por adelantado (preconexión) y nunca usó lo deja esperando sin límite,
+    // mientras la página sigue abierta: la prueba se colgaba hasta el tiempo máximo (CI).
+    // Por eso, después de dejar de aceptar conexiones, se cortan todas las que quedan.
+    cerrar: () =>
+      new Promise((ok) => {
+        servidor.close(() => ok());
+        servidor.closeAllConnections();
+      }),
     publicarVersionNueva: () => {
       version += 1;
     },
