@@ -6,6 +6,7 @@ import { Elegir } from "../features/perfiles/Elegir";
 import { Entrada } from "../features/perfiles/Entrada";
 import { PerfilCreado } from "../features/perfiles/PerfilCreado";
 import { ComprobarDatos } from "../features/recuperacion/ComprobarDatos";
+import { FranjaTemporal } from "../features/recuperacion/FranjaTemporal";
 import { Importar } from "../features/respaldo/Importar";
 import { Respaldo } from "../features/respaldo/Respaldo";
 import { AvisoActualizacion } from "../pwa/AvisoActualizacion";
@@ -18,6 +19,7 @@ export function App() {
       <BrowserRouter>
         <Encabezado />
         <AvisoActualizacion />
+        <FranjaTemporal />
         <ComprobarDatos>
           <Routes>
             <Route path="/" element={<Entrada />} />

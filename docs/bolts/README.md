@@ -29,3 +29,4 @@ Registro de las iteraciones cortas del proyecto. El proceso completo está en [.
 | [010](010-exportar-respaldo.md) | Exportar respaldo: archivo versionado con huella, guardar de un perfil o de todos, y ofrecerlo antes de borrar (fase 4) | UT-3 | 2 | Cerrado (2026-12-21) |
 | [011](011-importar-respaldo.md) | Importar respaldo: revisar el archivo, ver el resumen y reemplazar, copiar u omitir cada perfil (fase 4) | UT-3 | 2 | Cerrado (2026-12-22) |
 | [012](012-recuperacion.md) | Recuperación cuando los datos no se pueden abrir (reintentar, recuperar desde un respaldo, empezar de cero) y aviso de espacio lleno (fase 4) | UT-3 | 2 | Cerrado (2026-12-22) |
+| [013](013-modo-temporal.md) | Modo temporal sin guardar cuando el navegador no deja guardar: aviso, franja fija, respaldo e importación en memoria, aviso al salir (fase 4) | UT-3 | 2 | Cerrado (2026-12-29) |

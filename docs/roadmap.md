@@ -78,7 +78,9 @@ Incluye: Vite, React y TypeScript, PWA, fuentes locales, **sistema de diseño en
 **Qué hace Edson:** crea dos perfiles, exporta uno, borra el perfil e importa el archivo.
 **Hecho cuando:** exportar y luego importar en un dispositivo limpio recupera todo (ver [plan-tecnico.md](plan-tecnico.md), sección 5.4).
 
-**Bolts previstos** (los demás se planifican al llegar): [009](bolts/009-perfiles-guardados.md) **cerrado el 2026-12-21**, perfiles guardados (base local, crear, conservar, elegir y borrar); [010](bolts/010-exportar-respaldo.md) **cerrado el 2026-12-21**, exportar respaldo (formato versionado, huella, `zod`); [011](bolts/011-importar-respaldo.md) **cerrado el 2026-12-22**, importar respaldo (validar, resumen, reemplazar o guardar copia); [012](bolts/012-recuperacion.md) **cerrado el 2026-12-22**, recuperación (base dañada o de versión más nueva, cuota llena); 013 modo temporal sin guardar (IndexedDB no disponible).
+**Estado:** **Construida** (2026-12-29): los cinco Bolts están cerrados. Queda la prueba de la fase en el celular, en el sitio publicado: compartir el respaldo en iPhone y exportar en un dispositivo para importar en otro limpio. Con esa prueba la fase pasa a **Hecha**.
+
+**Bolts previstos** (los demás se planifican al llegar): [009](bolts/009-perfiles-guardados.md) **cerrado el 2026-12-21**, perfiles guardados (base local, crear, conservar, elegir y borrar); [010](bolts/010-exportar-respaldo.md) **cerrado el 2026-12-21**, exportar respaldo (formato versionado, huella, `zod`); [011](bolts/011-importar-respaldo.md) **cerrado el 2026-12-22**, importar respaldo (validar, resumen, reemplazar o guardar copia); [012](bolts/012-recuperacion.md) **cerrado el 2026-12-22**, recuperación (base dañada o de versión más nueva, cuota llena); [013](bolts/013-modo-temporal.md) **cerrado el 2026-12-29**, modo temporal sin guardar (IndexedDB no disponible).
 
 ### Fase 5. Motor del lector (UT-2)
 
