@@ -90,8 +90,10 @@
   /* El punto se coloca relativo al texto. */
   position: relative;
 }
-.leyendo {
+.tocable {
   cursor: pointer;
+}
+.leyendo {
   /* Tocar varias veces seguidas no debe seleccionar palabras. */
   user-select: none;
   -webkit-tap-highlight-color: transparent;
@@ -194,4 +196,26 @@
 }
 .fin {
   text-align: center;
+}
+
+/* ---- Modo automático, preguntas y resultados (Bolt 016). ---- */
+.etiqueta {
+  display: block;
+  font-weight: 800;
+  margin-bottom: 6px;
+}
+.velocidad {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+}
+.velocidad input {
+  flex: 1;
+  min-width: 160px;
+  accent-color: var(--primary);
+}
+.velocidad output {
+  font-weight: 800;
+  min-width: 72px;
 }

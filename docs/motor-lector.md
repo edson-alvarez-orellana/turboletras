@@ -102,7 +102,7 @@ Así "tamaño de letra" decide la **composición** (depende de la preferencia de
 Dar el mismo tiempo por palabra hace que un grupo de palabras largas pase demasiado rápido y uno de palabras cortas se arrastre. Se propone repartir el tiempo así [Propuesta; los porcentajes son iniciales y se calibran]:
 
 - Peso de tiempo de un grupo: `0,5 + 0,5 × (peso del grupo ÷ peso medio de los grupos)`.
-- Pausa extra: **+25 %** al final de una oración, **+50 %** al final de un párrafo y **+10 %** al saltar a la fila siguiente (barrido de retorno).
+- Pausa extra: **+25 %** al final de una oración, **+50 %** al final de un párrafo y **+10 %** al saltar a la fila siguiente dentro del mismo párrafo (barrido de retorno; al final de un párrafo ya rige el +50 %, que lo incluye).
 - Los tiempos se **normalizan** para que el total del texto siga siendo `palabras ÷ PPM × 60000 ms`. Así la velocidad configurada sigue siendo honesta: es el promedio; lo que cambia es cómo se reparte.
 
 En modo manual no hay tiempos, solo el orden de los grupos.

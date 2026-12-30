@@ -39,7 +39,15 @@ Requisitos adicionales de los textos de test y del índice de dificultad: [plan-
 | 2 | ¿Qué había pasado hacía un año a esa misma hora? | La biblioteca se quedó sin su libro más antiguo. | Literal |
 | 3 | ¿Qué decía la frase del sobre? | «Si buscas la respuesta, mira donde el tiempo termina». | Literal |
 
-> Falta añadir preguntas de **inferencia** e **idea principal** (los tipos están definidos en [teoria-lectura-veloz.md](teoria-lectura-veloz.md), sección 8.3). Las preguntas deben incluir distractores plausibles.
+**Versión con opciones (aprobada por Edson el 2026-12-29, Bolt 016).** Es la que usa «Lector de prueba». La correcta va en negrita; las preguntas 4 y 5 son de **inferencia** e **idea principal** (tipos en [teoria-lectura-veloz.md](teoria-lectura-veloz.md), sección 8.3).
+
+1. *(Literal)* ¿Qué hora marcaban las manecillas del reloj de la plaza? 3:07 · **3:17** · 7:13 · 1:37
+2. *(Literal)* ¿Qué había pasado hacía un año a esa misma hora? El reloj de la plaza se detuvo por primera vez · Lucía encontró un sobre con tinta plateada · **La biblioteca del barrio se quedó sin su libro más antiguo** · El colegio cerró por la lluvia
+3. *(Literal)* ¿Qué decía la frase del sobre? **«Si buscas la respuesta, mira donde el tiempo termina»** · «Si buscas el libro, mira donde el reloj empieza» · «La respuesta está en la biblioteca» · «No es casualidad»
+4. *(Inferencia)* ¿Por qué Lucía dice que «no es casualidad»? Porque Mateo llegó con las zapatillas empapadas · Porque el sobre no tenía remitente · Porque el reloj da un chasquido todos los días · **Porque el reloj se detuvo a la misma hora en que desapareció el libro**
+5. *(Idea principal)* ¿De qué trata sobre todo el texto? Un niño llega tarde al colegio por la lluvia · **Dos amigos encuentran una pista de un misterio ligado al reloj y al libro perdido** · Cómo se arregla un reloj antiguo · Una niña que colecciona libretas con estrellas
+
+> Las preguntas de las lecciones deben incluir distractores plausibles, como estas.
 
 ## 4. Pendientes de contenido
 

@@ -24,8 +24,13 @@ import { tamanoDeLetra } from "../../motor/escala";
 import { formatoTiempo } from "../../motor/medidas";
 import { posicionDelPunto } from "../../motor/punto";
 import { componerRenglones } from "../../motor/renglones";
+import { calcularResultado, type ModoLectura, type ResultadoLectura } from "../../motor/resultado";
+import { PASO_PPM, PPM_INICIAL, PPM_MAXIMA, PPM_MINIMA, tiemposDelTexto } from "../../motor/ritmo";
 import type { Caja, PreferenciaLetra, Salto } from "../../motor/tipos";
 import estilos from "./LectorPrueba.module.css";
+import { Preguntas } from "./Preguntas";
+import { PREGUNTAS_DE_PRUEBA } from "./preguntasDePrueba";
+import { Resultados } from "./Resultados";
 import { TEXTO_DE_PRUEBA, TITULO_DE_PRUEBA } from "./textoDePrueba";
 
 const SALTOS: Salto[] = [2, 3, 4];
@@ -39,7 +44,11 @@ const MARGEN = 0.98;
 /** En esta pantalla se puede retroceder; en la Unidad 2 se bloqueará. */
 const RETROCESO = { retrocesoPermitido: true };
 
-type Modo = "vista" | "lectura" | "fin";
+type Modo = "vista" | "lectura" | "fin" | "preguntas" | "resultados";
+const MODOS_LECTURA: { valor: ModoLectura; nombre: string }[] = [
+  { valor: "manual", nombre: "Manual" },
+  { valor: "automatico", nombre: "Automático" },
+];
 
 const caja = (r: DOMRect): Caja => ({
   izquierda: r.left,
@@ -58,7 +67,8 @@ const esControl = (e: EventTarget | null) =>
 /**
  * «Lector de prueba». En la vista previa (Bolt 014) se ve cómo quedan los grupos y los renglones.
  * Con «Empezar a leer» (Bolt 015) se lee con el punto rojo, avance manual, desplazamiento
- * automático y cronómetro con pausa. No se guarda nada.
+ * automático y cronómetro con pausa. En modo automático (Bolt 016) el punto avanza solo; al
+ * terminar hay preguntas y resultados con la comprensión. No se guarda nada.
  */
 export function LectorPrueba() {
   const titulo = useFocoEnTitulo<HTMLHeadingElement>();
@@ -69,11 +79,15 @@ export function LectorPrueba() {
   const [avance, setAvance] = useState<EstadoAvance>(() => iniciarAvance(0));
   const [pausado, setPausado] = useState(false);
   const [tiempoFinal, setTiempoFinal] = useState(0);
+  const [tipo, setTipo] = useState<ModoLectura>("manual");
+  const [ppm, setPpm] = useState(PPM_INICIAL);
+  const [resultado, setResultado] = useState<ResultadoLectura | null>(null);
   const cronometro = useRef<Cronometro>(crearCronometro());
   const avanceRef = useRef<EstadoAvance>(avance);
   const contenedor = useRef<HTMLDivElement>(null);
   const puntoRef = useRef<HTMLSpanElement>(null);
   const botonSiguiente = useRef<HTMLButtonElement>(null);
+  const botonPausa = useRef<HTMLButtonElement>(null);
   const botonSeguir = useRef<HTMLButtonElement>(null);
   const botonEmpezar = useRef<HTMLButtonElement>(null);
   const tituloFin = useRef<HTMLHeadingElement>(null);
@@ -81,9 +95,10 @@ export function LectorPrueba() {
   const modoAnterior = useRef<Modo>("vista");
 
   const leyendo = modo === "lectura";
+  const automatico = tipo === "automatico";
 
   // Solo se recompone cuando cambia el texto, el salto o la letra; nunca por el tamaño de pantalla.
-  const { grupos, porParrafo } = useMemo(() => {
+  const { grupos, renglones, porParrafo } = useMemo(() => {
     const grupos = agrupar(TEXTO_DE_PRUEBA, salto);
     const renglones = componerRenglones(grupos, salto, letra);
     const porParrafo = new Map<number, typeof renglones>();
@@ -91,8 +106,12 @@ export function LectorPrueba() {
       const parrafo = grupos[r.grupos[0] as number]?.parrafo ?? 0;
       porParrafo.set(parrafo, [...(porParrafo.get(parrafo) ?? []), r]);
     }
-    return { grupos, porParrafo: [...porParrafo.values()] };
+    return { grupos, renglones, porParrafo: [...porParrafo.values()] };
   }, [salto, letra]);
+
+  /** Tiempo de cada grupo en modo automático (motor-lector.md, 2.5). */
+  const tiempos = useMemo(() => tiemposDelTexto(grupos, renglones, ppm), [grupos, renglones, ppm]);
+  const palabras = useMemo(() => grupos.reduce((s, g) => s + g.palabras.length, 0), [grupos]);
 
   /** Mide el renglón más ancho con la letra actual y escala para que llene el ancho. */
   const escalar = useCallback(() => {
@@ -241,15 +260,23 @@ export function LectorPrueba() {
     cambiarAvance(anterior(avanceRef.current, RETROCESO));
   }, [pausado, cambiarAvance]);
 
+  // Tocar «Atrás» no deja el foco donde estorba: en automático vuelve a «Pausa» (así Espacio
+  // sigue pausando) y, si «Atrás» queda deshabilitado en el primer grupo, pasa a «Siguiente».
+  const tocarAtras = () => {
+    retroceder();
+    if (automatico) botonPausa.current?.focus();
+    else if (avanceRef.current.indice === 0) botonSiguiente.current?.focus();
+  };
+
   const pausarLectura = useCallback(() => {
     cronometro.current = pausar(cronometro.current, performance.now());
     setPausado(true);
   }, []);
 
-  const seguirLeyendo = () => {
+  const seguirLeyendo = useCallback(() => {
     cronometro.current = arrancar(cronometro.current, performance.now());
     setPausado(false);
-  };
+  }, []);
 
   const empezar = () => {
     cronometro.current = arrancar(crearCronometro(), performance.now());
@@ -262,16 +289,53 @@ export function LectorPrueba() {
   const aLaVista = () => {
     cronometro.current = crearCronometro();
     setPausado(false);
+    setResultado(null);
     setModo("vista");
   };
 
-  // Teclado: Espacio y flecha derecha avanzan, flecha izquierda retrocede. Espacio sobre un botón
-  // es de ese botón (si no, «Siguiente» con el foco avanzaría dos veces).
+  /** Después de las preguntas: comprensión y, solo en manual, la velocidad medida. */
+  const terminarPreguntas = (aciertos: number) => {
+    setResultado(
+      calcularResultado({
+        modo: tipo,
+        palabras,
+        tiempoMs: tiempoFinal,
+        aciertos,
+        preguntas: PREGUNTAS_DE_PRUEBA.length,
+        ppmConfigurada: automatico ? ppm : undefined,
+      }),
+    );
+    setModo("resultados");
+  };
+
+  // En automático el punto avanza solo: cada grupo espera su tiempo. Al retroceder o al seguir
+  // después de una pausa, el grupo vuelve a contar su tiempo completo. Al salir no queda nada.
+  useEffect(() => {
+    if (!leyendo || !automatico || pausado || avance.terminado) return;
+    const espera = setTimeout(avanzar, tiempos[avance.indice] ?? 0);
+    return () => clearTimeout(espera);
+  }, [leyendo, automatico, pausado, avance.indice, avance.terminado, tiempos, avanzar]);
+
+  // Teclado. Manual: Espacio y flecha derecha avanzan, flecha izquierda retrocede. Automático:
+  // Espacio pausa o sigue, flecha izquierda retrocede. Espacio sobre un botón es de ese botón (si
+  // no, el botón con el foco actuaría dos veces).
   useEffect(() => {
     if (!leyendo) return;
     const alPulsar = (e: KeyboardEvent) => {
       // Una tecla apretada sin soltar no debe avanzar decenas de grupos: un avance por pulsación.
-      if (e.altKey || e.ctrlKey || e.metaKey || e.repeat || pausado) return;
+      if (e.altKey || e.ctrlKey || e.metaKey || e.repeat) return;
+      if (automatico) {
+        if (e.key === " " && !esControl(e.target)) {
+          e.preventDefault();
+          if (pausado) seguirLeyendo();
+          else pausarLectura();
+        } else if (e.key === "ArrowLeft" && !pausado) {
+          e.preventDefault();
+          retroceder();
+        }
+        return;
+      }
+      if (pausado) return;
       if (e.key === "ArrowRight") {
         e.preventDefault();
         avanzar();
@@ -285,7 +349,7 @@ export function LectorPrueba() {
     };
     document.addEventListener("keydown", alPulsar);
     return () => document.removeEventListener("keydown", alPulsar);
-  }, [leyendo, pausado, avanzar, retroceder]);
+  }, [leyendo, automatico, pausado, avanzar, retroceder, pausarLectura, seguirLeyendo]);
 
   // Si la página pasa a segundo plano (otra app, otra pestaña), la lectura se pausa sola.
   useEffect(() => {
@@ -301,11 +365,14 @@ export function LectorPrueba() {
   useEffect(() => {
     const antes = modoAnterior.current;
     modoAnterior.current = modo;
-    if (modo === "lectura" && !pausado) botonSiguiente.current?.focus();
+    if (modo === "lectura" && !pausado) (botonSiguiente.current ?? botonPausa.current)?.focus();
     else if (modo === "lectura" && pausado) botonSeguir.current?.focus();
     else if (modo === "fin") {
       scrollTo({ top: 0, behavior: "instant" });
       tituloFin.current?.focus();
+    } else if (modo === "preguntas" || modo === "resultados") {
+      // Cada una pone el foco en su encabezado.
+      scrollTo({ top: 0, behavior: "instant" });
     } else if (antes !== "vista") botonEmpezar.current?.focus();
   }, [modo, pausado]);
 
@@ -356,6 +423,42 @@ export function LectorPrueba() {
                 ))}
               </div>
             </fieldset>
+            <fieldset className={estilos.grupo}>
+              <legend>Modo</legend>
+              <div className={estilos.opciones}>
+                {MODOS_LECTURA.map((m) => (
+                  <label key={m.valor} className={estilos.opcion}>
+                    <input
+                      type="radio"
+                      name="modo"
+                      checked={tipo === m.valor}
+                      onChange={() => setTipo(m.valor)}
+                    />
+                    {m.nombre}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+            {automatico && (
+              <div className={estilos.grupo}>
+                <label className={estilos.etiqueta} htmlFor="velocidad">
+                  Velocidad
+                </label>
+                <div className={estilos.velocidad}>
+                  <input
+                    id="velocidad"
+                    type="range"
+                    min={PPM_MINIMA}
+                    max={PPM_MAXIMA}
+                    step={PASO_PPM}
+                    value={ppm}
+                    aria-valuetext={`${ppm} PPM`}
+                    onChange={(e) => setPpm(Number(e.target.value))}
+                  />
+                  <output htmlFor="velocidad">{ppm} PPM</output>
+                </div>
+              </div>
+            )}
           </div>
           <Boton ref={botonEmpezar} onClick={empezar}>
             Empezar a leer
@@ -382,14 +485,16 @@ export function LectorPrueba() {
               style={{ width: `${total > 0 ? ((actual + 1) / total) * 100 : 0}%` }}
             />
           </div>
-          <button
-            type="button"
-            className={estilos.control}
-            onClick={pausarLectura}
-            disabled={pausado}
-          >
-            <span aria-hidden="true">⏸ </span>Pausa
-          </button>
+          {!automatico && (
+            <button
+              type="button"
+              className={estilos.control}
+              onClick={pausarLectura}
+              disabled={pausado}
+            >
+              <span aria-hidden="true">⏸ </span>Pausa
+            </button>
+          )}
         </div>
       )}
 
@@ -399,24 +504,35 @@ export function LectorPrueba() {
             ¡Terminaste!
           </h2>
           <p>Leíste el texto en {formatoTiempo(tiempoFinal)}</p>
-          <Boton onClick={aLaVista}>Leer otra vez</Boton>
+          <Boton onClick={() => setModo("preguntas")}>Responder preguntas</Boton>
+          <Boton variante="secundario" onClick={aLaVista}>
+            Leer otra vez
+          </Boton>
           <EnlaceBoton to="/inicio" variante="secundario">
             Volver
           </EnlaceBoton>
         </div>
       )}
 
-      <div className={estilos.zona} hidden={modo === "fin"}>
+      {modo === "preguntas" && (
+        <Preguntas preguntas={PREGUNTAS_DE_PRUEBA} alTerminar={terminarPreguntas} />
+      )}
+
+      {modo === "resultados" && resultado && (
+        <Resultados resultado={resultado} alLeerOtraVez={aLaVista} />
+      )}
+
+      <div className={estilos.zona} hidden={modo !== "vista" && !leyendo}>
         <p className={estilos.titulo}>{TITULO_DE_PRUEBA}</p>
         {/* Tocar el texto avanza un grupo; con teclado se usan Espacio y las flechas (arriba). */}
         {/* biome-ignore lint/a11y/useKeyWithClickEvents: el teclado se atiende en todo el documento */}
         {/* biome-ignore lint/a11y/noStaticElementInteractions: el toque es un atajo; «Siguiente» es el control */}
         <div
           ref={contenedor}
-          className={`${estilos.texto} ${leyendo ? estilos.leyendo : ""} ${pausado ? estilos.tapado : ""}`}
+          className={`${estilos.texto} ${leyendo ? estilos.leyendo : ""} ${leyendo && !automatico ? estilos.tocable : ""} ${pausado ? estilos.tapado : ""}`}
           style={{ fontSize: `${tamano}px` }}
           data-testid={leyendo ? "texto-lector" : undefined}
-          onClick={leyendo ? avanzar : undefined}
+          onClick={leyendo && !automatico ? avanzar : undefined}
         >
           {porParrafo.map((renglones) => (
             <p key={renglones[0]?.grupos[0]}>
@@ -467,20 +583,32 @@ export function LectorPrueba() {
           <button
             type="button"
             className={estilos.control}
-            onClick={retroceder}
+            onClick={tocarAtras}
             disabled={pausado || actual === 0}
           >
             <span aria-hidden="true">◀ </span>Atrás
           </button>
-          <button
-            ref={botonSiguiente}
-            type="button"
-            className={estilos.siguiente}
-            onClick={avanzar}
-            disabled={pausado}
-          >
-            Siguiente<span aria-hidden="true"> ▶</span>
-          </button>
+          {automatico ? (
+            <button
+              ref={botonPausa}
+              type="button"
+              className={estilos.siguiente}
+              onClick={pausarLectura}
+              disabled={pausado}
+            >
+              <span aria-hidden="true">⏸ </span>Pausa
+            </button>
+          ) : (
+            <button
+              ref={botonSiguiente}
+              type="button"
+              className={estilos.siguiente}
+              onClick={avanzar}
+              disabled={pausado}
+            >
+              Siguiente<span aria-hidden="true"> ▶</span>
+            </button>
+          )}
         </div>
       )}
     </Pantalla>

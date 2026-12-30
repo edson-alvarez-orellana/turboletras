@@ -1,0 +1,96 @@
+/* Preguntas y resultados del «Lector de prueba» (Bolt 016). Sin rojo: el rojo es solo del punto. */
+.numero {
+  color: var(--muted);
+  font-weight: 800;
+  margin: 8px 0 4px;
+}
+.enunciado {
+  margin: 0 0 16px;
+}
+.opciones {
+  display: grid;
+  gap: 10px;
+}
+.opcion {
+  font: inherit;
+  font-weight: 700;
+  text-align: left;
+  min-height: 52px;
+  padding: 12px 16px;
+  border: 2px solid var(--border);
+  border-radius: 16px;
+  background: var(--card);
+  color: var(--text);
+  cursor: pointer;
+}
+.opcion:disabled {
+  cursor: default;
+}
+.correcta {
+  border-color: var(--ok);
+  background: var(--ok-bg);
+}
+/* La elegida que no era: un tono suave, sin rojo (diseno-ui.md, 3.3). */
+.elegidaMal {
+  border-color: var(--near);
+  background: var(--near-bg);
+}
+.aviso {
+  min-height: 1.5em;
+  margin: 12px 0 4px;
+  font-weight: 800;
+}
+.aviso p {
+  margin: 0;
+}
+.bien {
+  color: var(--ok);
+}
+.casi {
+  color: var(--near);
+}
+.resultados {
+  text-align: center;
+}
+.cifras {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  margin: 16px 0;
+}
+.cifra {
+  flex: 1;
+  max-width: 200px;
+  padding: 12px;
+  border: 2px solid var(--border);
+  border-radius: 16px;
+  background: var(--card);
+}
+.cifra dt {
+  font-weight: 800;
+  color: var(--muted);
+}
+.cifra dd {
+  margin: 4px 0 0;
+  font-size: 28px;
+  font-weight: 900;
+}
+.destacada {
+  border-color: var(--primary);
+}
+.destacada dd {
+  color: var(--primary);
+}
+.detalle {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 16px;
+  font-weight: 700;
+}
+.nota {
+  padding: 12px 16px;
+  border-radius: 16px;
+  background: var(--near-bg);
+  color: var(--text);
+  font-weight: 700;
+}
