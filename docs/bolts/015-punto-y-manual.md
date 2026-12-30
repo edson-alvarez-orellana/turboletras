@@ -214,4 +214,4 @@ Yo, antes de pedirte la aprobación, corro `npm run check` completo y te muestro
   - Tocar la barra de desplazamiento lateral del texto, en el computador, también avanza. Es menor.
   - Desplazar la página con el dedo sin avanzar solo se puede comprobar en el celular.
 - **Aprobación de Edson:** 2026-12-29. Falta probarlo en el celular y en una tablet cuando esté publicado (prueba de la fase 5).
-- **Commit o PR:** *(se anota al fusionar el PR)*
+- **Commit o PR:** [#11](https://github.com/edson-alvarez-orellana/turboletras/pull/11)

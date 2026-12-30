@@ -194,4 +194,4 @@ Yo, antes de pedirte la aprobación, corro `npm run check` completo y te muestro
     - Los saltos 3 y 4 del cuento quedaron fijados exactos: son iguales a los que había antes de D-41.
   - @QA resolvió con su propia definición qué significa «terminar en funcional cuando es inevitable» (ver `src/tests/motor-lector.test.ts`).
 - **Aprobación de Edson:** 2026-12-29, tras probar en el computador la pantalla «Lector de prueba» con los saltos 2, 3 y 4, las tres letras y la ventana a distintos anchos. En la primera prueba pidió la regla 8 (D-41); la segunda prueba salió bien. Falta comparar los renglones en el celular y en una tablet cuando esté publicado.
-- **Commit o PR:** *(se anota al fusionar el PR)*
+- **Commit o PR:** [#10](https://github.com/edson-alvarez-orellana/turboletras/pull/10)
