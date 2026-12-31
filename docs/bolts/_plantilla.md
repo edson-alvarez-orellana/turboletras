@@ -3,7 +3,7 @@
 - **UT:** UT-?
 - **Fase:** ?
 - **Estado:** Planificado
-- **Rama:** `bolt/NNN-nombre`
+- **Lote:** ? (rama `lote/<letra>-<nombre>`)
 - **Fecha de plan:** AAAA-MM-DD
 - **Cierre:** *(pendiente)*
 
@@ -56,7 +56,7 @@ Ninguna *(o la lista, para aprobar)*.
 
 Casos borde obligatorios aplicables (ver [../ai-dlc.md](../ai-dlc.md), sección 7.1).
 
-## 9. Cómo probarlo (para el checkpoint 2)
+## 9. Cómo probarlo (en el checkpoint 2 del lote)
 
 Pasos concretos: qué abrir, qué tocar y qué debe ocurrir.
 
@@ -66,5 +66,6 @@ Pasos concretos: qué abrir, qué tocar y qué debe ocurrir.
 
 - **Arnés (`npm run check`):** *(resultado)*
 - **Hallazgos del revisor:** *(bloqueantes / sugerencias)*
-- **Aprobación de Edson:** *(fecha)*
-- **Commit o PR:** *(enlace)*
+- **Commit en la rama del lote:** *(hash)*
+- **Aprobación de Edson (lote):** *(fecha)*
+- **PR del lote:** *(enlace)*

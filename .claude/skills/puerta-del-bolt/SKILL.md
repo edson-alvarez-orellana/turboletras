@@ -1,16 +1,17 @@
 ---
 name: puerta-del-bolt
-description: Ejecuta el arnés completo (npm run check) al terminar una tarea de @Builder o @QA y resume el resultado en una tabla de aprobación del Bolt. Úsala antes de presentar el checkpoint 2 a Edson.
+description: Al terminar un Bolt de un lote, corre la verificación rápida y sus pruebas de navegador; al cerrar el lote, el arnés completo (npm run check). Resume el resultado en una tabla de aprobación. Úsala al terminar cada Bolt y antes de presentar el checkpoint 2 del lote a Edson.
 ---
 
 # Puerta del Bolt
 
-Sirve para decidir con hechos si un Bolt puede presentarse a Edson (checkpoint 2).
+Sirve para decidir con hechos si un Bolt está terminado dentro de su lote, o si un lote completo puede presentarse a Edson (checkpoint 2). Ver D-42 y `docs/ai-dlc.md`, sección 6.
 
 ## Pasos
 
 1. Confirma en qué Bolt estás (`docs/bolts/README.md`) y abre su plan.
-2. Ejecuta `npm run check`. Es el comando único de aceptación e incluye tipos, formato, pruebas, contenido, compilación y navegador. No lo reemplaces por `check:rapido`.
+2. **Al terminar un Bolt:** ejecuta `npm run check:rapido`, compila (`npm run build`) y corre las pruebas de navegador de los archivos del Bolt. Si pasa, haz su commit en la rama del lote.
+   **Al cerrar el lote:** ejecuta `npm run check` completo. Es el comando único de aceptación e incluye tipos, formato, pruebas, contenido, compilación y navegador. No lo reemplaces por `check:rapido`.
 3. Si falla, **no sigas**: indica qué paso falló y devuelve el trabajo a `@Builder` (o a `@QA` si la prueba está mal).
 4. Revisa que no haya dependencias nuevas sin aprobar (`package.json` frente a la lista aprobada en `docs/ai-dlc.md`, sección 8.2).
 5. Revisa que cada criterio `- [ ]` del plan esté cubierto por una prueba y márcalo `- [x]` solo si lo está.
@@ -30,4 +31,4 @@ Presenta exactamente esta tabla, en español y sin jerga:
 | Dependencias nuevas | ✅ ninguna / ⚠ lista | |
 | Criterios del plan | cuántos de cuántos | |
 
-Termina diciendo si el Bolt **puede** o **no puede** presentarse a Edson.
+Termina diciendo si el Bolt queda **terminado** en el lote, o si el lote **puede** o **no puede** presentarse a Edson.

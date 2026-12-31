@@ -95,7 +95,7 @@ Incluye: Vite, React y TypeScript, PWA, fuentes locales, **sistema de diseño en
 
 **Entregable:** el primer ciclo real del curso: **ruta**, punto de partida (J-0.1), hábitos (J-0.2), meta (J-0.3) y guía visual (J-1.1 a J-1.4), con mini test, resultados y nota mínima.
 
-**Antes de empezar:** Edson decide **P-08** (nota mínima) y los puntos pendientes de **P-10**; revisa los textos y preguntas (**P-04**).
+**Antes de empezar:** Edson decide **P-08** (nota mínima) y los puntos pendientes de **P-10**; revisa los textos y preguntas (**P-04**). El lote A (Unidad 0) no necesita P-08: el test y los hábitos no tienen nota mínima. P-08 se decide en el plan del lote B.
 **Hecho cuando:** un usuario completa el ciclo sin conexión.
 
 ### Fase 7. Gamificación (UT-5)
@@ -132,10 +132,22 @@ Unidades 4 a 8 y reto final, más los juegos diferidos (J-L.3, J-L.5, J-L.6 y J-
 | P-03 Aviso de privacidad | Fase 9 | Piloto |
 | P-05 ¿Fusionar progresos? | Después del piloto | Fase 10 |
 
-## 5. Reglas de las fases
+## 5. Lotes hasta el piloto
+
+Desde la fase 6 los Bolts se agrupan en lotes (D-42, [ai-dlc.md](ai-dlc.md), sección 6). Los números de Bolts son estimados y se fijan al planificar cada lote.
+
+| Lote | Fase | Qué incluye | Bolts | Al terminar, Edson revisa |
+|---|---|---|---|---|
+| **A** | 6, Unidad 0 | Ruta del curso con progreso guardado, test de lectura sin guía (J-0.1), hábitos (J-0.2) y meta (J-0.3) | 3: [017](bolts/017-ruta-y-progreso.md), [018](bolts/018-test-de-lectura.md), [019](bolts/019-habitos-y-meta.md) | Que se empieza el curso y se mide el punto de partida; además, la prueba de la fase 5 en celular y tablet |
+| **B** | 6, Unidad 1 | Juegos de la guía visual (J-1.1 a J-1.4), mini test y nota mínima (P-08) | unos 3 | Que se completa la Unidad 1 sin conexión |
+| **C** | 7 | XP, racha, meta diaria, medallas, mascota animada y perfil con evolución | unos 4 | Que "se ve como un juego" |
+| **D** | 8 | Unidades 2 y 3 con sus juegos | 6 a 7 | Los juegos nuevos |
+| **E** | 9 | Accesibilidad, privacidad, pruebas en equipos reales y piloto | unos 3 | La lista del piloto |
+
+## 6. Reglas de las fases
 
 - **Una fase = un entregable visible.** Si no se puede ver o probar, la fase está mal cortada.
-- **Dentro de cada fase se trabaja con Bolts** y los dos checkpoints de Edson (plan y prueba).
+- **Dentro de cada fase se trabaja con Bolts agrupados en lotes** (D-42): Edson aprueba los planes de un lote juntos y prueba el lote completo; solo un lote completo se publica.
 - **Las fases 1 y 2 no tocan código de producción:** sus entregables son documentos y maquetas.
 - **Cada fase actualiza la documentación** que cambie.
 - **Un cambio de orden de fases se registra** en [decisiones.md](decisiones.md).

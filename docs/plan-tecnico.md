@@ -144,7 +144,7 @@ lectura-veloz/
 |---|---|
 | Sitio | Un proyecto de **Cloudflare Workers con archivos estáticos** llamado `turboletras`, servido en `https://turboletras.lee-mejor.workers.dev` (D-39; el hosting cambió de Pages a Workers porque el panel de Cloudflare ya no crea Pages por defecto). Configuración en `wrangler.jsonc` |
 | Rama de despliegue | `main`. Cada fusión a `main` se despliega automáticamente a `dev` |
-| Flujo | Rama por Bolt → Pull Request → CI (`npm run check` + `npm audit`) en verde → aprobación de Edson (checkpoint 2) → fusión a `main` → despliegue |
+| Flujo | Rama por lote de Bolts (D-42) → un commit por Bolt → aprobación de Edson del lote completo (checkpoint 2) → Pull Request → CI (`npm run check` + `npm audit`) en verde → fusión a `main` → despliegue |
 | Vistas previas por rama | **Desactivadas** (un solo entorno). Si un Bolt necesita probarse en un celular real antes de fusionar, se activa temporalmente |
 | Prueba antes de fusionar | En el navegador del computador con `npm run preview` y emulación de móvil. La prueba en celular real se hace en `dev` después de fusionar |
 | Reversión | Revertir la fusión en `main` o volver a un despliegue anterior desde el panel de Cloudflare |
@@ -156,7 +156,7 @@ lectura-veloz/
 **Consecuencias que hay que tener presentes**
 
 1. **Los datos de los usuarios viven en este mismo sitio.** IndexedDB pertenece al **origen** (la URL completa). Si el sitio cambia de dirección (por ejemplo, al elegir el nombre definitivo de la app), **los usuarios dejan de ver sus datos** y deben recuperarlos importando su respaldo. Por eso hay que **fijar el nombre antes de invitar al piloto** (pendiente P-01 en [decisiones.md](decisiones.md)).
-2. **Cada fusión llega al piloto.** No hay un entorno intermedio donde fallar sin consecuencias. La barrera es el arnés en CI más el checkpoint 2 de cada Bolt ([ai-dlc.md](ai-dlc.md), sección 6).
+2. **Cada fusión llega al piloto.** No hay un entorno intermedio donde fallar sin consecuencias. La barrera es el arnés en CI más el checkpoint 2 de cada lote ([ai-dlc.md](ai-dlc.md), sección 6).
 3. **Los cambios de esquema de datos son el mayor riesgo.** Ningún Bolt que cambie el esquema se fusiona sin pruebas de migración con archivos de cada versión ya publicada.
 4. **Actualizaciones de la PWA.** Cuando se publique una versión nueva, la app lo avisa al usuario y se actualiza al recargar, sin dejar versiones viejas en caché.
 5. **Si el piloto crece**, se puede añadir un entorno de pruebas separado más adelante; la arquitectura (sitio estático) lo permite sin cambios de código.

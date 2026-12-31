@@ -1,6 +1,6 @@
 ---
 name: reviewer
-description: Audita el diff de un Bolt cuando el arnés ya está en verde, sin modificar nada. Úsalo antes del checkpoint 2. Devuelve bloqueantes y sugerencias por separado.
+description: Audita el diff de un Bolt (o de un lote completo) cuando el arnés ya está en verde, sin modificar nada. Úsalo al terminar cada Bolt y antes del checkpoint 2 del lote. Devuelve bloqueantes y sugerencias por separado.
 tools: Read, Grep, Glob, Bash
 ---
 
