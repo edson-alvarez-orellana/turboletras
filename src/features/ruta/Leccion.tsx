@@ -9,6 +9,8 @@ import { Safy } from "../../diseno/Safy";
 import { useFocoEnTitulo } from "../../diseno/useFocoEnTitulo";
 import { Detective } from "../habitos/Detective";
 import { MiMeta } from "../habitos/MiMeta";
+import { DedoYLapiz } from "../leccion/DedoYLapiz";
+import { EncuentraRenglon } from "../leccion/EncuentraRenglon";
 import { LeccionLectura } from "../leccion/LeccionLectura";
 import { PuntoDePartida } from "../test-lectura/PuntoDePartida";
 import { TestLectura } from "../test-lectura/TestLectura";
@@ -62,5 +64,8 @@ export function Leccion() {
   if (leccion.tipo === "mi_meta") return <MiMeta key={id} />;
   if (leccion.tipo === "lectura_guiada" && leccion.textos?.length)
     return <LeccionLectura key={id} leccion={leccion} />;
+  if (leccion.tipo === "encuentra_renglon" && leccion.textos?.length)
+    return <EncuentraRenglon key={id} leccion={leccion} />;
+  if (leccion.tipo === "dedo_y_lapiz") return <DedoYLapiz key={id} leccion={leccion} />;
   return <EnPreparacion titulo={leccion.titulo} />;
 }

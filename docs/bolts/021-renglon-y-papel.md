@@ -3,7 +3,7 @@
 - **UT:** UT-4 (Curso y comprensión)
 - **Fase:** 6 (Unidades 0 y 1)
 - **Lote:** B, Unidad 1 (rama `lote/B-unidad-1`), segundo Bolt de tres
-- **Estado:** Aprobado (2026-12-31, todas las recomendaciones)
+- **Estado:** Terminado (en la rama del lote; se publica con el lote B)
 - **Fecha de plan:** 2026-12-31
 - **Cierre:** *(pendiente)*
 
@@ -112,8 +112,11 @@ Casos borde: 320 px y 390 px, tema oscuro, sin conexión, CSP, `prefers-reduced-
 
 ## Resultado *(se completa al cerrar)*
 
-- **Arnés (`npm run check:rapido`):** *(resultado)*
-- **Hallazgos del revisor:** *(bloqueantes / sugerencias)*
+- **Arnés (`npm run check:rapido`):** verde. Las pruebas de navegador (`e2e/renglon-y-papel.spec.ts`, 31 pruebas) están escritas y se corren al cerrar el lote (D-42).
+- **Hallazgos del revisor:**
+  - Bloqueantes corregidos: el campo de líneas y los botones − y + no llegaban a 44 px (ahora usan el campo de texto de la app y botones de 44 × 44); al preguntar, el foco iba al título y no a la primera palabra, como dice el criterio; un doble toque en «Ver resultado», «Continuar» o «No llevé la cuenta» completaba la lección dos veces.
+  - Sugerencias aplicadas: el foco va a «Pausa» al empezar y al seguir; el número de líneas acepta espacios a los costados; código redundante quitado.
+  - Para más adelante: en la pregunta de líneas no hay «Salir» (solo «No llevé la cuenta», que completa la lección); al volver de una pausa, el punto rehace el grupo en curso.
 - **Commit en la rama del lote:** *(hash)*
 - **Aprobación de Edson (lote):** *(fecha)*
 - **PR del lote:** *(enlace)*

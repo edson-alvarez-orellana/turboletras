@@ -15,6 +15,8 @@
 // terminar la Unidad 0; su título va como h3 «Unidad 1: Guía visual») y la franja «Llega pronto» pasa
 // a la Unidad 2: «Unidad 2: Adiós a las regresiones. Llega pronto». /leccion/u1-l1 es Luciérnaga
 // (ver e2e/ayudas-luciernaga.ts); u1-l2 a u1-l4 muestran «En preparación».
+// Bolt 021: u1-l2 es «Encuentra tu renglón» y u1-l3 «Dedo y lápiz» (ver e2e/ayudas-renglon-y-papel.ts);
+// solo u1-l4 («Capítulo guiado») sigue en «En preparación».
 import { expect, type Locator, type Page } from "@playwright/test";
 import { accion } from "./ayudas-perfiles";
 

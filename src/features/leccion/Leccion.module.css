@@ -1,0 +1,11 @@
+/* Botones − y + de «Dedo y lápiz» (Bolt 021): zona táctil de 44 × 44 px como mínimo. */
+.pasos {
+  display: flex;
+  gap: 12px;
+  margin: 8px 0 16px;
+}
+.paso {
+  min-width: 44px;
+  min-height: 44px;
+  font-size: 1.25rem;
+}
