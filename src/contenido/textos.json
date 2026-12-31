@@ -319,11 +319,11 @@
         "enunciado": "¿Qué libro había desaparecido de la biblioteca?",
         "opciones": [
           "Un diccionario con tapas de cuero",
-          "Un atlas antiguo con mapas dibujados a mano",
+          "Un libro de relojes escrito por don Ernesto",
           "Un cuaderno de cuentos de la bibliotecaria",
-          "Un libro de relojes escrito por don Ernesto"
+          "Un atlas antiguo con mapas dibujados a mano"
         ],
-        "correcta": 1
+        "correcta": 3
       },
       {
         "id": "cm-3",
@@ -333,33 +333,33 @@
           "Porque Mateo llegó con las zapatillas mojadas",
           "Porque el sobre no tenía remitente ni dirección",
           "Porque el reloj se detuvo a la hora del robo del libro",
-          "Porque el reloj de la plaza se detiene cada semana"
+          "Porque el reloj de la plaza se detiene casi todas las semanas"
         ],
         "correcta": 2
       },
       {
         "id": "cm-4",
         "tipo": "inferencia",
-        "enunciado": "¿En quién empieza a sospechar Lucía al final del capítulo?",
+        "enunciado": "Al final del capítulo, ¿a quién cree Lucía que apunta la pista del sobre?",
         "opciones": [
+          "En don Ernesto, el relojero del barrio",
           "En la bibliotecaria, que guardaba la llave de la vitrina",
-          "En don Ernesto, el relojero, que cuida que el reloj funcione",
-          "En Mateo, que encontró el sobre debajo de las hojas",
-          "En un desconocido que entró a la biblioteca con lluvia"
+          "En Mateo, que encontró el sobre debajo de las hojas mojadas",
+          "En un desconocido que entró a la biblioteca con la lluvia"
         ],
-        "correcta": 1
+        "correcta": 0
       },
       {
         "id": "cm-5",
         "tipo": "idea_principal",
         "enunciado": "¿De qué trata sobre todo este capítulo?",
         "opciones": [
-          "Un niño que llega tarde al colegio por culpa de la lluvia",
-          "Dos amigos que hallan una pista que une el reloj con el libro robado",
+          "Un niño que llega tarde al colegio por culpa de una lluvia fuerte",
+          "Una niña que colecciona libretas con estrellas en la tapa",
           "Un relojero que enseña a arreglar relojes antiguos en la plaza",
-          "Una niña que colecciona libretas con estrellas en la tapa"
+          "Dos amigos que encuentran una pista del libro robado"
         ],
-        "correcta": 1
+        "correcta": 3
       }
     ]
   },
@@ -387,12 +387,12 @@
         "tipo": "literal",
         "enunciado": "¿Dónde encontró Sofía el mapa?",
         "opciones": [
-          "Debajo de su cama, dentro de una caja",
-          "Dentro de un tarro de galletas, arriba de un ropero",
+          "Debajo de su cama, dentro de una caja de zapatos vieja",
+          "En el bolsillo de una chaqueta del abuelo",
           "En un libro de la biblioteca del pueblo",
-          "En el bolsillo de una chaqueta del abuelo"
+          "Dentro de un tarro de galletas, arriba de un ropero"
         ],
-        "correcta": 1
+        "correcta": 3
       },
       {
         "id": "ca-2",
@@ -413,7 +413,7 @@
         "opciones": [
           "Porque tenía sus iniciales y una fecha de su niñez",
           "Porque estaba escrito con su letra de hoy",
-          "Porque el abuelo se lo había contado antes",
+          "Porque el abuelo ya les había hablado de ese mapa antes",
           "Porque Joaquín reconoció el dibujo del cerro"
         ],
         "correcta": 0
@@ -435,12 +435,12 @@
         "tipo": "idea_principal",
         "enunciado": "¿De qué trata sobre todo este capítulo?",
         "opciones": [
-          "Dos hermanos que se preparan para seguir un viejo mapa del abuelo",
+          "Una familia que se muda al campo por culpa de unas lluvias fuertes",
           "Una familia que se muda por culpa de las lluvias fuertes",
-          "Un abuelo que enseña a dibujar mapas con lápiz y cuaderno",
+          "Dos hermanos que se preparan para seguir un viejo mapa del abuelo",
           "Un niño que sabe todo sobre los ríos de su pueblo"
         ],
-        "correcta": 0
+        "correcta": 2
       }
     ]
   },
@@ -457,7 +457,7 @@
       "Le mostró los datos a su madre, que los revisó con atención. Le dijo que las plantas de la estación venían de un laboratorio de la superficie y que algunas habían sido modificadas para resistir la falta de sol. Ninguna, que ella supiera, cambiaba de color. Le pidió a Nadia que siguiera anotando todo, con la hora exacta de cada cambio.",
       "—Las plantas no hablan —le dijo su amigo Teo, mirando la tableta con desconfianza—. Reaccionan, nada más. Como cuando se cierran con el frío.",
       "—Entonces explícame esto —respondió Nadia, y le mostró la última página de sus notas.",
-      "Esa mañana, antes de que sonara la alarma general, la planta se había puesto de un violeta intenso que nunca había mostrado. Diez minutos después, los sensores de la estación detectaron una pequeña fuga de aire en el pasillo norte, justo al lado de la sala de plantas. La reparación fue rápida y nadie salió herido.",
+      "Esa mañana, antes de que sonara el timbre de la mañana, la planta se había puesto de un violeta intenso que nunca había mostrado. Diez minutos después, los sensores de la estación detectaron una pequeña fuga de aire en el pasillo norte, justo al lado de la sala de plantas. La reparación fue rápida y nadie salió herido.",
       "Teo se quedó callado. Nadia volvió a mirar la Muestra 7, que otra vez estaba de un verde tranquilo.",
       "—No solo reacciona —dijo en voz baja—. Nos estaba avisando."
     ],
@@ -468,11 +468,11 @@
         "enunciado": "¿Dónde está la estación Orilla?",
         "opciones": [
           "En la Luna, cerca de un cráter",
-          "A doscientos metros bajo el mar",
+          "En una isla en medio del océano",
           "En lo alto de una montaña nevada",
-          "En una isla en medio del océano"
+          "A doscientos metros bajo el mar"
         ],
-        "correcta": 1
+        "correcta": 3
       },
       {
         "id": "cc-2",
@@ -484,14 +484,14 @@
       {
         "id": "cc-3",
         "tipo": "inferencia",
-        "enunciado": "¿Por qué las plantas eran tan importantes en la estación?",
+        "enunciado": "¿Qué pasaría en la estación si las plantas se secaran?",
         "opciones": [
-          "Porque eran la única comida de las familias",
-          "Porque producían el aire que todos respiraban",
-          "Porque servían de adorno en los pasillos",
-          "Porque los niños las vendían a otras estaciones"
+          "Faltaría aire para respirar",
+          "Los pasillos quedarían a oscuras",
+          "Los niños no tendrían tareas",
+          "El agua del mar entraría sola"
         ],
-        "correcta": 1
+        "correcta": 0
       },
       {
         "id": "cc-4",
@@ -510,7 +510,7 @@
         "tipo": "idea_principal",
         "enunciado": "¿De qué trata sobre todo este capítulo?",
         "opciones": [
-          "Una estación bajo el mar que sufre una fuga de aire",
+          "Una estación bajo el mar que sufre una fuga de aire en el pasillo norte",
           "Una niña que descubre que su planta se comunica con colores",
           "Un niño que no cree en nada de lo que le dicen",
           "Cómo se cuida una planta de hojas anchas sin luz solar"

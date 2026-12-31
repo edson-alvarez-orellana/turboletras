@@ -116,12 +116,10 @@ import { congelarReloj, MARGEN } from "./ayudas-resultados";
 import {
   AVISO_BLOQUEADA,
   avisoBloqueada,
-  enPreparacion,
   esperarRuta,
   nodo,
   nodosEnOrden,
   sembrarProgreso,
-  volverALaRuta,
 } from "./ayudas-ruta";
 import { esperarTestListo, navegarDentro } from "./ayudas-test-lectura";
 import { servirDistConCabeceras } from "./servidor-con-cabeceras";
@@ -255,7 +253,8 @@ test.describe("la ruta: las lecciones se abren en orden", () => {
     expect(t.progreso.find((p) => p.leccion_id === ID_RENGLON)).toBeUndefined();
   });
 
-  test("con la interfaz: «Encuentra tu renglón» abre «Dedo y lápiz», que abre «Capítulo guiado» (todavía «En preparación»)", async ({
+  // Bolt 022: «Capítulo guiado» ya no está «En preparación»: abre su explicación.
+  test("con la interfaz: «Encuentra tu renglón» abre «Dedo y lápiz», que abre «Capítulo guiado»", async ({
     page,
   }) => {
     await prepararRenglon(page);
@@ -278,8 +277,13 @@ test.describe("la ruta: las lecciones se abren en orden", () => {
     await esperarNodos(page, DEDO_HECHA);
     await nodo(page, "Capítulo guiado", "actual").click();
     await expect(page).toHaveURL(/\/leccion\/u1-l4$/);
-    await expect(enPreparacion(page)).toBeVisible();
-    await volverALaRuta(page).click();
+    await expect(
+      page.getByRole("heading", { level: 2, name: "Capítulo guiado", exact: true }),
+    ).toBeVisible();
+    await expect(page.getByText("En preparación")).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Empezar a leer", exact: true })).toBeVisible();
+    await botonSalir(page).click();
+    await confirmarSalir(page).click();
     await esperarRuta(page);
   });
 });

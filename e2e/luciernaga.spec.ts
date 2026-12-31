@@ -101,7 +101,6 @@ import {
   AVISO_BLOQUEADA,
   avisoBloqueada,
   conUnidad1,
-  enPreparacion,
   esperarRuta,
   FRANJA_UNIDAD_1_VIEJA,
   franjaUnidad2,
@@ -292,8 +291,9 @@ test.describe("Historia 1: la ruta con la Unidad 1", () => {
   });
 
   // Bolt 021: «Encuentra tu renglón» y «Dedo y lápiz» ya abren su explicación (se sale con «Salir» y
-  // su confirmación; ver e2e/renglon-y-papel.spec.ts). Solo «Capítulo guiado» sigue «En preparación».
-  test("«Encuentra tu renglón» y «Dedo y lápiz» abren su explicación; «Capítulo guiado» abre «En preparación»; todas vuelven a la ruta", async ({
+  // su confirmación; ver e2e/renglon-y-papel.spec.ts). Bolt 022: «Capítulo guiado» también (ver
+  // e2e/capitulo-guiado.spec.ts); ninguna lección de la Unidad 1 muestra ya «En preparación».
+  test("«Encuentra tu renglón», «Dedo y lápiz» y «Capítulo guiado» abren su explicación; todas vuelven a la ruta", async ({
     page,
   }) => {
     await mateoConUnidad0(page, [
@@ -318,15 +318,16 @@ test.describe("Historia 1: la ruta con la Unidad 1", () => {
       await expect(
         page.getByRole("heading", { level: 2, name: titulo, exact: true }),
       ).toBeVisible();
-      if (id === "u1-l4") {
-        await expect(enPreparacion(page)).toBeVisible();
-        await botonVolverRuta(page).click();
-      } else {
-        await expect(page.getByText("En preparación")).toHaveCount(0);
-        await expect(page.getByRole("button", { name: "Empezar", exact: true })).toBeVisible();
-        await botonSalir(page).click();
-        await confirmarSalir(page).click();
-      }
+      await expect(page.getByText("En preparación")).toHaveCount(0);
+      // «Capítulo guiado» usa el esquema de Luciérnaga («Empezar a leer»); las otras, «Empezar».
+      await expect(
+        page.getByRole("button", {
+          name: id === "u1-l4" ? "Empezar a leer" : "Empezar",
+          exact: true,
+        }),
+      ).toBeVisible();
+      await botonSalir(page).click();
+      await confirmarSalir(page).click();
       await esperarRuta(page);
     }
   });

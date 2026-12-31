@@ -133,3 +133,92 @@ describe("los 3 textos de práctica", () => {
     }
   });
 });
+
+// ---------- Bolt 022: los capítulos 1 de la historia (docs/bolts/022-capitulo-guiado.md) ----------
+// Un capítulo 1 por género, de uso «capitulo», de 300 a 600 palabras (unas 360), con 5 preguntas
+// (2 literales, 2 de inferencia y 1 de idea principal) de 4 opciones. El texto lo revisa Edson en el
+// checkpoint 2 (P-04); aquí solo las reglas.
+const CAPITULOS = [
+  ["cap1-misterio", "misterio", "El reloj que no marcaba la hora"],
+  ["cap1-aventura", "aventura", "El mapa del río escondido"],
+  ["cap1-ciencia-ficcion", "ciencia_ficcion", "La planta que hablaba en colores"],
+] as const;
+
+describe("Bolt 022: los 3 capítulos 1", () => {
+  it("existen los tres, con uso «capitulo», su género, su título y sin ser test", () => {
+    for (const [id, genero, titulo] of CAPITULOS) {
+      const t = practica(id);
+      expect(t.uso, id).toBe("capitulo");
+      expect(t.genero, id).toBe(genero);
+      expect(t.titulo, id).toBe(titulo);
+      expect(t.es_test, id).toBe(false);
+    }
+  });
+
+  it("hay exactamente un capítulo por género (ni falta ni sobra ninguno)", () => {
+    const capitulos = TEXTOS.filter((t) => t.uso === "capitulo");
+    expect(capitulos.map((t) => t.id).sort()).toEqual(CAPITULOS.map(([id]) => id).sort());
+    expect(new Set(capitulos.map((t) => t.genero)).size).toBe(3);
+  });
+
+  it("cada uno tiene entre 300 y 600 palabras (contadas como el lector)", () => {
+    for (const [id] of CAPITULOS) {
+      const n = contarPalabras(practica(id));
+      expect(n, id).toBeGreaterThanOrEqual(300);
+      expect(n, id).toBeLessThanOrEqual(600);
+    }
+  });
+
+  it("párrafos: al menos 2, ninguno vacío ni con espacios sobrantes; no copiados de otros textos", () => {
+    for (const [id] of CAPITULOS) {
+      const t = practica(id);
+      expect(t.parrafos.length, id).toBeGreaterThanOrEqual(2);
+      for (const p of t.parrafos) {
+        expect(p.trim(), id).toBe(p);
+        expect(p.length, id).toBeGreaterThan(0);
+        expect(p, id).not.toMatch(/\s{2,}|\n/);
+      }
+    }
+    const todos = TEXTOS.flatMap((t) => t.parrafos);
+    expect(new Set(todos).size).toBe(todos.length);
+  });
+
+  it("títulos distintos entre sí y de los demás textos", () => {
+    const titulos = TEXTOS.map((t) => t.titulo);
+    expect(new Set(titulos).size).toBe(titulos.length);
+  });
+
+  it("5 preguntas: 2 literales, 2 de inferencia y 1 de idea principal, de 4 opciones bien formadas", () => {
+    for (const [id] of CAPITULOS) {
+      const t = practica(id);
+      expect(t.preguntas, id).toHaveLength(5);
+      const cuenta = (tipo: TipoPregunta) => t.preguntas.filter((p) => p.tipo === tipo).length;
+      expect(cuenta("literal"), id).toBe(2);
+      expect(cuenta("inferencia"), id).toBe(2);
+      expect(cuenta("idea_principal"), id).toBe(1);
+      for (const p of t.preguntas) {
+        const et = `${id} / ${p.id}`;
+        expect(p.enunciado.trim().length, et).toBeGreaterThan(0);
+        expect(p.opciones, et).toHaveLength(4);
+        const normal = p.opciones.map((o) => o.trim().toLocaleLowerCase("es"));
+        expect(new Set(normal).size, et).toBe(4);
+        for (const o of p.opciones) expect(o.trim().length, et).toBeGreaterThan(0);
+        expect(Number.isInteger(p.correcta), et).toBe(true);
+        expect(p.correcta, et).toBeGreaterThanOrEqual(0);
+        expect(p.correcta, et).toBeLessThan(4);
+      }
+    }
+  });
+
+  it("la correcta no siempre está en la misma posición ni es siempre la más larga", () => {
+    for (const [id] of CAPITULOS) {
+      const t = practica(id);
+      expect(new Set(t.preguntas.map((p) => p.correcta)).size, id).toBeGreaterThan(1);
+      const masLarga = t.preguntas.filter((p) => {
+        const largos = p.opciones.map((o) => o.length);
+        return largos[p.correcta] === Math.max(...largos);
+      });
+      expect(masLarga.length, id).toBeLessThan(t.preguntas.length);
+    }
+  });
+});

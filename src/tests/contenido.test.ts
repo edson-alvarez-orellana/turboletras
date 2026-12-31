@@ -502,6 +502,104 @@ describe("Bolt 020: los textos de las lecciones (src/contenido/curso.json) exist
   });
 });
 
+// ---------- Bolt 022: un capítulo 1 por género ----------
+// Interfaz fijada (docs/bolts/022-capitulo-guiado.md y lo acordado con @Builder):
+// - Sin argumentos (contenido real), además de lo anterior, exige al menos un capítulo (uso
+//   "capitulo") de cada género: misterio, aventura y ciencia_ficcion. Si falta alguno, falla con el
+//   mensaje «falta un capítulo de <genero>» (uno por género que falte), sin trazas de pila.
+// - Con un archivo como argumento no se exige (solo se validan esos textos).
+
+describe("Bolt 022: un capítulo por género en el contenido real", () => {
+  const RAIZ = process.cwd();
+  const GENEROS = ["misterio", "aventura", "ciencia_ficcion"] as const;
+  type TextoJson = { id: string; uso: string; genero: string | null };
+
+  function copia(): string {
+    const destino = mkdtempSync(join(carpeta, "cwd-cap-"));
+    mkdirSync(join(destino, "src", "contenido"), { recursive: true });
+    for (const f of ["textos.json", "habitos.json", "curso.json"])
+      cpSync(join(RAIZ, "src", "contenido", f), join(destino, "src", "contenido", f));
+    return destino;
+  }
+  const ruta = (cwd: string, f: string) => join(cwd, "src", "contenido", f);
+  const leerJson = <T>(r: string) => JSON.parse(readFileSync(r, "utf8")) as T;
+
+  /** Quita los textos de esos ids de las listas `textos` de todas las lecciones. */
+  function quitarDeLecciones(nodo: unknown, quitar: Set<string>): void {
+    if (Array.isArray(nodo)) {
+      for (const x of nodo) quitarDeLecciones(x, quitar);
+      return;
+    }
+    if (!nodo || typeof nodo !== "object") return;
+    const o = nodo as Record<string, unknown>;
+    if (Array.isArray(o.textos) && typeof o.id === "string")
+      o.textos = o.textos.filter((t) => !quitar.has(String(t)));
+    for (const v of Object.values(o)) quitarDeLecciones(v, quitar);
+  }
+
+  /** Una copia del contenido sin los capítulos de esos géneros (ni en textos ni en lecciones). */
+  function sinGeneros(...generos: string[]): string {
+    const cwd = copia();
+    const textos = leerJson<TextoJson[]>(ruta(cwd, "textos.json"));
+    const fuera = textos.filter((t) => t.uso === "capitulo" && generos.includes(String(t.genero)));
+    expect(fuera.length, `control: hay capítulos de ${generos.join(", ")}`).toBe(generos.length);
+    const ids = new Set(fuera.map((t) => t.id));
+    writeFileSync(ruta(cwd, "textos.json"), JSON.stringify(textos.filter((t) => !ids.has(t.id))));
+    const curso = leerJson<unknown>(ruta(cwd, "curso.json"));
+    quitarDeLecciones(curso, ids);
+    writeFileSync(ruta(cwd, "curso.json"), JSON.stringify(curso));
+    return cwd;
+  }
+
+  const falta = (g: string) => new RegExp(`falta un cap[ií]tulo de ${g}`, "i");
+
+  it("el contenido real termina bien y nombra los 3 capítulos 1", () => {
+    const r = correr();
+    expect(r.status, `${r.stdout}\n${r.stderr}`).toBe(0);
+    for (const id of ["cap1-misterio", "cap1-aventura", "cap1-ciencia-ficcion"])
+      expect(r.stdout).toContain(id);
+    expect(r.stderr).not.toMatch(/falta un cap/i);
+  });
+
+  for (const g of GENEROS)
+    it(`sin el capítulo de ${g}: falla con «falta un capítulo de ${g}»`, () => {
+      const r = correrEn(sinGeneros(g));
+      const salida = `${r.stdout}\n${r.stderr}`;
+      expect(r.status, salida).not.toBe(0);
+      expect(r.status, "terminó por una señal").not.toBeNull();
+      expect(r.stderr, salida).toMatch(falta(g));
+      for (const otro of GENEROS.filter((x) => x !== g))
+        expect(r.stderr, `${otro} sí tiene capítulo`).not.toMatch(falta(otro));
+      expect(r.stderr, "sin trazas de pila").not.toMatch(/^\s+at\s/m);
+    });
+
+  it("sin dos géneros: un mensaje por cada uno que falta", () => {
+    const r = correrEn(sinGeneros("aventura", "ciencia_ficcion"));
+    expect(r.status).not.toBe(0);
+    expect(r.stderr).toMatch(falta("aventura"));
+    expect(r.stderr).toMatch(falta("ciencia_ficcion"));
+    expect(r.stderr).not.toMatch(falta("misterio"));
+  });
+
+  it("un capítulo que cambia de género deja a otro sin el suyo: falla", () => {
+    const cwd = copia();
+    const textos = leerJson<TextoJson[]>(ruta(cwd, "textos.json"));
+    const a = textos.find((t) => t.uso === "capitulo" && t.genero === "aventura");
+    expect(a, "control: hay capítulo de aventura").toBeDefined();
+    if (a) a.genero = "misterio";
+    writeFileSync(ruta(cwd, "textos.json"), JSON.stringify(textos));
+    const r = correrEn(cwd);
+    expect(r.status).not.toBe(0);
+    expect(r.stderr).toMatch(falta("aventura"));
+  });
+
+  it("con un archivo de textos como argumento no exige capítulos (solo valida ese archivo)", () => {
+    const r = conArchivo([capituloValido("solo-misterio", "misterio")]);
+    expect(r.status, `${r.stdout}\n${r.stderr}`).toBe(0);
+    expect(r.stderr).not.toMatch(/falta un cap/i);
+  });
+});
+
 // ---------- Bolt 019: cuestionario de hábitos ----------
 
 const CLAVES_HABITO = [

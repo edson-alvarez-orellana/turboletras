@@ -3,7 +3,7 @@
 - **UT:** UT-4 (Curso y comprensión)
 - **Fase:** 6 (Unidades 0 y 1)
 - **Lote:** B, Unidad 1 (rama `lote/B-unidad-1`), tercer Bolt de tres
-- **Estado:** Aprobado (2026-12-31, todas las recomendaciones)
+- **Estado:** Terminado (en la rama del lote; se publica con el lote B)
 - **Fecha de plan:** 2026-12-31
 - **Cierre:** *(pendiente)*
 
@@ -103,8 +103,12 @@ Casos borde: 320 px y 390 px, tema oscuro, sin conexión, CSP, modo temporal, fa
 
 ## Resultado *(se completa al cerrar)*
 
-- **Arnés (`npm run check:rapido`):** *(resultado)*
-- **Hallazgos del revisor:** *(bloqueantes / sugerencias)*
+- **Arnés (`npm run check:rapido`):** verde (2286 pruebas unitarias). Las pruebas de navegador (`e2e/capitulo-guiado.spec.ts`, con el ciclo completo sin conexión) se corren al cerrar el lote (D-42).
+- **Interpretación del criterio del validador:** pide «exactamente un capítulo 1 por género», pero como los capítulos no llevan número, el validador exige **al menos un capítulo por género** (así no chocará con los capítulos 2 del lote D). Que hoy haya exactamente uno lo comprueba una prueba unitaria.
+- **Hallazgos del revisor:** sin bloqueantes. Sugerencias aplicadas:
+  - «¡Terminaste la Unidad 1!» no aparece si no se pudo guardar (la ruta no avanzaría).
+  - Contenido: la pregunta 3 de Ciencia ficción ahora es de inferencia de verdad; la 4 de Misterio pregunta «a quién apunta la pista» (no «sospechar»); «la alarma general» pasó a «el timbre de la mañana»; las respuestas correctas cambian de posición y no son casi nunca la opción más larga.
+  - Para más adelante: que el validador compruebe que «Capítulo guiado» lista un capítulo de cada género (hoy lo cubre una prueba unitaria).
 - **Commit en la rama del lote:** *(hash)*
 - **Aprobación de Edson (lote):** *(fecha)*
 - **PR del lote:** *(enlace)*

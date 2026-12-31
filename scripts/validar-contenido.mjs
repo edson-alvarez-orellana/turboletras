@@ -122,6 +122,11 @@ for (const t of textos) {
     );
 }
 if (curso) {
+  const antes = errores.length;
+  // Cada género tiene su historia (Bolt 022): al menos un capítulo por género.
+  for (const g of GENEROS)
+    if (!textos.some((t) => t?.uso === "capitulo" && t?.genero === g))
+      errores.push(`capitulos: falta un capítulo de ${g}`);
   const porId = new Map(textos.map((t) => [t?.id, t]));
   const vistas = new Set();
   for (const u of Array.isArray(curso) ? curso : []) {
@@ -136,12 +141,7 @@ if (curso) {
       }
     }
   }
-  if (
-    !errores.some(
-      (e) => e.includes("curso.json") || e.includes("textos.json") || e.includes("como práctica"),
-    )
-  )
-    console.log(`curso: ${vistas.size} lecciones. Bien.`);
+  if (errores.length === antes) console.log(`curso: ${vistas.size} lecciones. Bien.`);
 }
 if (errores.length) {
   for (const e of errores) console.error(e);

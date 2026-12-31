@@ -15,9 +15,9 @@ Requisitos adicionales de los textos de test y del índice de dificultad: [plan-
 
 | Género | Capítulo 1 | Notas |
 |---|---|---|
-| Misterio | Escrito: «El reloj que no marcaba la hora» | ~150 palabras: **hay que ampliarlo a 300-600** |
-| Aventura | Pendiente | Mismo formato |
-| Ciencia ficción suave | Pendiente | Mismo formato |
+| Misterio | Escrito: «El reloj que no marcaba la hora» | Ampliado a 363 palabras (sección 7); la versión corta queda para «Probar el lector» |
+| Aventura | Escrito: «El mapa del río escondido» | 352 palabras (sección 7) |
+| Ciencia ficción suave | Escrito: «La planta que hablaba en colores» | 356 palabras (sección 7) |
 
 ## 3. Capítulo de ejemplo (Misterio, capítulo 1)
 
@@ -149,10 +149,96 @@ Los usan «Luciérnaga» (J-1.1) y «Encuentra tu renglón» (J-1.2), en este or
 4. *(Inferencia)* ¿Qué muestra el cuaderno que Inés le entregó a Rosa? Que Inés ya no quería leer los libros del bote · Que Inés había perdido un libro de la biblioteca · **Que leer la animó a escribir sus propias historias** · Que Inés quería ser maestra de dibujo en la escuela
 5. *(Idea principal)* ¿De qué trata sobre todo el texto? Cómo se repara y se pinta un bote viejo de madera · **Una maestra que lleva libros en bote y contagia la lectura** · Un pueblo donde todos salen a pescar los sábados · Una niña que aprende a nadar en un río ancho y lento
 
-## 7. Pendientes de contenido
+## 7. Capítulos 1 de la historia (Unidad 1, Bolt 022)
 
-1. Ampliar el capítulo 1 de Misterio a 300-600 palabras.
-2. Escribir el capítulo 1 de Aventura y de Ciencia ficción con el mismo formato.
+Los usa «Capítulo guiado» (J-1.4): primero el del género del perfil (Misterio con «Mezclar») y, si no se llega a la nota mínima, el de otro género. El de Misterio amplía el capítulo de ejemplo de la sección 3, que «Probar el lector» sigue usando en su versión corta. Pendientes de revisión de Edson (P-04) en el checkpoint 2 del lote B.
+
+### Misterio: «El reloj que no marcaba la hora» (363 palabras)
+
+> Mateo llegó al colegio con las zapatillas empapadas y una sola idea en la cabeza: el reloj de la plaza se había detenido otra vez. Pero esta vez era distinto. Las manecillas marcaban las 3:17, la misma hora en que, hacía exactamente un año, la biblioteca del barrio se había quedado sin su libro más antiguo.
+>
+> —No es casualidad —susurró Lucía, su mejor amiga, mientras sacaba una libreta con la tapa llena de estrellas—. Alguien quiere que lo notemos.
+>
+> En la libreta, Lucía tenía anotado todo lo que se sabía del robo. El libro era un atlas antiguo, con mapas dibujados a mano, que la bibliotecaria guardaba en una vitrina con llave. Esa tarde de lluvia, la vitrina apareció abierta y vacía, sin una sola marca en la cerradura. Nadie había visto entrar ni salir a ningún desconocido.
+>
+> Mateo recordaba bien aquella tarde. Había llovido igual que hoy, y el reloj de la plaza también se había quedado quieto durante unas horas. En ese momento nadie le dio importancia: un reloj tan viejo podía fallar cualquier día. Pero ahora la coincidencia era demasiado grande para no verla.
+>
+> Apenas sonó el timbre de salida, los dos cruzaron la plaza corriendo. Al pie del reloj, medio escondido entre las hojas mojadas, brillaba un sobre pequeño. No tenía remitente. Solo una frase escrita con tinta plateada: «Si buscas la respuesta, mira donde el tiempo termina».
+>
+> Mateo le dio vueltas al sobre. El papel era grueso y amarillento, como el de las páginas viejas.
+>
+> —¿Dónde termina el tiempo? —preguntó—. ¿En un cementerio? ¿En el último día del calendario?
+>
+> Lucía miró hacia arriba. El reloj tenía, en la parte de atrás de la torre, una puertita de madera que nadie usaba desde hacía años. Don Ernesto, el relojero del barrio, era el único que tenía la llave, y todos sabían que había trabajado en la biblioteca cuando era joven.
+>
+> —Quizá no sea un lugar —dijo ella despacio—. Quizá sea una persona: la que se encarga de que el tiempo no se detenga.
+>
+> Mateo y Lucía se miraron. Arriba, el reloj dio un chasquido, como si respirara, y por un segundo la manecilla larga tembló sin llegar a moverse.
+
+1. *(Literal)* ¿Qué hora marcaban las manecillas del reloj de la plaza? 3:07 · **3:17** · 7:13 · 1:37
+2. *(Literal)* ¿Qué libro había desaparecido de la biblioteca? Un diccionario con tapas de cuero · Un libro de relojes escrito por don Ernesto · Un cuaderno de cuentos de la bibliotecaria · **Un atlas antiguo con mapas dibujados a mano**
+3. *(Inferencia)* ¿Por qué Lucía dice que «no es casualidad»? Porque Mateo llegó con las zapatillas mojadas · Porque el sobre no tenía remitente ni dirección · **Porque el reloj se detuvo a la hora del robo del libro** · Porque el reloj de la plaza se detiene casi todas las semanas
+4. *(Inferencia)* Al final del capítulo, ¿a quién cree Lucía que apunta la pista del sobre? **En don Ernesto, el relojero del barrio** · En la bibliotecaria, que guardaba la llave de la vitrina · En Mateo, que encontró el sobre debajo de las hojas mojadas · En un desconocido que entró a la biblioteca con la lluvia
+5. *(Idea principal)* ¿De qué trata sobre todo este capítulo? Un niño que llega tarde al colegio por culpa de una lluvia fuerte · Una niña que colecciona libretas con estrellas en la tapa · Un relojero que enseña a arreglar relojes antiguos en la plaza · **Dos amigos que encuentran una pista del libro robado**
+
+### Aventura: «El mapa del río escondido» (352 palabras)
+
+> El día que se mudaron a la casa del abuelo, Sofía encontró el mapa dentro de un tarro de galletas vacío, en lo alto de un ropero. Estaba dibujado con lápiz sobre una hoja de cuaderno y mostraba el pueblo, el cerro de atrás y una línea azul que bajaba entre los árboles hasta un círculo marcado con una equis.
+>
+> —Ese río no existe —dijo su hermano Joaquín, que tenía doce años y creía saberlo todo—. Por el cerro no pasa ningún río. Lo dibujó alguien que quería jugar.
+>
+> Pero Sofía notó algo en una esquina del papel: unas iniciales, «R. M.», y una fecha de hacía cincuenta años. Las iniciales de su abuelo eran justamente esas. Esa noche, mientras cenaban, le mostró el mapa. El abuelo se quedó callado un rato largo y después sonrió como si recordara un chiste antiguo.
+>
+> —Lo hice a tu edad —contó—. El río existe, pero solo corre unas semanas al año, cuando termina la temporada de lluvias. El resto del tiempo es un camino de piedras secas. Con mi mejor amigo lo seguimos una vez hasta el final, y allí escondimos algo. Nunca volvimos a buscarlo.
+>
+> Les explicó que el agua bajaba con fuerza los primeros días y que después se calmaba. También les contó que, de niño, había esperado todo un año para ver otra vez el río, y que cuando por fin apareció, su amigo ya se había mudado a la ciudad. Desde entonces el mapa había quedado olvidado en el tarro.
+>
+> —¿Qué escondieron? —preguntó Joaquín, que de pronto había dejado de comer.
+>
+> —Si se los digo, deja de ser una aventura.
+>
+> Al día siguiente amaneció lloviendo, y siguió lloviendo tres días más. El cuarto día salió el sol. Sofía se asomó a la ventana de atrás y vio, entre los árboles del cerro, un brillo que se movía. No era un camino de piedras. Era agua, que bajaba ruidosa y oscura.
+>
+> Joaquín apareció a su lado con dos mochilas, una cuerda y una linterna.
+>
+> —El abuelo dijo que el río dura pocas semanas —dijo—. Si vamos a ir, tiene que ser ahora.
+
+1. *(Literal)* ¿Dónde encontró Sofía el mapa? Debajo de su cama, dentro de una caja de zapatos vieja · En el bolsillo de una chaqueta del abuelo · En un libro de la biblioteca del pueblo · **Dentro de un tarro de galletas, arriba de un ropero**
+2. *(Literal)* Según el abuelo, ¿cuándo corre el río? Solo en las noches de luna llena · Todo el año, pero escondido bajo tierra · **Unas semanas, al terminar las lluvias** · Únicamente en los inviernos muy fríos
+3. *(Inferencia)* ¿Cómo supo Sofía que el mapa podía ser de su abuelo? **Porque tenía sus iniciales y una fecha de su niñez** · Porque estaba escrito con su letra de hoy · Porque el abuelo ya les había hablado de ese mapa antes · Porque Joaquín reconoció el dibujo del cerro
+4. *(Inferencia)* ¿Qué muestra que Joaquín cambió de opinión sobre el mapa? Que se rio del abuelo durante la cena · **Que dejó de comer y luego preparó mochilas y una cuerda** · Que guardó el mapa otra vez en el tarro de galletas · Que le dijo a Sofía que el río no existía
+5. *(Idea principal)* ¿De qué trata sobre todo este capítulo? Una familia que se muda al campo por culpa de unas lluvias fuertes · Una familia que se muda por culpa de las lluvias fuertes · **Dos hermanos que se preparan para seguir un viejo mapa del abuelo** · Un niño que sabe todo sobre los ríos de su pueblo
+
+### Ciencia ficción suave: «La planta que hablaba en colores» (358 palabras)
+
+> En la estación Orilla, a doscientos metros bajo el mar, las plantas eran más importantes que las personas. Producían el aire que respiraban las cuarenta familias que vivían allí, y cada niño tenía una a su cargo desde los diez años. A Nadia le tocó una planta de hojas anchas, con una etiqueta que decía solo «Muestra 7».
+>
+> La primera semana no pasó nada raro. Nadia la regaba, medía la luz y anotaba todo en su tableta, como le había enseñado su madre, que era la bióloga de la estación. Pero el octavo día, al acercarse, vio que las hojas cambiaban de color: pasaban del verde a un azul pálido y volvían al verde, despacio, como si respiraran.
+>
+> Al día siguiente pasó otra vez, y Nadia empezó a anotar los cambios. Descubrió que no eran al azar. Cuando la luz de la sala bajaba, las hojas se ponían amarillas. Cuando alguien entraba hablando fuerte, se volvían rojizas. Y cuando ella se sentaba en silencio a su lado, aparecía siempre el mismo azul.
+>
+> Le mostró los datos a su madre, que los revisó con atención. Le dijo que las plantas de la estación venían de un laboratorio de la superficie y que algunas habían sido modificadas para resistir la falta de sol. Ninguna, que ella supiera, cambiaba de color. Le pidió a Nadia que siguiera anotando todo, con la hora exacta de cada cambio.
+>
+> —Las plantas no hablan —le dijo su amigo Teo, mirando la tableta con desconfianza—. Reaccionan, nada más. Como cuando se cierran con el frío.
+>
+> —Entonces explícame esto —respondió Nadia, y le mostró la última página de sus notas.
+>
+> Esa mañana, antes de que sonara el timbre de la mañana, la planta se había puesto de un violeta intenso que nunca había mostrado. Diez minutos después, los sensores de la estación detectaron una pequeña fuga de aire en el pasillo norte, justo al lado de la sala de plantas. La reparación fue rápida y nadie salió herido.
+>
+> Teo se quedó callado. Nadia volvió a mirar la Muestra 7, que otra vez estaba de un verde tranquilo.
+>
+> —No solo reacciona —dijo en voz baja—. Nos estaba avisando.
+
+1. *(Literal)* ¿Dónde está la estación Orilla? En la Luna, cerca de un cráter · En una isla en medio del océano · En lo alto de una montaña nevada · **A doscientos metros bajo el mar**
+2. *(Literal)* ¿De qué color se ponía la planta cuando Nadia se sentaba en silencio? Rojizo · Amarillo · **Azul** · Violeta
+3. *(Inferencia)* ¿Qué pasaría en la estación si las plantas se secaran? **Faltaría aire para respirar** · Los pasillos quedarían a oscuras · Los niños no tendrían tareas · El agua del mar entraría sola
+4. *(Inferencia)* ¿Por qué Teo se quedó callado al final? Porque estaba enojado con Nadia por la tableta · Porque la fuga de aire lo había asustado mucho · **Porque el violeta antes de la fuga lo hizo dudar** · Porque no entendía las notas que leía Nadia
+5. *(Idea principal)* ¿De qué trata sobre todo este capítulo? Una estación bajo el mar que sufre una fuga de aire en el pasillo norte · **Una niña que descubre que su planta se comunica con colores** · Un niño que no cree en nada de lo que le dicen · Cómo se cuida una planta de hojas anchas sin luz solar
+
+## 8. Pendientes de contenido
+
+1. ~~Ampliar el capítulo 1 de Misterio~~ y ~~escribir los capítulos 1 de Aventura y Ciencia ficción~~: hechos en el Bolt 022 (sección 7).
+2. Escribir los capítulos 2 en adelante (Unidades 2 y 3).
 3. Escribir el texto del test final, equivalente al inicial (sección 4), cuando se haga la Unidad 8.
 4. Escribir los capítulos y preguntas de las unidades 1 a 8 (los textos de práctica de la Unidad 1 están en la sección 6).
 5. Conservar los párrafos y diálogos en el texto al cargarlo en el lector (el prototipo los aplanaba).

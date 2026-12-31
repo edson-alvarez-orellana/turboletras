@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router";
 import { useDatos } from "../../app/DatosContexto";
-import type { Leccion } from "../../contenido/curso";
+import { CURSO, type Leccion } from "../../contenido/curso";
 import { buscarTexto, type TextoCurso } from "../../contenido/textos";
+import { capitulosEnOrden, NOMBRE_GENERO } from "../../curso/capitulos";
 import { aprobada, INTENTOS_PARA_AYUDA, NOTA_MINIMA_PCT, textoDelIntento } from "../../curso/nota";
 import { Boton } from "../../diseno/Boton";
 import { CuadroConfirmacion } from "../../diseno/CuadroConfirmacion";
@@ -25,7 +26,21 @@ const PROPIO: Record<string, { explicacion: string; conRitmo: boolean }> = {
       "Vas a seguir el punto rojo. Toca Siguiente (o Espacio, o la flecha derecha) cuando termines de leer cada grupo. No es una carrera: lo que importa es un ritmo parejo y entender.",
     conRitmo: true,
   },
+  "u1-l4": {
+    explicacion:
+      "Vas a leer con el punto rojo, igual que en Luciérnaga, el primer capítulo de una historia. Al final hay 5 preguntas.",
+    conRitmo: false,
+  },
 };
+
+/** Lo que dice Safy al terminar cada unidad (Bolt 022). */
+const FIN_DE_UNIDAD: Record<number, string> = {
+  1: "Ya sabes seguir una guía. En la Unidad 2 vas a dejar de volver atrás sin necesidad.",
+};
+
+/** La unidad de la lección, si es la última de su unidad. */
+const unidadQueTermina = (id: string) =>
+  CURSO.find((u) => u.lecciones[u.lecciones.length - 1]?.id === id)?.numero ?? null;
 
 const RITMO: Record<Regularidad, { titulo: string; frase: string }> = {
   parejo: { titulo: "Tu ritmo fue parejo.", frase: "¡Así se lee con guía!" },
@@ -45,12 +60,16 @@ type Final = {
   ritmo: Regularidad | null;
   ayuda: boolean;
   fallo: boolean;
+  /** Número de la unidad que se acaba de terminar, si es el caso. */
+  unidad: number | null;
 };
 
 /**
- * Lección de lectura guiada (J-1.1; Bolt 020): explicación, lectura con el punto rojo, mini test y
- * resultado con la nota mínima (D-43). Si no se alcanza, se repite con el texto siguiente; desde el
- * segundo fallo se suma una ayuda. Una lección completada nunca vuelve atrás.
+ * Lección de lectura guiada (J-1.1 y J-1.4; Bolts 020 y 022): explicación, lectura con el punto
+ * rojo, mini test y resultado con la nota mínima (D-43). Si no se alcanza, se repite con el texto
+ * siguiente; desde el segundo fallo se suma una ayuda. Una lección completada nunca vuelve atrás.
+ * En «Capítulo guiado» los textos son los capítulos 1, primero el del género del perfil; al
+ * aprobar por primera vez la última lección de una unidad, se celebra el fin de la unidad.
  */
 export function LeccionLectura({ leccion }: { leccion: Leccion }) {
   const titulo = useRef<HTMLHeadingElement>(null);
@@ -89,10 +108,24 @@ export function LeccionLectura({ leccion }: { leccion: Leccion }) {
     };
   }, [activo, repositorio, leccion.id]);
 
+  // Los capítulos de la historia van primero en el género del perfil (Bolt 022); al fallar, otro.
+  const lista = (leccion.textos ?? []).map(buscarTexto);
+  const esCapitulo = lista.length > 0 && lista.every((t) => t.uso === "capitulo");
+  const enOrden = esCapitulo
+    ? capitulosEnOrden(activo?.genero_preferido ?? "mezclar", lista).map((t) => t.id)
+    : lista.map((t) => t.id);
   const texto: TextoCurso | null =
-    intentos === null || !leccion.textos?.length
+    intentos === null || enOrden.length === 0
       ? null
-      : buscarTexto(textoDelIntento(leccion.textos, intentos));
+      : buscarTexto(textoDelIntento(enOrden, intentos));
+  const siguiente =
+    intentos === null || enOrden.length === 0
+      ? null
+      : buscarTexto(textoDelIntento(enOrden, intentos + 1));
+  const otroTexto =
+    esCapitulo && siguiente?.genero
+      ? `Vamos con otra historia: ${NOMBRE_GENERO[siguiente.genero]}.`
+      : "Vamos con otro texto.";
 
   const terminarLectura = useCallback((l: LecturaGuiada) => {
     setLectura(l);
@@ -147,7 +180,15 @@ export function LeccionLectura({ leccion }: { leccion: Leccion }) {
     }
     if (aprobo) setCompletada(true);
     else setFallosVisita((n) => n + 1);
-    setFinal({ resultado, aprobo, ritmo, ayuda: fallidos >= INTENTOS_PARA_AYUDA, fallo });
+    setFinal({
+      resultado,
+      aprobo,
+      ritmo,
+      ayuda: fallidos >= INTENTOS_PARA_AYUDA,
+      fallo,
+      // Si no se pudo guardar, la ruta no avanza: no se celebra el fin de la unidad.
+      unidad: aprobo && !completada && !fallo ? unidadQueTermina(leccion.id) : null,
+    });
     setEtapa("resultados");
   };
 
@@ -170,11 +211,17 @@ export function LeccionLectura({ leccion }: { leccion: Leccion }) {
             {leccion.titulo}
           </h2>
           <p>{propio.explicacion}</p>
-          {texto && (
-            <p>
-              Vas a leer: <strong>{texto.titulo}</strong>
-            </p>
-          )}
+          {texto &&
+            (esCapitulo && texto.genero ? (
+              <p>
+                Capítulo 1 de tu historia de <strong>{NOMBRE_GENERO[texto.genero]}</strong>:{" "}
+                <em>{texto.titulo}</em>
+              </p>
+            ) : (
+              <p>
+                Vas a leer: <strong>{texto.titulo}</strong>
+              </p>
+            ))}
           <Boton onClick={() => setEtapa("lectura")} disabled={!texto}>
             Empezar a leer
           </Boton>
@@ -209,9 +256,18 @@ export function LeccionLectura({ leccion }: { leccion: Leccion }) {
           <Safy pose={final.aprobo ? "celebrando" : "pensando"} tamano={90} />
           <Resultados
             resultado={final.resultado}
-            titulo={final.aprobo ? "¡Lección completada!" : "Esta vez no llegaste"}
+            titulo={
+              !final.aprobo
+                ? "Esta vez no llegaste"
+                : final.unidad !== null
+                  ? `¡Terminaste la Unidad ${final.unidad}!`
+                  : "¡Lección completada!"
+            }
             extra={
               <>
+                {final.unidad !== null && FIN_DE_UNIDAD[final.unidad] && (
+                  <p>{FIN_DE_UNIDAD[final.unidad]}</p>
+                )}
                 {final.ritmo && (
                   <>
                     <p>{RITMO[final.ritmo].titulo}</p>
@@ -221,8 +277,8 @@ export function LeccionLectura({ leccion }: { leccion: Leccion }) {
                 {!final.aprobo && (
                   <p className={evaluacion.nota}>
                     {final.resultado.fiable
-                      ? `Necesitas ${Math.ceil((NOTA_MINIMA_PCT / 100) * final.resultado.preguntas)} de ${final.resultado.preguntas} para completar la lección. Vamos con otro texto.`
-                      : "Vamos con otro texto."}
+                      ? `Necesitas ${Math.ceil((NOTA_MINIMA_PCT / 100) * final.resultado.preguntas)} de ${final.resultado.preguntas} para completar la lección. ${otroTexto}`
+                      : otroTexto}
                   </p>
                 )}
                 {!final.aprobo && final.ayuda && (

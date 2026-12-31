@@ -81,9 +81,14 @@ describe("CURSO (contenido estático)", () => {
     ]);
     expect(u1?.lecciones[0]?.textos).toEqual(practica);
     expect(u1?.lecciones[1]?.textos).toEqual(practica);
-    // «Dedo y lápiz» no lee textos; «Capítulo guiado» recibe los suyos en el Bolt 022.
+    // «Dedo y lápiz» no lee textos. Bolt 022: «Capítulo guiado» lee los capítulos 1 de los tres
+    // géneros (el orden en que se ofrecen lo da capitulosEnOrden, no esta lista).
     expect(u1?.lecciones[2]?.textos ?? []).toEqual([]);
-    expect(u1?.lecciones[3]?.textos ?? []).toEqual([]);
+    expect(u1?.lecciones[3]?.textos).toEqual([
+      "cap1-misterio",
+      "cap1-aventura",
+      "cap1-ciencia-ficcion",
+    ]);
   });
 
   it("la Unidad 2 es «Adiós a las regresiones» y todavía no tiene lecciones (franja «Llega pronto»)", () => {
@@ -208,6 +213,43 @@ describe("estadoDeLaRuta con el CURSO real", () => {
       "u0-l3:bloqueada",
       ...U1_BLOQUEADA,
     ]);
+  });
+
+  it("Bolt 022: «Dedo y lápiz» hecha deja «Capítulo guiado» como actual; en curso (falló) sigue actual", () => {
+    const base = [fila("u0-l1"), fila("u0-l2"), fila("u0-l3"), fila("u1-l1"), fila("u1-l2")];
+    expect(estados(estadoDeLaRuta(CURSO, [...base, fila("u1-l3")])).slice(3)).toEqual([
+      "u1-l1:hecha",
+      "u1-l2:hecha",
+      "u1-l3:hecha",
+      "u1-l4:actual",
+    ]);
+    const r = estadoDeLaRuta(CURSO, [
+      ...base,
+      fila("u1-l3"),
+      fila("u1-l4", "en_curso", { intentos: 3, mejor_comprension: 40 }),
+    ]);
+    expect(estados(r).slice(3)).toEqual([
+      "u1-l1:hecha",
+      "u1-l2:hecha",
+      "u1-l3:hecha",
+      "u1-l4:actual",
+    ]);
+  });
+
+  it("Bolt 022: «Capítulo guiado» es la última lección de la Unidad 1 y, hecha, la unidad queda completa", () => {
+    const u1 = CURSO.find((u) => u.numero === 1);
+    expect(u1?.lecciones.at(-1)?.id).toBe("u1-l4");
+    const r = estadoDeLaRuta(
+      CURSO,
+      ["u0-l1", "u0-l2", "u0-l3", "u1-l1", "u1-l2", "u1-l3", "u1-l4"].map((id) => fila(id)),
+    );
+    expect(estados(r).slice(3)).toEqual([
+      "u1-l1:hecha",
+      "u1-l2:hecha",
+      "u1-l3:hecha",
+      "u1-l4:hecha",
+    ]);
+    expect(r.some((n) => n.estado === "actual")).toBe(false);
   });
 
   it("todo el curso hecho: ninguna actual", () => {
