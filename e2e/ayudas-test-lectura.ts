@@ -43,6 +43,7 @@
 import { expect, type Locator, type Page } from "@playwright/test";
 import { TEST_INICIAL } from "../src/contenido/textos";
 import { calcularResultado } from "../src/motor/resultado";
+import { esperarListo } from "./ayudas-lector";
 import { boton, botonEmpezar, botonPausa, botonSeguir, textoLector } from "./ayudas-lectura";
 import { accion, crearConLaInterfaz } from "./ayudas-perfiles";
 import { congelarReloj } from "./ayudas-resultados";
@@ -116,6 +117,26 @@ export async function empezarTest(page: Page) {
   await expect(textoLector(page)).toBeVisible();
   await expect(page.getByTestId("renglon").first()).toBeVisible();
   await expect(botonTermine(page)).toBeVisible();
+}
+
+/**
+ * Espera a que el texto del test quede en su tamaño final antes de medir renglones. TestLectura
+ * calcula la letra de forma asíncrona (`document.fonts.load` de Literata, luego `fonts.ready`, luego
+ * mide y fija el tamaño); medir antes ve el tamaño inicial y los renglones se desbordan. Primero
+ * espera la misma carga de Literata que pide la pantalla y después que el tamaño quede estable
+ * (`esperarListo`). No usa temporizadores de la página, así que sirve con el reloj simulado pausado.
+ */
+export async function esperarTestListo(page: Page) {
+  await expect(textoLector(page)).toBeVisible();
+  await page.evaluate(async () => {
+    await document.fonts.load('1em "Literata"');
+    await document.fonts.ready;
+  });
+  expect(
+    await page.evaluate(() => document.fonts.check('1em "Literata"')),
+    "Literata no quedó cargada",
+  ).toBe(true);
+  await esperarListo(page);
 }
 
 /**

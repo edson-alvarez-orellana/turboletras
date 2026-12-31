@@ -83,6 +83,7 @@ import {
   enPausa,
   esperadoDelTest,
   esperarExplicacion,
+  esperarTestListo,
   fechaComoSeMuestra,
   irAlPunto,
   leerTestEn,
@@ -242,6 +243,7 @@ test.describe("Historia 1: la lectura", () => {
     await crearEIrAlTest(page);
     await empezarTest(page);
     await expect(main(page)).toContainText(TEST_INICIAL.titulo);
+    await esperarTestListo(page);
     const l = await leer(page);
     expect(l.renglones.join(" ")).toBe(TEST_INICIAL.parrafos.join(" "));
     expect(l.familia).toMatch(/Literata/);
@@ -285,6 +287,7 @@ test.describe("Historia 1: la lectura", () => {
       await actualizarPerfil(page, id, { tamano_letra: tamano });
       await abrirTestDesdeLaRuta(page);
       await empezarTest(page);
+      await esperarTestListo(page);
       const l = await leer(page);
       expect(l.renglones.join(" "), tamano).toBe(TEST_INICIAL.parrafos.join(" "));
       expect(l.partidos, tamano).toEqual([]);
@@ -1054,6 +1057,7 @@ test.describe("modo temporal, sin conexión, CSP y sin rojo", () => {
       await mateoEnElTest(page);
       await congelarReloj(page);
       await empezarTest(page);
+      await esperarTestListo(page);
       const l = await leer(page);
       expect(l.desbordados).toEqual([]);
       expect(l.partidos).toEqual([]);

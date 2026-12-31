@@ -3,7 +3,7 @@
 - **UT:** UT-4 (Curso y comprensión)
 - **Fase:** 6 (Unidades 0 y 1)
 - **Lote:** A, Unidad 0 (rama `lote/A-unidad-0`), segundo Bolt de tres
-- **Estado:** Terminado (en la rama del lote; se publica con el lote A)
+- **Estado:** Cerrado (publicado con el lote A el 2026-12-31)
 - **Fecha de plan:** 2026-12-31
 - **Cierre:** *(pendiente)*
 
@@ -172,6 +172,7 @@ Casos borde: tiempo casi cero (tocar «Terminé» al instante); recargar a mitad
   - Las preguntas del test se reescribieron con opciones de largo parejo, un distractor que el enunciado no descarta, la pregunta 4 de inferencia de verdad y la idea principal sin repetir el título.
 - **Decidido en el checkpoint 2 (2026-12-31):** una lectura de más de 1500 PPM es no fiable con cualquier comprensión (`PPM_MAXIMA_FIABLE`), con su propia nota: «Fue tan rápido que no podemos medirlo bien. Lee a tu ritmo de siempre.» Vale también para «Probar el lector». El texto y las preguntas del test quedan aprobados (P-04).
 - **Para más adelante:** extraer la composición y el escalado de renglones que hoy comparten el test y «Probar el lector».
+- **Defecto conocido, para el lote B:** el test no reescala la letra si se gira el teléfono o cambia el ancho de la ventana durante la lectura (le falta el ResizeObserver que sí tiene «Probar el lector»). Lo encontró @QA al cerrar el lote A.
 - **Commit en la rama del lote:** dc9332b (más cecd562, del cierre del lote)
 - **Aprobación de Edson (lote):** 2026-12-31
-- **PR del lote:** *(enlace)*
+- **PR del lote:** https://github.com/edson-alvarez-orellana/turboletras/pull/13

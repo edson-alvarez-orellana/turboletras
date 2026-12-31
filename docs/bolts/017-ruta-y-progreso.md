@@ -3,7 +3,7 @@
 - **UT:** UT-4 (Curso y comprensión)
 - **Fase:** 6 (Unidades 0 y 1)
 - **Lote:** A, Unidad 0 (rama `lote/A-unidad-0`), primer Bolt de tres
-- **Estado:** Terminado (en la rama del lote; se publica con el lote A)
+- **Estado:** Cerrado (publicado con el lote A el 2026-12-31)
 - **Fecha de plan:** 2026-12-31
 - **Cierre:** *(pendiente)*
 
@@ -150,4 +150,4 @@ Casos borde: perfil borrado en otra pestaña mientras se ve la ruta; base que fa
   - El validador de contenido ya no trata la estructura del curso como si fuera un texto.
 - **Commit en la rama del lote:** 31880f4 (más cecd562, del cierre del lote)
 - **Aprobación de Edson (lote):** 2026-12-31
-- **PR del lote:** *(enlace)*
+- **PR del lote:** https://github.com/edson-alvarez-orellana/turboletras/pull/13
