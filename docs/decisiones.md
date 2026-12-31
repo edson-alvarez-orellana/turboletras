@@ -242,7 +242,7 @@ El análisis completo de esas opciones se conserva en [referencia/plan-b-nube.md
 | P-08 | **Nota mínima de comprensión** para completar una lección (valor del umbral) y cuántos intentos fallidos se permiten antes de ofrecer ayuda o un texto más fácil. Puede variar por unidad | Antes de la fase 6 (UT-4, curso y comprensión) | Edson, con propuesta de Claude |
 | P-02 | ~~Nombre de la mascota~~ **Resuelto el 2026-12-12:** **Safy** (D-37) | — | — |
 | P-03 | Redacción del aviso de privacidad breve | Antes del piloto | Claude propone, Edson aprueba |
-| P-04 | Revisión de los textos y preguntas escritos por Claude | Durante la fase 6 | Edson |
+| P-04 | Revisión de los textos y preguntas escritos por Claude. **Unidad 0 aprobada el 2026-12-31** (checkpoint 2 del lote A): el texto del test inicial con sus preguntas y las 9 preguntas de hábitos quedan como están en [contenido.md](contenido.md), secciones 4 y 5. Sigue abierto para los textos de las unidades siguientes | Durante la fase 6 | Edson |
 | P-05 | ¿Hace falta **fusionar** progresos de dos dispositivos, además de reemplazar o guardar copia? Decidir según el piloto | Después del piloto | Edson |
 
 ---

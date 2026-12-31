@@ -216,7 +216,7 @@ Almacenamiento: **IndexedDB** con **Dexie**. Convenciones: nombres en español, 
 | `con_guia` | booleano | |
 | `ppm_configurada` | entero | solo en modo automático; **no cuenta como medición** |
 | `es_test` | booleano | `true` en test inicial y final |
-| `fiable` | booleano | `false` si la lectura fue superficial (ver 6.1) |
+| `fiable` | booleano | `false` si la lectura fue demasiado rápida o superficial (ver 6.1) |
 | `creado_en` | fecha-hora | |
 
 **`respuestas`**: `id`, `sesion_id`, `pregunta_id`, `opcion_elegida`, `correcta`.
@@ -315,7 +315,7 @@ Al abrir la base, la versión y las tablas se leen primero con la API nativa de 
 - `PPM efectiva = PPM × comprension_pct / 100`
 - Solo se calculan PPM válidas en **modo manual o libre**. En automático, la velocidad es la configurada y se guarda aparte como `ppm_configurada`.
 - El tiempo no incluye las pausas.
-- Lectura superficial: si `PPM > 600` con `comprension_pct < 60`, la sesión se marca como `fiable = false` y no suma a mejores marcas.
+- Lectura no fiable: si `PPM > 1500` (con cualquier comprensión: no se puede medir bien) o si `PPM > 600` con `comprension_pct < 60` (lectura superficial), la sesión se marca como `fiable = false` y no suma a mejores marcas. La nota que ve el alumno cambia según el caso. El tope de 1500 lo aprobó Edson en el checkpoint 2 del lote A (2026-12-31).
 
 ### 6.2 Progresión
 - Una lección se desbloquea al completar la anterior.

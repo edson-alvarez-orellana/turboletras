@@ -1,6 +1,7 @@
 // @QA Bolt 018, historia 2: `calcularResultado` en modo «libre» (lectura sin guía del test de
 // lectura). Se mide como manual: ppm y ppmEfectiva calculadas, ppmConfigurada null, la misma regla
-// de lectura superficial. Escritas antes de implementar (D-31).
+// de lectura superficial. Escritas antes de implementar (D-31). Checkpoint 2 del lote A: también el
+// tope de 1500 PPM (no fiable con cualquier comprensión).
 import { describe, expect, it } from "vitest";
 import { calcularResultado, type ModoLectura } from "../motor/resultado";
 
@@ -79,6 +80,36 @@ describe("calcularResultado en modo libre", () => {
     expect(r.ppmEfectiva).toBeNull();
     expect(r.comprensionPct).toBe(40);
     expect(r.fiable).toBe(true);
+  });
+
+  it("tiempo casi cero (1 s) con 5 de 5: más de 1500 PPM, no es fiable aunque recuerde todo", () => {
+    const r = calcularResultado({
+      modo: "libre",
+      palabras: 372,
+      tiempoMs: 1_000,
+      aciertos: 5,
+      preguntas: 5,
+    });
+    expect(r.ppm).toBe(22_320);
+    expect(r.comprensionPct).toBe(100);
+    expect(r.fiable).toBe(false);
+  });
+
+  it("el tope de 1500 PPM también vale en libre: 1500 exactas con 100 % es fiable, 1501 no", () => {
+    const enUnMinuto = (palabras: number) =>
+      calcularResultado({ modo: "libre", palabras, tiempoMs: 60_000, aciertos: 5, preguntas: 5 });
+    expect(enUnMinuto(1500).fiable).toBe(true);
+    expect(enUnMinuto(1501).fiable).toBe(false);
+    // 372 palabras en 10 s = 2232 PPM: el test leído demasiado rápido.
+    expect(
+      calcularResultado({
+        modo: "libre",
+        palabras: 372,
+        tiempoMs: 10_000,
+        aciertos: 5,
+        preguntas: 5,
+      }).fiable,
+    ).toBe(false);
   });
 
   it("tiempo casi cero (1 s): PPM enorme, no se rompe, y con poca comprensión no es fiable", () => {

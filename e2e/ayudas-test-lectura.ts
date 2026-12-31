@@ -24,7 +24,8 @@
 //   «¿Salir? El test empieza de nuevo», el botón «Salir» (confirma) y «Seguir con el test» (cancela,
 //   con el foco inicial; Escape también cancela). Confirmar lleva a /inicio sin guardar nada.
 // - RESULTADOS: los del Bolt 016 (h2 «Tus resultados», «Comprensión a de 5», «PPM efectiva X»,
-//   «Velocidad Y PPM», «Tiempo m:ss», la nota superficial si no es fiable), con los números de
+//   «Velocidad Y PPM», «Tiempo m:ss», la nota si no es fiable: «Fue tan rápido…» con más de
+//   1500 PPM, si no la superficial; checkpoint 2 del lote A), con los números de
 //   calcularResultado en modo «libre» redondeados a entero. Un solo botón «Continuar», que lleva a
 //   /inicio. Sin «Leer otra vez» (el test no se repite).
 // - Si guardar falla: un role="alert" con «No pudimos guardar tu resultado» (más una frase clara,

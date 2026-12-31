@@ -7,6 +7,7 @@ import { Boton } from "../../diseno/Boton";
 import { Pantalla } from "../../diseno/Pantalla";
 import { useFocoEnTitulo } from "../../diseno/useFocoEnTitulo";
 import { formatoTiempo } from "../../motor/medidas";
+import { notaNoFiable } from "../../motor/resultado";
 import estilosE from "../lector/Evaluacion.module.css";
 
 /**
@@ -76,11 +77,7 @@ export function PuntoDePartida() {
             {s.ppm !== null && <li>Velocidad {Math.round(s.ppm)} PPM</li>}
             <li>Tiempo {formatoTiempo(s.tiempo_ms)}</li>
           </ul>
-          {!s.fiable && (
-            <p className={estilosE.nota}>
-              Leíste muy rápido para lo que recordaste. Prueba un poco más despacio.
-            </p>
-          )}
+          {!s.fiable && <p className={estilosE.nota}>{notaNoFiable(s.ppm)}</p>}
         </>
       )}
       {s === null && <p>Ya hiciste este test.</p>}

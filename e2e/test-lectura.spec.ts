@@ -14,6 +14,9 @@
 // - Con la lección hecha pero sin sesión de test guardada, «Tu punto de partida» se muestra sin
 //   números y sin ofrecer repetir.
 // - La fecha de «Tu punto de partida» va como «3 de enero de 2027» (día, mes en letras y año).
+// - Checkpoint 2 del lote A: más de 1500 PPM no es fiable con cualquier comprensión y lleva la nota
+//   «Fue tan rápido…» (en los resultados y en «Tu punto de partida»); entre 600 y 1500 PPM sigue la
+//   regla de lectura superficial.
 import { type Browser, expect, type Page, test } from "@playwright/test";
 import {
   abrirImportar,
@@ -44,7 +47,12 @@ import {
 } from "./ayudas-perfiles";
 import { cuotaLlena, simularCuotaLlena } from "./ayudas-recuperacion";
 import { entrarComo, leerDescarga, simularCompartir } from "./ayudas-respaldo";
-import { conColorEnPantalla, congelarReloj, NOTA_SUPERFICIAL } from "./ayudas-resultados";
+import {
+  conColorEnPantalla,
+  congelarReloj,
+  NOTA_DEMASIADO_RAPIDO,
+  NOTA_SUPERFICIAL,
+} from "./ayudas-resultados";
 import {
   esperarRuta,
   idSembrado,
@@ -585,6 +593,7 @@ test.describe("Historia 2: resultados y lo que se guarda", () => {
     await verNumeros(page, 74_000, 4);
     await nuncaVelocidadSola(page, "resultados");
     await expect(main(page)).not.toContainText(NOTA_SUPERFICIAL);
+    await expect(main(page)).not.toContainText(NOTA_DEMASIADO_RAPIDO);
     await expect(page.getByRole("button", { name: "Leer otra vez", exact: true })).toHaveCount(0);
     expect(await texto(page)).not.toMatch(TECNICO);
 
@@ -655,9 +664,12 @@ test.describe("Historia 2: resultados y lo que se guarda", () => {
     await page.clock.install();
     await mateoEnElTest(page);
     await hacerTest(page, 20_000, [true, true, false, false, false]);
-    expect(esperadoDelTest(20_000, 2).fiable).toBe(false);
+    const r = esperadoDelTest(20_000, 2);
+    expect(r.ppm as number).toBeLessThanOrEqual(1500);
+    expect(r.fiable).toBe(false);
     await verNumeros(page, 20_000, 2);
     await expect(main(page)).toContainText(NOTA_SUPERFICIAL);
+    await expect(main(page)).not.toContainText(NOTA_DEMASIADO_RAPIDO);
     await expect.poll(async () => (await tablasDeLectura(page)).sesiones.length).toBe(1);
     expect((await tablasDeLectura(page)).sesiones[0]).toMatchObject({
       fiable: false,
@@ -685,15 +697,51 @@ test.describe("Historia 2: resultados y lo que se guarda", () => {
     });
   });
 
-  test("tiempo casi cero (0,3 s): números enteros y finitos, nota superficial con poca comprensión", async ({
+  test("tiempo casi cero (0,3 s): números enteros y finitos, y la nota «Fue tan rápido…» (más de 1500 PPM), no la superficial", async ({
     page,
   }) => {
     await page.clock.install();
     await mateoEnElTest(page);
     await hacerTest(page, 300, [true, false, false, false, false]);
+    expect(esperadoDelTest(300, 1).ppm as number).toBeGreaterThan(1500);
     await verNumeros(page, 300, 1);
-    await expect(main(page)).toContainText(NOTA_SUPERFICIAL);
+    await expect(main(page)).toContainText(NOTA_DEMASIADO_RAPIDO);
+    await expect(main(page)).not.toContainText(NOTA_SUPERFICIAL);
     expect(await texto(page)).not.toMatch(TECNICO);
+  });
+
+  test("leído demasiado rápido (10 s, más de 1500 PPM) con 5 de 5: la nota «Fue tan rápido…», la sesión con fiable = false y la nota también en «Tu punto de partida»", async ({
+    page,
+  }) => {
+    await page.clock.install();
+    await mateoEnElTest(page);
+    const cinco = [true, true, true, true, true];
+    await hacerTest(page, 10_000, cinco);
+    const r = esperadoDelTest(10_000, 5);
+    expect(r.ppm as number).toBeGreaterThan(1500);
+    expect(r.comprensionPct).toBe(100);
+    expect(r.fiable).toBe(false);
+    await verNumeros(page, 10_000, 5);
+    await expect(main(page)).toContainText(NOTA_DEMASIADO_RAPIDO);
+    await expect(main(page)).not.toContainText(NOTA_SUPERFICIAL);
+    await nuncaVelocidadSola(page, "demasiado rápido");
+    expect(await texto(page)).not.toMatch(TECNICO);
+    await expect.poll(async () => (await tablasDeLectura(page)).sesiones.length).toBe(1);
+    expect((await tablasDeLectura(page)).sesiones[0]).toMatchObject({
+      fiable: false,
+      comprension_pct: 100,
+      modo: "libre",
+      es_test: true,
+    });
+    // La lección se completa igual (la nota mínima de comprensión no depende de la velocidad).
+    await accion(page, "Continuar").click();
+    await esperarRuta(page);
+    await esperarNodos(page, PRIMERA_HECHA);
+    await nodo(page, "Test de lectura", "hecha").click();
+    await expect(tituloPunto(page)).toBeVisible();
+    await verNumeros(page, 10_000, 5);
+    await expect(main(page)).toContainText(NOTA_DEMASIADO_RAPIDO);
+    await expect(main(page)).not.toContainText(NOTA_SUPERFICIAL);
   });
 
   test("si guardar falla (sin espacio): mensaje claro, los resultados igual se ven y el test sigue pendiente", async ({

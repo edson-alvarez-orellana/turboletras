@@ -8,6 +8,8 @@
 // Perfil (el plan no lo fija): se aceptan las dos.
 // Bolt 018: «¡Perfil creado!» ya no tiene «Continuar»; aquí se usa el enlace «Más tarde», que lleva
 // a la ruta como antes («Ir al punto de partida» abre el test).
+// Checkpoint 2 del lote A: más de 1500 PPM no es fiable con cualquier comprensión y lleva su propia
+// nota («Fue tan rápido…»); entre 600 y 1500 PPM sigue la regla de lectura superficial.
 import { expect, type Locator, type Page, test } from "@playwright/test";
 import { formatoTiempo } from "../src/motor/medidas";
 import { calcularResultado } from "../src/motor/resultado";
@@ -45,6 +47,7 @@ import {
   elegirAutomatico,
   entero,
   leerManualEn,
+  NOTA_DEMASIADO_RAPIDO,
   NOTA_SUPERFICIAL,
   opciones,
   PREGUNTAS_DE_PRUEBA,
@@ -283,6 +286,7 @@ test.describe("resultados", () => {
     expect(r.fiable).toBe(true);
     await expect(m).not.toContainText(NOTA_SUPERFICIAL);
     await expect(m).not.toContainText("Leíste muy rápido");
+    await expect(m).not.toContainText(NOTA_DEMASIADO_RAPIDO);
     // La PPM nunca sin la comprensión al lado: las dos se ven a la vez.
     const comprension = m.getByText(/Comprensión/).first();
     const ppmEfectiva = m.getByText(/PPM efectiva/).first();
@@ -330,6 +334,7 @@ test.describe("resultados", () => {
     await expect(m).not.toContainText("PPM efectiva");
     await expect(m).not.toContainText(/Velocidad\s*\d+\s*PPM/);
     await expect(m).not.toContainText(NOTA_SUPERFICIAL);
+    await expect(m).not.toContainText(NOTA_DEMASIADO_RAPIDO);
   });
 
   test("automático a 200 PPM (la velocidad por defecto) y sin aciertos: sin nota superficial", async ({
@@ -363,9 +368,11 @@ test.describe("nota de lectura superficial", () => {
       preguntas: TOTAL_PREGUNTAS,
     });
     expect(r.ppm as number).toBeGreaterThan(600);
+    expect(r.ppm as number).toBeLessThanOrEqual(1500);
     expect(r.fiable).toBe(false);
     const m = main(page);
     await expect(m).toContainText(NOTA_SUPERFICIAL);
+    await expect(m).not.toContainText(NOTA_DEMASIADO_RAPIDO);
     // La velocidad sigue junto a la comprensión.
     await expect(m).toContainText(patron("Comprensión", "2", "de", "5"));
     await expect(m).toContainText(
@@ -388,6 +395,42 @@ test.describe("nota de lectura superficial", () => {
     ).toBe(true);
     await expect(main(page)).toContainText(patron("Comprensión", "3", "de", "5"));
     await expect(main(page)).not.toContainText("Leíste muy rápido");
+    await expect(main(page)).not.toContainText(NOTA_DEMASIADO_RAPIDO);
+  });
+
+  test("manual demasiado rápido (5 s, más de 1500 PPM) y 5 de 5: aparece «Fue tan rápido…», no la superficial", async ({
+    page,
+  }) => {
+    await leerManual(page, 5_000);
+    await responderTodas(page, [true, true, true, true, true]);
+    const r = calcularResultado({
+      modo: "manual",
+      palabras: D.palabras,
+      tiempoMs: 5_000,
+      aciertos: 5,
+      preguntas: TOTAL_PREGUNTAS,
+    });
+    expect(r.ppm as number).toBeGreaterThan(1500);
+    expect(r.fiable).toBe(false);
+    const m = main(page);
+    await expect(m).toContainText(NOTA_DEMASIADO_RAPIDO);
+    await expect(m).not.toContainText(NOTA_SUPERFICIAL);
+    // La velocidad sigue junto a la comprensión.
+    await expect(m).toContainText(patron("Comprensión", "5", "de", "5"));
+    await expect(m).toContainText(
+      patron("PPM efectiva", entero(Math.round(r.ppmEfectiva as number))),
+    );
+    await expect(m).toContainText(patron("Velocidad", entero(Math.round(r.ppm as number)), "PPM"));
+  });
+
+  test("manual demasiado rápido (5 s) y 1 de 5: la nota es «Fue tan rápido…», no la superficial", async ({
+    page,
+  }) => {
+    await leerManual(page, 5_000);
+    await responderTodas(page, [true, false, false, false, false]);
+    await expect(main(page)).toContainText(patron("Comprensión", "1", "de", "5"));
+    await expect(main(page)).toContainText(NOTA_DEMASIADO_RAPIDO);
+    await expect(main(page)).not.toContainText(NOTA_SUPERFICIAL);
   });
 
   test("lectura normal (65 s) con 0 de 5: no aparece", async ({ page }) => {

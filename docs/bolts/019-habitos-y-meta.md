@@ -136,11 +136,11 @@ Casos borde: tocar «Guardar» dos veces seguidas; perfil borrado en otra pesta�
   - Después de guardar, el perfil en memoria se vuelve a leer.
   - El error del validador nombra la pregunta y el hábito.
   - Dos ajustes de redacción: «no perder el lugar» y «¿Lees todo al mismo ritmo…?».
-- **Para el checkpoint 2:** «Volver atrás sin necesidad» tiene dos preguntas, así que puede sumar el doble que los otros hábitos y sale más seguido. ¿Se deja así o se cuenta el promedio de sus dos respuestas?
+- **Decidido en el checkpoint 2 (2026-12-31):** «Volver atrás sin necesidad» conserva sus dos preguntas y su doble peso, porque es el hábito más común. Las preguntas y las frases de los hábitos quedan aprobadas (P-04).
 - **Para más adelante:**
   - La vista previa de la letra usa tamaños fijos, mientras que el lector ajusta el tamaño al ancho.
   - El validador acepta unidades de 0 a 8 en lugar de leer las unidades del curso.
 - **Nota del commit:** el commit del Bolt 018 ya incluía parte de las pruebas del validador del 019, y este commit agrega tres pruebas de navegador del 018 que pidió su revisión: foco, «Salir» con el tiempo detenido y sin rojo en toda la página.
-- **Commit en la rama del lote:** *(hash)*
-- **Aprobación de Edson (lote):** *(fecha)*
+- **Commit en la rama del lote:** b46c631 (más cecd562, del cierre del lote)
+- **Aprobación de Edson (lote):** 2026-12-31
 - **PR del lote:** *(enlace)*

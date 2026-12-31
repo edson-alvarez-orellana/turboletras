@@ -18,9 +18,10 @@
 //   «¡Muy bien!» o «Casi. La respuesta era: <opción correcta>» y aparece el botón «Continuar».
 // - Resultados: encabezado «Tus resultados». Manual: «Comprensión N de 5», «PPM efectiva X»,
 //   «Velocidad Y PPM» y «Tiempo m:ss». Automático: «Comprensión N de 5» y «Velocidad configurada:
-//   N PPM (no es una medición)», sin «PPM efectiva». Nota superficial: «Leíste muy rápido para lo que
-//   recordaste. Prueba un poco más despacio.» solo si `fiable` es false. Botones «Leer otra vez» y
-//   «Volver».
+//   N PPM (no es una medición)», sin «PPM efectiva». Si `fiable` es false, una nota según el caso
+//   (checkpoint 2 del lote A): con más de 1500 PPM, «Fue tan rápido que no podemos medirlo bien. Lee
+//   a tu ritmo de siempre.»; si no (más de 600 PPM con menos del 60 %), «Leíste muy rápido para lo
+//   que recordaste. Prueba un poco más despacio.». Botones «Leer otra vez» y «Volver».
 import { expect, type Locator, type Page } from "@playwright/test";
 import { PREGUNTAS_DE_PRUEBA } from "../src/features/lector/preguntasDePrueba";
 import { agrupar } from "../src/motor/agrupar";
@@ -47,6 +48,9 @@ export const tituloResultados = (page: Page) =>
 
 export const NOTA_SUPERFICIAL =
   "Leíste muy rápido para lo que recordaste. Prueba un poco más despacio.";
+/** Nota de una lectura de más de 1500 PPM, con cualquier comprensión (checkpoint 2 del lote A). */
+export const NOTA_DEMASIADO_RAPIDO =
+  "Fue tan rápido que no podemos medirlo bien. Lee a tu ritmo de siempre.";
 
 /** El aviso de la respuesta (role="status") con ese texto. */
 export const aviso = (page: Page, texto: string | RegExp) =>

@@ -148,6 +148,6 @@ Casos borde: perfil borrado en otra pestaña mientras se ve la ruta; base que fa
   - `tieneProgreso` también cuenta las lecciones completadas, así que borrar un perfil con lecciones hechas ofrece guardar un respaldo antes.
   - `mejor_comprension` acepta `null` en el respaldo, porque las lecciones sin preguntas no tienen comprensión.
   - El validador de contenido ya no trata la estructura del curso como si fuera un texto.
-- **Commit en la rama del lote:** *(hash)*
-- **Aprobación de Edson (lote):** *(fecha)*
+- **Commit en la rama del lote:** 31880f4 (más cecd562, del cierre del lote)
+- **Aprobación de Edson (lote):** 2026-12-31
 - **PR del lote:** *(enlace)*
