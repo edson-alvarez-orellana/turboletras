@@ -27,6 +27,7 @@ import {
 
 export type { FabricaIndexedDB } from "./esquema";
 
+import { diaLocal } from "./dia";
 import { normalizarApodo } from "./normalizar";
 
 /** Id del texto del test del punto de partida (src/contenido/textos.json). */
@@ -80,13 +81,6 @@ function aProgreso(fila: Record<string, unknown>): ProgresoLeccion {
     intentos: typeof fila.intentos === "number" ? fila.intentos : 0,
     completada_en: typeof fila.completada_en === "string" ? fila.completada_en : null,
   };
-}
-
-/** El día local (AAAA-MM-DD) de una fecha-hora ISO, según el reloj del dispositivo. */
-function diaLocal(iso: string): string {
-  const f = new Date(iso);
-  const dos = (n: number) => String(n).padStart(2, "0");
-  return `${f.getFullYear()}-${dos(f.getMonth() + 1)}-${dos(f.getDate())}`;
 }
 
 /**

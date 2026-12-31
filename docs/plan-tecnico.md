@@ -234,7 +234,7 @@ Almacenamiento: **IndexedDB** con **Dexie**. Convenciones: nombres en español, 
 
 | Método | Qué hace |
 |---|---|
-| `listarPerfiles()` / `crearPerfil()` / `borrarPerfil()` | Gestión de perfiles. Borrar elimina todos sus datos. |
+| `listarPerfiles()` / `crearPerfil()` / `borrarPerfil()` | Gestión de perfiles. Borrar elimina todos sus datos. `tieneProgreso` (si se ofrece un respaldo antes de borrar) cuenta XP, sesiones y, desde el Bolt 017, lecciones completadas. |
 | `obtenerEstado(perfilId)` | Perfil, progreso y medallas en una sola consulta. |
 | `guardarSesion(perfilId, sesion, respuestas)` | En una sola transacción: guarda la sesión, aplica los servicios (XP, racha, desbloqueo, medallas) y devuelve el resumen para las celebraciones. |
 | `leerParaRespaldo(perfilIds)` | Lee, en una transacción de solo lectura, los perfiles indicados con sus cuatro tablas de datos. El armado del archivo (sección 5.4) y la huella de integridad son funciones puras en `src/respaldo/`. |
@@ -274,6 +274,7 @@ Al abrir la base, la versión y las tablas se leen primero con la API nativa de 
 ```
 
 **Reglas del formato**
+- **Lote A (2026-12-31):** el formato acepta `null` en `mejor_comprension` y en `ppm`, `ppm_efectiva`, `tamano_salto` y `palabras_por_grupo_media` de una sesión, porque una lección sin preguntas no tiene comprensión y una lectura sin guía no tiene grupos. La versión de formato no cambia: los archivos viejos siguen valiendo. Una copia vieja de la app, todavía en caché, rechaza por formato un archivo nuevo con esos `null`, sin cambiar nada. Se arregla al actualizar la app.
 - `version_formato` cambia solo si cambia la **estructura del archivo**; `version_esquema` es la versión de la base local con la que se generó. Cada vez que cambie el esquema, se escribe una función de migración del archivo hacia el esquema siguiente, y se prueba.
 - La **huella SHA-256** se calcula sobre el contenido (sin el campo `integridad`) con claves en orden fijo. **Detecta archivos dañados o cortados**, no manipulaciones (el usuario puede editar su propio archivo, y eso es aceptable porque no hay ranking).
 - Se guarda **todo el perfil**, incluida la configuración (tema, tamaño de letra, meta diaria), no solo las sesiones.

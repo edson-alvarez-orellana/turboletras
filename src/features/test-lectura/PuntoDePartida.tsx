@@ -34,9 +34,13 @@ export function PuntoDePartida() {
   const [s, setS] = useState<Sesion | null | undefined>(undefined);
   useEffect(() => {
     if (!activo) return;
-    void repositorio
-      .obtenerPuntoDePartida(activo.id)
-      .then((r) => setS(r.ok && r.valor && esCompleta(r.valor) ? r.valor : null));
+    let vigente = true;
+    void repositorio.obtenerPuntoDePartida(activo.id).then((r) => {
+      if (vigente) setS(r.ok && r.valor && esCompleta(r.valor) ? r.valor : null);
+    });
+    return () => {
+      vigente = false;
+    };
   }, [activo, repositorio]);
   const preguntas = TEST_INICIAL.preguntas.length;
   const aciertos = s ? Math.round((s.comprension_pct / 100) * preguntas) : 0;

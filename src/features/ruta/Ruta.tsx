@@ -27,7 +27,7 @@ const VAIVEN = [0, 28, -28];
 /** Ruta del curso (Bolt 017): la pantalla principal de un perfil, en /inicio. */
 export function Ruta() {
   const titulo = useFocoEnTitulo<HTMLHeadingElement>();
-  const { activo, repositorio } = useDatos();
+  const { activo, repositorio, temporal } = useDatos();
   const navegar = useNavigate();
   const [progreso, setProgreso] = useState<ProgresoLeccion[] | null>(null);
   const [fallo, setFallo] = useState(false);
@@ -64,7 +64,9 @@ export function Ruta() {
         {fallo && (
           <div role="alert">
             <Nota>
-              No pudimos leer tu avance. Tus datos no se tocaron: cierra la app y vuelve a abrirla.
+              {temporal
+                ? "No pudimos leer tu avance. Guarda un respaldo desde Perfil antes de cerrar esta pestaña."
+                : "No pudimos leer tu avance. Tus datos no se tocaron: cierra la app y vuelve a abrirla."}
             </Nota>
           </div>
         )}
