@@ -1,7 +1,7 @@
 import { BrowserRouter, Navigate, Route, Routes } from "react-router";
 import { Encabezado } from "../diseno/Encabezado";
-import { Inicio } from "../features/inicio/Inicio";
 import { LectorPrueba } from "../features/lector/LectorPrueba";
+import { PantallaPerfil } from "../features/perfil/PantallaPerfil";
 import { CrearPerfil } from "../features/perfiles/CrearPerfil";
 import { Elegir } from "../features/perfiles/Elegir";
 import { Entrada } from "../features/perfiles/Entrada";
@@ -10,6 +10,8 @@ import { ComprobarDatos } from "../features/recuperacion/ComprobarDatos";
 import { FranjaTemporal } from "../features/recuperacion/FranjaTemporal";
 import { Importar } from "../features/respaldo/Importar";
 import { Respaldo } from "../features/respaldo/Respaldo";
+import { Leccion } from "../features/ruta/Leccion";
+import { Ruta } from "../features/ruta/Ruta";
 import { AvisoActualizacion } from "../pwa/AvisoActualizacion";
 import { DatosProvider } from "./DatosContexto";
 
@@ -26,7 +28,9 @@ export function App() {
             <Route path="/" element={<Entrada />} />
             <Route path="/crear" element={<CrearPerfil />} />
             <Route path="/creado" element={<PerfilCreado />} />
-            <Route path="/inicio" element={<Inicio />} />
+            <Route path="/inicio" element={<Ruta />} />
+            <Route path="/perfil" element={<PantallaPerfil />} />
+            <Route path="/leccion/:id" element={<Leccion />} />
             <Route path="/elegir" element={<Elegir />} />
             <Route path="/respaldo" element={<Respaldo />} />
             <Route path="/importar" element={<Importar />} />

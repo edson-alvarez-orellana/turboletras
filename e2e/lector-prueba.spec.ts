@@ -1,5 +1,9 @@
 // @QA Bolt 014, historia 2: pantalla «Lector de prueba». Renglones fijos en cualquier ancho, letra
 // escalada, Literata desde la app, sin conexión, accesibilidad y controles de salto y letra.
+// Bolt 017: «Probar el lector (vista previa)» pasó a la pestaña Perfil; /inicio es la ruta. «← Volver»
+// puede regresar a la ruta o a Perfil (el plan no lo fija): se aceptan las dos.
+// Bolt 018: «¡Perfil creado!» ya no tiene «Continuar»; aquí se usa el enlace «Más tarde», que lleva
+// a la ruta como antes («Ir al punto de partida» abre el test).
 import { expect, test } from "@playwright/test";
 import {
   abrirLector,
@@ -22,12 +26,13 @@ import {
 } from "./ayudas-lector";
 import { accion, focoEnTitulo, leerBase, sembrarPerfiles } from "./ayudas-perfiles";
 import { entrarComo } from "./ayudas-respaldo";
+import { asegurarPerfil, esperarRuta, irAPerfil, volvioARutaOPerfil } from "./ayudas-ruta";
 import { servirDistConCabeceras } from "./servidor-con-cabeceras";
 
 const ANCHOS = [320, 390, 768] as const;
 
 test.describe("entrada y salida", () => {
-  test("Inicio ofrece «Probar el lector (vista previa)», abre la pantalla con el foco en el título y ← Volver regresa", async ({
+  test("la pestaña Perfil ofrece «Probar el lector (vista previa)», abre la pantalla con el foco en el título y ← Volver regresa", async ({
     page,
   }) => {
     await sembrarPerfiles(page, [{ apodo: "Mateo" }]);
@@ -38,8 +43,7 @@ test.describe("entrada y salida", () => {
     await focoEnTitulo(page);
     await expect(tituloLector(page)).toBeFocused();
     await accion(page, "← Volver").click();
-    await expect(page).toHaveURL(/\/inicio$/);
-    await expect(page.getByRole("heading", { name: "Tu perfil" })).toBeVisible();
+    await volvioARutaOPerfil(page);
   });
 });
 
@@ -175,7 +179,8 @@ test.describe("controles de salto y letra", () => {
       .poll(async () => (await leer(page)).renglones)
       .toEqual(esperado(4, "grande").renglones);
     await accion(page, "← Volver").click();
-    await expect(page).toHaveURL(/\/inicio$/);
+    await volvioARutaOPerfil(page);
+    await asegurarPerfil(page);
     await enlaceLector(page).click();
     await expect(tituloLector(page)).toBeVisible();
     await esperarListo(page);
@@ -335,8 +340,9 @@ test.describe("Literata, sin conexión y privacidad", () => {
       await page.getByLabel("Tu apodo").fill("Mateo");
       await page.getByRole("button", { name: "Listo" }).click();
       await expect(page.getByRole("heading", { name: "¡Perfil creado!" })).toBeVisible();
-      await accion(page, "Continuar").click();
-      await expect(page).toHaveURL(/\/inicio$/);
+      await accion(page, "Más tarde").click();
+      await esperarRuta(page);
+      await irAPerfil(page, "Mateo");
       await enlaceLector(page).click();
       await expect(tituloLector(page)).toBeVisible();
       await esperarListo(page);

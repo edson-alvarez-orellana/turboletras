@@ -1,6 +1,8 @@
 // @QA Bolt 013: aviso «No podemos guardar en este navegador» y modo temporal sin guardar.
 // Selectores fijados para @Builder: ver e2e/ayudas-temporal.ts (aviso, botones y franja).
 // En el modo temporal todo se navega con toques: `page.goto` o `reload` vacían la memoria.
+// Bolt 017: «esperarInicio» (ayudas-temporal.ts) llega a la ruta y abre la pestaña Perfil con la
+// barra (un toque, sin recargar); desde ahí siguen «Cambiar de perfil» y lo demás.
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, type Page, test } from "@playwright/test";

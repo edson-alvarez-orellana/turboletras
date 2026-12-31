@@ -1,4 +1,5 @@
 // @QA Bolt 010, historia 2: «Guardar un respaldo antes» dentro del cuadro de borrar perfil.
+// Bolt 017: tras borrar, «entra directo a Beto» se comprueba en la ruta y en su pestaña Perfil.
 import { expect, type Page, test } from "@playwright/test";
 import {
   abrirCuadroBorrar,
@@ -18,6 +19,7 @@ import {
   sembrarConDatosReales,
   simularCompartir,
 } from "./ayudas-respaldo";
+import { esperarRuta, irAPerfil } from "./ayudas-ruta";
 
 const dialogo = cuadroBorrar;
 const borrarEste = (page: Page) => accion(page, "Borrar este perfil");
@@ -97,7 +99,8 @@ test.describe("guardar el respaldo desde el cuadro", () => {
 
     // El borrado se confirma con el mismo botón de siempre y borra al perfil con sus datos.
     await botonBorrar(page).click();
-    await expect(page.getByRole("main").getByText("Beto", { exact: true })).toBeVisible();
+    await esperarRuta(page);
+    await irAPerfil(page, "Beto");
     const despues = await leerBase(page);
     expect(despues.perfiles.map((p) => p.apodo)).toEqual(["Beto"]);
     expect(despues).toMatchObject({ sesiones: 2, respuestas: 3, medallas_perfil: 2 });
@@ -171,7 +174,8 @@ test.describe("guardar el respaldo desde el cuadro", () => {
 
     // Borrar igual, sin respaldo.
     await botonBorrar(page).click();
-    await expect(page.getByRole("main").getByText("Beto", { exact: true })).toBeVisible();
+    await esperarRuta(page);
+    await irAPerfil(page, "Beto");
     expect((await leerBase(page)).perfiles.map((p) => p.apodo)).toEqual(["Beto"]);
   });
 

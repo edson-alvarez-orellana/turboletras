@@ -36,7 +36,7 @@ const progresoLeccion = z.object({
   perfil_id: id,
   leccion_id: id,
   estado: texto(30).optional(),
-  mejor_comprension: numero.optional(),
+  mejor_comprension: numero.nullable().optional(),
   intentos: numero.optional(),
   completada_en: fecha.nullable().optional(),
 });

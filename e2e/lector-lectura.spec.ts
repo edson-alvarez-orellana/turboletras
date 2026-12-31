@@ -3,6 +3,10 @@
 // movimiento reducido, modo oscuro, accesibilidad, pausa (también en segundo plano), cronómetro con
 // reloj simulado, fin, «Leer otra vez», «Volver», «Salir» sin guardar nada, CSP y sin conexión.
 // Escritas antes de implementar (D-31). Nombres de interfaz fijados en e2e/ayudas-lectura.ts.
+// Bolt 017: el enlace al lector está en la pestaña Perfil; «Volver» puede regresar a la ruta o a
+// Perfil (el plan no lo fija): se aceptan las dos.
+// Bolt 018: «¡Perfil creado!» ya no tiene «Continuar»; aquí se usa el enlace «Más tarde», que lleva
+// a la ruta como antes («Ir al punto de partida» abre el test).
 import { expect, type Page, test } from "@playwright/test";
 import {
   abrirLector,
@@ -51,6 +55,7 @@ import {
 } from "./ayudas-lectura";
 import { accion, sembrarPerfiles } from "./ayudas-perfiles";
 import { entrarComo } from "./ayudas-respaldo";
+import { esperarRuta, irAPerfil, volvioARutaOPerfil } from "./ayudas-ruta";
 import { servirDistConCabeceras } from "./servidor-con-cabeceras";
 
 const ANCHOS = [320, 390, 768] as const;
@@ -683,8 +688,7 @@ test.describe("leer otra vez, volver y salir sin guardar nada", () => {
     expect(await volcarDatos(page)).toBe(antes);
 
     await botonVolverFin(page).click();
-    await expect(page).toHaveURL(/\/inicio$/);
-    await expect(page.getByRole("heading", { name: "Tu perfil" })).toBeVisible();
+    await volvioARutaOPerfil(page);
   });
 
   test("«Salir» en medio de la lectura o en pausa vuelve a la vista previa y no guarda nada", async ({
@@ -736,8 +740,9 @@ test.describe("CSP, sin conexión y privacidad", () => {
       await page.getByLabel("Tu apodo").fill("Mateo");
       await page.getByRole("button", { name: "Listo" }).click();
       await expect(page.getByRole("heading", { name: "¡Perfil creado!" })).toBeVisible();
-      await accion(page, "Continuar").click();
-      await expect(page).toHaveURL(/\/inicio$/);
+      await accion(page, "Más tarde").click();
+      await esperarRuta(page);
+      await irAPerfil(page, "Mateo");
       await enlaceLector(page).click();
       await expect(tituloLector(page)).toBeVisible();
       await esperarListo(page);

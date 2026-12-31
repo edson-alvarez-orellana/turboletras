@@ -3,7 +3,7 @@
 - **UT:** UT-4 (Curso y comprensión)
 - **Fase:** 6 (Unidades 0 y 1)
 - **Lote:** A, Unidad 0 (rama `lote/A-unidad-0`), primer Bolt de tres
-- **Estado:** Aprobado
+- **Estado:** Terminado (en la rama del lote; se publica con el lote A)
 - **Fecha de plan:** 2026-12-31
 - **Cierre:** *(pendiente)*
 
@@ -28,22 +28,22 @@ Este Bolt no trae lecciones nuevas: los nodos de la Unidad 0 abren las lecciones
 
 > Como persona con un perfil, quiero ver mi ruta y cuál es mi siguiente lección, para empezar sin pensar qué sigue.
 
-- [ ] **Dado** un perfil sin progreso, **cuando** entro, **entonces** veo el título «Unidad 0: Punto de partida» y tres nodos en este orden: «Test de lectura» (actual), «Detective de hábitos» y «Mi meta» (bloqueados), y la franja «Unidad 1: Guía visual. Llega pronto».
-- [ ] **Dado** los nodos, **cuando** los miro, **entonces** distingo hecha, actual y bloqueada **sin depender solo del color**: palomita, resaltado con Safy y candado. Cada nodo tiene un nombre accesible con su estado (por ejemplo, «Detective de hábitos, bloqueada»).
-- [ ] **Dado** un nodo bloqueado, **cuando** lo toco, **entonces** aparece «Termina la lección anterior para abrir esta», sin sonido ni castigo, y no se abre nada.
-- [ ] **Dado** el nodo actual o uno hecho, **cuando** lo toco, **entonces** se abre su lección (en este Bolt, la pantalla «En preparación» con «Volver a la ruta»).
-- [ ] **Dado** la barra inferior, **cuando** toco **Perfil**, **entonces** veo apodo y avatar, «Probar el lector (vista previa)», «Cambiar de perfil», «Guardar un respaldo» y «Borrar perfil», que funcionan como hoy. **Ruta** me devuelve a la ruta.
-- [ ] **Dado** un ancho de 320, 390, 768 y 1280 px, **cuando** veo la ruta, **entonces** no hay scroll horizontal, las zonas táctiles miden 44 px o más y el foco se ve con teclado; en escritorio la barra va como menú a la izquierda.
+- [x] **Dado** un perfil sin progreso, **cuando** entro, **entonces** veo el título «Unidad 0: Punto de partida» y tres nodos en este orden: «Test de lectura» (actual), «Detective de hábitos» y «Mi meta» (bloqueados), y la franja «Unidad 1: Guía visual. Llega pronto».
+- [x] **Dado** los nodos, **cuando** los miro, **entonces** distingo hecha, actual y bloqueada **sin depender solo del color**: palomita, resaltado con Safy y candado. Cada nodo tiene un nombre accesible con su estado (por ejemplo, «Detective de hábitos, bloqueada»).
+- [x] **Dado** un nodo bloqueado, **cuando** lo toco, **entonces** aparece «Termina la lección anterior para abrir esta», sin sonido ni castigo, y no se abre nada.
+- [x] **Dado** el nodo actual o uno hecho, **cuando** lo toco, **entonces** se abre su lección (en este Bolt, la pantalla «En preparación» con «Volver a la ruta»).
+- [x] **Dado** la barra inferior, **cuando** toco **Perfil**, **entonces** veo apodo y avatar, «Probar el lector (vista previa)», «Cambiar de perfil», «Guardar un respaldo» y «Borrar perfil», que funcionan como hoy. **Ruta** me devuelve a la ruta.
+- [x] **Dado** un ancho de 320, 390, 768 y 1280 px, **cuando** veo la ruta, **entonces** no hay scroll horizontal, las zonas táctiles miden 44 px o más y el foco se ve con teclado; en escritorio la barra va como menú a la izquierda.
 
 ### Historia 2: Guardar el progreso
 
 > Como persona que avanza, quiero que mis lecciones hechas queden guardadas, para seguir donde iba aunque cierre la app.
 
-- [ ] **Dado** la función pura `estadoDeLaRuta(curso, progreso)`, **cuando** se calcula, **entonces**: la primera lección sin completar es la `actual`; las anteriores, `hecha`; las siguientes, `bloqueada`. Si todas están hechas, ninguna es actual. Una fila de progreso de una lección que no existe en el curso se ignora.
-- [ ] **Dado** el repositorio, **cuando** llamo `completarLeccion(perfilId, leccionId, datos)`, **entonces** en una sola transacción la fila queda `completada`, suma un intento, guarda la mejor comprensión (la mayor entre la anterior y la nueva) y la fecha de la primera vez que se completó. Un perfil que no existe devuelve `perfil_inexistente` sin escribir nada.
-- [ ] **Dado** una lección completada, **cuando** cierro y reabro la app, **entonces** la ruta muestra la misma lección como hecha y la siguiente como actual.
-- [ ] **Dado** un respaldo exportado con progreso, **cuando** lo importo en un dispositivo limpio, **entonces** la ruta muestra el mismo progreso. **Cuando** borro el perfil, su progreso desaparece.
-- [ ] **Dado** el modo temporal (sin guardar), **cuando** completo una lección, **entonces** la ruta avanza mientras la página sigue abierta y nada falla.
+- [x] **Dado** la función pura `estadoDeLaRuta(curso, progreso)`, **cuando** se calcula, **entonces**: la primera lección sin completar es la `actual`; las anteriores, `hecha`; las siguientes, `bloqueada`. Si todas están hechas, ninguna es actual. Una fila de progreso de una lección que no existe en el curso se ignora.
+- [x] **Dado** el repositorio, **cuando** llamo `completarLeccion(perfilId, leccionId, datos)`, **entonces** en una sola transacción la fila queda `completada`, suma un intento, guarda la mejor comprensión (la mayor entre la anterior y la nueva) y la fecha de la primera vez que se completó. Un perfil que no existe devuelve `perfil_inexistente` sin escribir nada.
+- [x] **Dado** una lección completada, **cuando** cierro y reabro la app, **entonces** la ruta muestra la misma lección como hecha y la siguiente como actual.
+- [x] **Dado** un respaldo exportado con progreso, **cuando** lo importo en un dispositivo limpio, **entonces** la ruta muestra el mismo progreso. **Cuando** borro el perfil, su progreso desaparece.
+- [x] **Dado** el modo temporal (sin guardar), **cuando** completo una lección, **entonces** la ruta avanza mientras la página sigue abierta y nada falla.
 
 ## 4. Contratos de datos
 
@@ -134,8 +134,20 @@ Casos borde: perfil borrado en otra pestaña mientras se ve la ruta; base que fa
 
 ## Resultado *(se completa al cerrar)*
 
-- **Arnés:** *(resultado)*
-- **Hallazgos del revisor:** *(bloqueantes / sugerencias)*
+- **Arnés:** en verde (2026-12-31). Pasan las verificaciones rápidas, con 1911 pruebas unitarias, de las cuales 52 son nuevas. Pasan también las 346 pruebas de navegador: 33 nuevas de la ruta y 13 archivos que ya existían, ajustados porque «Tu perfil» pasó a `/perfil`. El arnés completo corre al cerrar el lote.
+- **Hallazgos del revisor:** ningún bloqueante. Se aplicaron estas sugerencias:
+  - Completar una lección actualiza `ultima_actividad` (el día local), para que la tengan en cuenta los avisos de progreso sin respaldo y de «progreso más reciente» al importar.
+  - Los nodos muestran «Hecha», «Actual» y «Bloqueada», igual que su nombre accesible, para que se puedan decir por voz.
+  - La ruta dibuja cada unidad según tenga lecciones o no, sin depender de su posición.
+  - `obtenerProgreso` cuenta como lectura en el modo temporal.
+  - El margen para la barra fija se aplica solo en móvil y tablet.
+  - Se emparejó el largo de las opciones del test (contenido del Bolt 018).
+- **Pasa al Bolt 018:** una lección bloqueada abierta escribiendo su dirección debe volver a la ruta, para que no se pueda saltar el test.
+- **Queda para más adelante:** validar en `completarLeccion` que la lección exista y que la comprensión esté entre 0 y 100 (hoy la ruta ignora las filas desconocidas).
+- **Cambios fuera del plan:**
+  - `tieneProgreso` también cuenta las lecciones completadas, así que borrar un perfil con lecciones hechas ofrece guardar un respaldo antes.
+  - `mejor_comprension` acepta `null` en el respaldo, porque las lecciones sin preguntas no tienen comprensión.
+  - El validador de contenido ya no trata la estructura del curso como si fuera un texto.
 - **Commit en la rama del lote:** *(hash)*
 - **Aprobación de Edson (lote):** *(fecha)*
 - **PR del lote:** *(enlace)*

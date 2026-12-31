@@ -61,6 +61,17 @@ export interface RepositorioProgreso {
    * Si otra pestaña no suelta la base, devuelve `bloqueado` sin borrar nada.
    */
   reiniciarDatos(): Promise<Resultado<void>>;
+  /** Las filas de progreso de un perfil (Bolt 017). Un perfil sin filas devuelve una lista vacía. */
+  obtenerProgreso(perfilId: string): Promise<Resultado<ProgresoLeccion[]>>;
+  /**
+   * En UNA transacción marca la lección como completada: suma un intento, guarda la mayor
+   * comprensión (null no cuenta) y la fecha de la primera vez. Perfil que no existe: `perfil_inexistente`.
+   */
+  completarLeccion(
+    perfilId: string,
+    leccionId: string,
+    datos: { comprension: number | null; cuando: string },
+  ): Promise<Resultado<ProgresoLeccion>>;
   /**
    * En UNA transacción: vuelve a comprobar límite, apodos e ids contra lo que hay en ese momento
    * y aplica cada decisión (clave: id del perfil EN EL ARCHIVO). Si algo falla, no cambia nada.
@@ -131,3 +142,16 @@ export const MAX_BYTES_RESPALDO = 10 * 1024 * 1024;
 
 export const MAX_PERFILES = 8;
 export const VERSION_ESQUEMA = 1;
+
+// Contratos del Bolt 017 (ruta y progreso). Detalle: docs/bolts/017-ruta-y-progreso.md, sección 4.
+export type EstadoLeccion = "bloqueada" | "en_curso" | "completada";
+export type ProgresoLeccion = {
+  perfil_id: string;
+  leccion_id: string;
+  estado: EstadoLeccion;
+  /** 0 a 100; null si la lección no tiene preguntas. */
+  mejor_comprension: number | null;
+  intentos: number;
+  /** La primera vez que se completó. */
+  completada_en: string | null;
+};

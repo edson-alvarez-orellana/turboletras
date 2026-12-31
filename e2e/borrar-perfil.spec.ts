@@ -1,4 +1,9 @@
 // @QA Bolt 009, historia 3: borrar un perfil (igual para todos; respaldo previo llega en el Bolt 010).
+// Bolt 017: «Borrar este perfil» pasó del inicio a la pestaña Perfil (/perfil); /inicio muestra la
+// ruta. Tras «Continuar» o tras entrar a un perfil se abre Perfil con la barra antes de borrar, y
+// «entra directo a ese perfil» ahora significa: llega a la ruta y en Perfil está su apodo.
+// Bolt 018: «¡Perfil creado!» ya no tiene «Continuar»; aquí se usa el enlace «Más tarde», que lleva
+// a la ruta como antes («Ir al punto de partida» abre el test).
 import { expect, type Page, test } from "@playwright/test";
 import {
   abrirCuadroBorrar,
@@ -12,17 +17,18 @@ import {
   sembrarPerfiles,
   tarjeta,
 } from "./ayudas-perfiles";
+import { esperarRuta, irAPerfil, tituloRuta } from "./ayudas-ruta";
 
 const dialogo = cuadroBorrar;
 const borrarEste = (page: Page) => accion(page, "Borrar este perfil");
 
 async function entrarComo(page: Page, apodo: string) {
   await page.goto("/");
-  // «/» lee IndexedDB antes de pintar: se espera a «¿Quién eres?» o a la entrada directa a /inicio.
-  await expect(quienEres(page).or(page.getByTestId("avatar-inicio"))).toBeVisible();
+  // «/» lee IndexedDB antes de pintar: se espera a «¿Quién eres?» o a la entrada directa a la ruta.
+  await expect(quienEres(page).or(tituloRuta(page))).toBeVisible();
   if (await quienEres(page).isVisible()) await tarjeta(page, apodo).click();
-  await expect(page).toHaveURL(/\/inicio$/);
-  await expect(page.getByRole("main").getByText(apodo, { exact: true })).toBeVisible();
+  await esperarRuta(page);
+  await irAPerfil(page, apodo);
 }
 
 async function borrarConfirmando(page: Page, apodo: string) {
@@ -32,14 +38,19 @@ async function borrarConfirmando(page: Page, apodo: string) {
 }
 
 test.describe("el enlace «Borrar este perfil»", () => {
-  test("está en «¡Perfil creado!» y en inicio, como acción secundaria", async ({ page }) => {
+  test("está en «¡Perfil creado!» y en la pestaña Perfil, como acción secundaria", async ({
+    page,
+  }) => {
     await crearConLaInterfaz(page, "Mateo");
     await expect(borrarEste(page)).toBeVisible();
-    await expect(
-      page.getByRole("button", { name: "Continuar" }).or(accion(page, "Continuar")),
-    ).toBeVisible();
-    await accion(page, "Continuar").click();
-    await expect(page).toHaveURL(/\/inicio$/);
+    // Bolt 018: las acciones de «¡Perfil creado!» son «Ir al punto de partida» y «Más tarde».
+    await expect(accion(page, "Ir al punto de partida")).toBeVisible();
+    await expect(accion(page, "Más tarde")).toBeVisible();
+    await accion(page, "Más tarde").click();
+    await esperarRuta(page);
+    // La ruta no ofrece borrar: eso vive en Perfil.
+    await expect(borrarEste(page)).toHaveCount(0);
+    await irAPerfil(page, "Mateo");
     await expect(borrarEste(page)).toBeVisible();
     // No compite con lo principal: no es el primer control de la pantalla.
     const primero = await page.evaluate(() => {
@@ -90,11 +101,13 @@ test.describe("el cuadro de confirmación", () => {
 
   test("Escape cierra el cuadro sin borrar y devuelve el foco", async ({ page }) => {
     await crearConLaInterfaz(page, "Mateo");
-    await accion(page, "Continuar").click();
+    await accion(page, "Más tarde").click();
+    await esperarRuta(page);
+    await irAPerfil(page, "Mateo");
     await abrirCuadroBorrar(page);
     await page.keyboard.press("Escape");
     await expect(dialogo(page)).toHaveCount(0);
-    await expect(page).toHaveURL(/\/inicio$/);
+    await expect(page).toHaveURL(/\/perfil$/);
     await expect(borrarEste(page)).toBeFocused();
     expect((await leerBase(page)).perfiles).toHaveLength(1);
   });
@@ -188,7 +201,8 @@ test.describe("el borrado", () => {
     await borrarConfirmando(page, "Ana");
 
     // Queda Beto, con todos sus datos intactos.
-    await expect(page.getByRole("main").getByText("Beto", { exact: true })).toBeVisible();
+    await esperarRuta(page);
+    await irAPerfil(page, "Beto");
     const despues = await leerBase(page);
     expect(despues.perfiles.map((p) => p.apodo)).toEqual(["Beto"]);
     expect(despues).toMatchObject({
@@ -206,6 +220,8 @@ test.describe("el borrado", () => {
     );
     await page.goto("/");
     await tarjeta(page, "Perfil8").click();
+    await esperarRuta(page);
+    await irAPerfil(page, "Perfil8");
     await borrarConfirmando(page, "Perfil8");
     await expect(quienEres(page)).toBeVisible();
     await crearConLaInterfaz(page, "Nuevo");
@@ -217,7 +233,8 @@ test.describe("el borrado", () => {
     await entrarComo(page, "Ana");
     await borrarConfirmando(page, "Ana");
     // Se espera a que termine el borrado (entra directo a Beto) antes de navegar a otra pantalla.
-    await expect(page.getByRole("main").getByText("Beto", { exact: true })).toBeVisible();
+    await esperarRuta(page);
+    await irAPerfil(page, "Beto");
     await crearConLaInterfaz(page, "Ana");
     expect((await leerBase(page)).perfiles.map((p) => p.apodo).sort()).toEqual(["Ana", "Beto"]);
   });
@@ -238,11 +255,12 @@ test.describe("destino tras borrar", () => {
     await sembrarPerfiles(page, [{ apodo: "Ana" }, { apodo: "Beto", avatar: "rana" }]);
     await entrarComo(page, "Ana");
     await borrarConfirmando(page, "Ana");
-    await expect(page).toHaveURL(/\/inicio$/);
-    await expect(page.getByRole("main").getByText("Beto", { exact: true })).toBeVisible();
+    await esperarRuta(page);
+    await irAPerfil(page, "Beto");
     await expect(page.getByTestId("avatar-inicio")).toHaveAttribute("data-avatar", "rana");
     await page.goto("/");
-    await expect(page.getByRole("main").getByText("Beto", { exact: true })).toBeVisible();
+    await esperarRuta(page);
+    await irAPerfil(page, "Beto");
     await expect(page.getByText("Ana", { exact: true })).toHaveCount(0);
   });
 
@@ -277,7 +295,9 @@ test.describe("destino tras borrar", () => {
     page,
   }) => {
     await crearConLaInterfaz(page, "Mateo");
-    await accion(page, "Continuar").click();
+    await accion(page, "Más tarde").click();
+    await esperarRuta(page);
+    await irAPerfil(page, "Mateo");
     await borrarConfirmando(page, "Mateo");
     await expect(bienvenida(page)).toBeVisible();
     await page.goBack();

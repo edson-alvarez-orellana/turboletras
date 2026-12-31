@@ -1,8 +1,11 @@
 // @QA Bolt 010: ayudas de las pruebas E2E del respaldo (no es una prueba).
+// Bolt 017: «entrarComo» espera la ruta en /inicio y termina en la pestaña Perfil (/perfil), donde
+// ahora están el apodo, el avatar, «Guardar un respaldo», «Cambiar de perfil» y «Borrar perfil».
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { type Download, expect, type Page } from "@playwright/test";
 import { accion, esperarBase, quienEres, sembrarPerfiles, tarjeta } from "./ayudas-perfiles";
+import { asegurarPerfil, esperarRuta, irAPerfil, tituloRuta } from "./ayudas-ruta";
 
 export type ModoCompartir = "sin" | "ok" | "abort" | "error" | "lento";
 
@@ -180,13 +183,16 @@ export async function respaldosPorApodo(page: Page) {
   return Object.fromEntries((await perfilesCrudos(page)).map((p) => [p.apodo, p.ultimo_respaldo]));
 }
 
-/** Entra al perfil (desde «¿Quién eres?» o directo) y deja la pantalla de inicio. */
+/**
+ * Entra al perfil (desde «¿Quién eres?» o directo), espera la ruta en /inicio y deja la pestaña
+ * Perfil abierta (Bolt 017: ahí están el apodo y las acciones que antes estaban en el inicio).
+ */
 export async function entrarComo(page: Page, apodo: string) {
   await page.goto("/");
-  await expect(quienEres(page).or(page.getByTestId("avatar-inicio"))).toBeVisible();
+  await expect(quienEres(page).or(tituloRuta(page))).toBeVisible();
   if (await quienEres(page).isVisible()) await tarjeta(page, apodo).click();
-  await expect(page).toHaveURL(/\/inicio$/);
-  await expect(page.getByRole("main").getByText(apodo, { exact: true })).toBeVisible();
+  await esperarRuta(page);
+  await irAPerfil(page, apodo);
 }
 
 export const botonRespaldoInicio = (page: Page) => accion(page, /^Guardar un respaldo$/);
@@ -200,8 +206,9 @@ export const radioTodos = (page: Page) =>
   page.getByRole("radio", { name: /Todos los perfiles de este equipo/ });
 export const nombreSugerido = (page: Page) => page.getByText(/lectura-respaldo-.*\.json/).first();
 
-/** Desde el inicio abre la pantalla Respaldo. */
+/** Desde la ruta o la pestaña Perfil abre la pantalla Respaldo (Bolt 017: el botón está en Perfil). */
 export async function abrirRespaldo(page: Page) {
+  await asegurarPerfil(page);
   await botonRespaldoInicio(page).click();
   await expect(page).toHaveURL(/\/respaldo$/);
   await expect(tituloRespaldo(page)).toBeVisible();

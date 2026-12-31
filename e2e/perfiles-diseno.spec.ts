@@ -1,4 +1,8 @@
 // @QA Bolt 009: accesibilidad y diseno de las pantallas nuevas (¿Quién eres?, inicio, aviso de máximo, borrar).
+// Bolt 017: /inicio es la ruta y lo de antes está en la pestaña Perfil; se miden las dos y el cuadro
+// de borrar se abre desde Perfil.
+// Bolt 018: «¡Perfil creado!» ya no tiene «Continuar»; aquí se usa el enlace «Más tarde», que lleva
+// a la ruta como antes («Ir al punto de partida» abre el test).
 import { expect, type Page, test } from "@playwright/test";
 import {
   abrirCuadroBorrar,
@@ -11,6 +15,7 @@ import {
   sembrarPerfiles,
   tarjeta,
 } from "./ayudas-perfiles";
+import { asegurarPerfil, esperarRuta, irAPerfil } from "./ayudas-ruta";
 
 const ANCHOS = [360, 768, 1280];
 
@@ -28,7 +33,16 @@ async function pantallas(page: Page): Promise<[string, () => Promise<void>, stri
       async () => {
         await page.goto("/");
         await tarjeta(page, "Ana").click();
-        await expect(page).toHaveURL(/\/inicio$/);
+        await esperarRuta(page);
+      },
+    ],
+    [
+      "Perfil",
+      async () => {
+        await page.goto("/");
+        await tarjeta(page, "Ana").click();
+        await esperarRuta(page);
+        await irAPerfil(page, "Ana");
       },
     ],
     [
@@ -43,6 +57,7 @@ async function pantallas(page: Page): Promise<[string, () => Promise<void>, stri
       async () => {
         await page.goto("/");
         await tarjeta(page, "Ana").click();
+        await asegurarPerfil(page, "Ana");
         await abrirCuadroBorrar(page);
       },
       "[role=alertdialog]",
@@ -82,7 +97,9 @@ test("cada pantalla nueva recibe el foco en su título al abrirse", async ({ pag
   await page.goto("/");
   await expect(quienEres(page)).toBeFocused();
   await tarjeta(page, "Ana").click();
-  await expect(page).toHaveURL(/\/inicio$/);
+  await esperarRuta(page);
+  await focoEnTitulo(page);
+  await irAPerfil(page, "Ana");
   await focoEnTitulo(page);
   await accion(page, "Cambiar de perfil").click();
   await expect(quienEres(page)).toBeFocused();
@@ -91,7 +108,7 @@ test("cada pantalla nueva recibe el foco en su título al abrirse", async ({ pag
   await page.getByLabel("Tu apodo").fill("Luna");
   await page.getByRole("button", { name: "Listo" }).click();
   await expect(page.getByRole("heading", { name: "¡Perfil creado!" })).toBeFocused();
-  await accion(page, "Continuar").click();
+  await accion(page, "Más tarde").click();
   await focoEnTitulo(page);
 });
 
@@ -147,6 +164,7 @@ test("el cuadro de borrar devuelve el foco a quien lo abrió y se anuncia como d
 }) => {
   await sembrarPerfiles(page, [{ apodo: "Ana" }]);
   await page.goto("/");
+  await asegurarPerfil(page, "Ana");
   const abridor = accion(page, "Borrar este perfil");
   await abridor.focus();
   await page.keyboard.press("Enter");

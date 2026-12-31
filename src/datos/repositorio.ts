@@ -8,6 +8,7 @@ import {
   type ErrorRepositorio,
   MAX_PERFILES,
   type Perfil,
+  type ProgresoLeccion,
   type RegistrosPerfil,
   type RepositorioProgreso,
   type Resultado,
@@ -57,15 +58,45 @@ function clasificar(e: unknown): ErrorRepositorio {
   }
 }
 
+/** Las filas de progreso de un perfil (clave compuesta perfil + lección). */
+const filasDeProgreso = (db: BaseLectura, perfilId: string) =>
+  db.progreso_leccion
+    .where("[perfil_id+leccion_id]")
+    .between([perfilId, Dexie.minKey], [perfilId, Dexie.maxKey]);
+
+/** Lee una fila guardada (o importada de un respaldo viejo) con valores seguros. */
+function aProgreso(fila: Record<string, unknown>): ProgresoLeccion {
+  const estado = fila.estado;
+  return {
+    perfil_id: String(fila.perfil_id),
+    leccion_id: String(fila.leccion_id),
+    estado: estado === "completada" || estado === "en_curso" ? estado : "bloqueada",
+    mejor_comprension: typeof fila.mejor_comprension === "number" ? fila.mejor_comprension : null,
+    intentos: typeof fila.intentos === "number" ? fila.intentos : 0,
+    completada_en: typeof fila.completada_en === "string" ? fila.completada_en : null,
+  };
+}
+
+/** El día local (AAAA-MM-DD) de una fecha-hora ISO, según el reloj del dispositivo. */
+function diaLocal(iso: string): string {
+  const f = new Date(iso);
+  const dos = (n: number) => String(n).padStart(2, "0");
+  return `${f.getFullYear()}-${dos(f.getMonth() + 1)}-${dos(f.getDate())}`;
+}
+
+/** La mejor comprensión entre la guardada y la nueva; null no cuenta. */
+function mayorComprension(antes: number | null, nueva: number | null): number | null {
+  if (antes === null) return nueva;
+  if (nueva === null) return antes;
+  return Math.max(antes, nueva);
+}
+
 /** Borra un perfil y todas sus filas. Se llama DENTRO de una transacción de escritura. */
 async function borrarConFilas(db: BaseLectura, id: string): Promise<void> {
   const sesiones = await db.sesiones.where("perfil_id").equals(id).primaryKeys();
   if (sesiones.length > 0) await db.respuestas.where("sesion_id").anyOf(sesiones).delete();
   await db.sesiones.where("perfil_id").equals(id).delete();
-  await db.progreso_leccion
-    .where("[perfil_id+leccion_id]")
-    .between([id, Dexie.minKey], [id, Dexie.maxKey])
-    .delete();
+  await filasDeProgreso(db, id).delete();
   await db.medallas_perfil
     .where("[perfil_id+medalla_id]")
     .between([id, Dexie.minKey], [id, Dexie.maxKey])
@@ -267,8 +298,37 @@ export function crearRepositorio(
         const fila = await db.perfiles.get(id);
         if (!fila) throw new ErrorDeRegla("perfil_inexistente");
         if (fila.xp_total > 0) return true;
-        return (await db.sesiones.where("perfil_id").equals(id).count()) > 0;
+        if ((await db.sesiones.where("perfil_id").equals(id).count()) > 0) return true;
+        return (await filasDeProgreso(db, id).count()) > 0;
       }),
+
+    obtenerProgreso: (perfilId) =>
+      ejecutar(async (db) => (await filasDeProgreso(db, perfilId).toArray()).map(aProgreso)),
+
+    completarLeccion: (perfilId, leccionId, datos) =>
+      ejecutar((db) =>
+        db.transaction("rw", [db.perfiles, db.progreso_leccion], async () => {
+          const perfil = await db.perfiles.get(perfilId);
+          if (!perfil) throw new ErrorDeRegla("perfil_inexistente");
+          const previa = await db.progreso_leccion.get([perfilId, leccionId]);
+          const antes = previa ? aProgreso(previa) : null;
+          const mejor = mayorComprension(antes?.mejor_comprension ?? null, datos.comprension);
+          const fila: ProgresoLeccion = {
+            perfil_id: perfilId,
+            leccion_id: leccionId,
+            estado: "completada",
+            mejor_comprension: mejor,
+            intentos: (antes?.intentos ?? 0) + 1,
+            completada_en: antes?.completada_en ?? datos.cuando,
+          };
+          await db.progreso_leccion.put(fila);
+          // La actividad del día cuenta para los avisos de respaldo (pendiente.ts y analizar.ts).
+          const dia = diaLocal(datos.cuando);
+          if (perfil.ultima_actividad === null || perfil.ultima_actividad < dia)
+            await db.perfiles.update(perfilId, { ultima_actividad: dia });
+          return fila;
+        }),
+      ),
 
     borrarPerfil: (id) =>
       ejecutar(async (db) => {

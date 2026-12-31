@@ -1,4 +1,6 @@
 // @QA Bolt 011: importar respaldo (historias 1 y 2) en Chromium real, con la versión compilada.
+// Bolt 017: «Continuar» tras importar lleva a la ruta (/inicio); el apodo, el avatar y «Guardar un
+// respaldo» se comprueban en la pestaña Perfil.
 import { expect, test } from "@playwright/test";
 import {
   AVISO_RECIENTE,
@@ -51,6 +53,7 @@ import {
   simularCompartir,
   tituloRespaldo,
 } from "./ayudas-respaldo";
+import { esperarRuta, irAPerfil } from "./ayudas-ruta";
 import { servirDistConCabeceras } from "./servidor-con-cabeceras";
 
 test.describe("accesos a la pantalla Importar respaldo", () => {
@@ -247,7 +250,7 @@ test.describe("revisar el archivo antes de tocar nada", () => {
 });
 
 test.describe("importar en un equipo sin perfiles", () => {
-  test("un perfil: sin preguntas, «¡Listo!», Continuar lleva a su inicio y queda guardado tal cual", async ({
+  test("un perfil: sin preguntas, «¡Listo!», Continuar lleva a su ruta y queda guardado tal cual", async ({
     page,
   }) => {
     await page.goto("/");
@@ -273,9 +276,9 @@ test.describe("importar en un equipo sin perfiles", () => {
     expect(base.medallas_perfil).toEqual(delArchivo.medallas_perfil);
 
     await accion(page, "Continuar").click();
-    await expect(page).toHaveURL(/\/inicio$/);
+    await esperarRuta(page);
+    await irAPerfil(page, "Mateo");
     await expect(page.getByTestId("avatar-inicio")).toHaveAttribute("data-avatar", "leon");
-    await expect(page.getByRole("main").getByText("Mateo", { exact: true })).toBeVisible();
 
     // «Último respaldo» del perfil importado es la fecha del archivo (ya no dice «Nunca»).
     await accion(page, /^Guardar un respaldo$/).click();

@@ -1,4 +1,5 @@
 // @QA Bolt 012: pantalla de recuperación (base dañada o de una versión más nueva) y cuota llena.
+// Bolt 017: «Continuar» tras recuperar lleva a la ruta (/inicio); el apodo se ve en la pestaña Perfil.
 // Selectores fijados para @Builder (ver el informe de @QA):
 // - título «No pudimos abrir tus datos» (encabezado con el foco al aparecer) y texto en role="alert";
 // - botones (o enlaces) «Reintentar», «Recuperar desde un respaldo» y «Empezar de cero»;
@@ -57,6 +58,7 @@ import {
   sembrarConDatosReales,
   simularCompartir,
 } from "./ayudas-respaldo";
+import { esperarRuta, irAPerfil } from "./ayudas-ruta";
 import { servirDistConCabeceras } from "./servidor-con-cabeceras";
 
 const ARCHIVO_UNO = () => comoArchivo(armarArchivo([{ id: "f1", apodo: "Ana" }]));
@@ -295,8 +297,8 @@ test.describe("recuperar desde un respaldo", () => {
       .getByRole("link", { name: "Continuar" })
       .or(page.getByRole("button", { name: "Continuar" }))
       .click();
-    await expect(page).toHaveURL(/\/inicio$/);
-    await expect(page.getByRole("main").getByText("Ana", { exact: true })).toBeVisible();
+    await esperarRuta(page);
+    await irAPerfil(page, "Ana");
     expect(problemas).toEqual([]);
   });
 

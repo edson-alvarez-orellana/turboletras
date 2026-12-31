@@ -1,5 +1,10 @@
 // @QA Bolt 009: perfiles guardados en el dispositivo y entrada segun cuantos perfiles hay.
 // Selectores fijados para @Builder: ver el informe de @QA (testids avatar-inicio y avatar-tarjeta).
+// Bolt 017: «entrar a inicio» ahora es llegar a la ruta (/inicio); el apodo, el avatar
+// (avatar-inicio, mismo testid) y «Cambiar de perfil» están en la pestaña Perfil (/perfil). El aviso
+// «el curso llega pronto» pasó a la franja «Unidad 1: Guía visual. Llega pronto» de la ruta.
+// Bolt 018: «¡Perfil creado!» ya no tiene «Continuar»; aquí se usa el enlace «Más tarde», que lleva
+// a la ruta como antes («Ir al punto de partida» abre el test).
 import { expect, type Page, test } from "@playwright/test";
 import {
   accion,
@@ -11,6 +16,7 @@ import {
   sembrarPerfiles,
   tarjeta,
 } from "./ayudas-perfiles";
+import { asegurarPerfil, esperarRuta, franjaUnidad1, irAPerfil } from "./ayudas-ruta";
 
 function vigilarErrores(page: Page) {
   const errores: string[] = [];
@@ -21,8 +27,11 @@ function vigilarErrores(page: Page) {
   return errores;
 }
 
-const inicioVisible = (page: Page, apodo: string) =>
-  expect(page.getByRole("main").getByText(apodo, { exact: true })).toBeVisible();
+/** Llega a la ruta y abre la pestaña Perfil con ese apodo (Bolt 017). */
+async function inicioVisible(page: Page, apodo: string) {
+  await esperarRuta(page);
+  await irAPerfil(page, apodo);
+}
 
 async function listoElSw(page: Page) {
   await page.goto("/");
@@ -47,13 +56,12 @@ test.describe("Historia 1: crear un perfil que se conserva", () => {
     await expect(page.getByRole("heading", { level: 2, name: "¡Perfil creado!" })).toBeVisible();
     await expect(page.getByTestId("avatar-creado")).toHaveAttribute("data-avatar", "gato");
     await expect(page.getByText(/Por ahora tu perfil no se guarda/)).toHaveCount(0);
-    await accion(page, "Continuar").click();
+    await accion(page, "Más tarde").click();
 
     await expect(page).toHaveURL(/\/inicio$/);
+    await expect(franjaUnidad1(page)).toBeVisible();
     await inicioVisible(page, "Mateo");
     await expect(page.getByTestId("avatar-inicio")).toHaveAttribute("data-avatar", "gato");
-    await expect(page.getByRole("main")).toContainText(/curso/i);
-    await expect(page.getByRole("main")).toContainText(/pronto/i);
     await expect(accion(page, "Cambiar de perfil")).toBeVisible();
     expect(errores).toEqual([]);
   });
@@ -128,7 +136,7 @@ test.describe("Historia 1: crear un perfil que se conserva", () => {
 
   test("recargar tras crear entra directo a inicio con el mismo perfil", async ({ page }) => {
     await crearConLaInterfaz(page, "Mateo", "Panda");
-    await accion(page, "Continuar").click();
+    await accion(page, "Más tarde").click();
     await expect(page).toHaveURL(/\/inicio$/);
     await page.goto("/");
     await expect(page).toHaveURL(/\/inicio$/);
@@ -141,7 +149,7 @@ test.describe("Historia 1: crear un perfil que se conserva", () => {
     const errores = vigilarErrores(page);
     await listoElSw(page);
     await crearConLaInterfaz(page, "Mateo", "Rana");
-    await accion(page, "Continuar").click();
+    await accion(page, "Más tarde").click();
     await context.setOffline(true);
     await page.goto("/");
     await expect(page).toHaveURL(/\/inicio$/);
@@ -232,13 +240,13 @@ test.describe("Historia 1: crear un perfil que se conserva", () => {
     expect(errores).toEqual([]);
   });
 
-  test("apodo con marcas se muestra como texto en «Perfil creado», en inicio y en «¿Quién eres?»", async ({
+  test("apodo con marcas se muestra como texto en «Perfil creado», en Perfil y en «¿Quién eres?»", async ({
     page,
   }) => {
     await crearConLaInterfaz(page, "<b>Hola</b>");
     await expect(page.getByText("<b>Hola</b>", { exact: true })).toBeVisible();
-    await accion(page, "Continuar").click();
-    await expect(page.getByRole("main").getByText("<b>Hola</b>", { exact: true })).toBeVisible();
+    await accion(page, "Más tarde").click();
+    await inicioVisible(page, "<b>Hola</b>");
     await expect(page.locator("main b", { hasText: /^Hola$/ })).toHaveCount(0);
 
     await page.goto("/crear");
@@ -334,6 +342,7 @@ test.describe("Historia 2: entrar con el perfil correcto", () => {
     await sembrarPerfiles(page, [{ apodo: "Ana" }, { apodo: "Beto" }]);
     await page.goto("/");
     await tarjeta(page, "Ana").click();
+    await asegurarPerfil(page, "Ana");
     await accion(page, "Cambiar de perfil").click();
     await expect(quienEres(page)).toBeVisible();
   });
@@ -343,6 +352,7 @@ test.describe("Historia 2: entrar con el perfil correcto", () => {
   }) => {
     await sembrarPerfiles(page, [{ apodo: "Ana" }]);
     await page.goto("/");
+    await asegurarPerfil(page, "Ana");
     await accion(page, "Cambiar de perfil").click();
     await expect(page.getByRole("heading", { level: 2, name: "Crea tu perfil" })).toBeVisible();
     await page.getByLabel("Tu apodo").fill("Luna");
