@@ -99,7 +99,7 @@ import {
 import { conColorEnPantalla } from "./ayudas-resultados";
 import {
   esperarRuta,
-  franjaUnidad1,
+  franjaUnidad2,
   irAPerfil,
   irARuta,
   nodo,
@@ -536,9 +536,13 @@ test.describe("Historia 2: «Mi meta»", () => {
     await botonGuardarMeta(page).click();
     await esperarRuta(page);
     await esperarNodos(page, NODOS_TODO_HECHO);
-    await expect(page.getByRole("button", { name: /, actual$/ })).toHaveCount(0);
+    // Bolt 020: con la Unidad 0 completa, la única actual es Luciérnaga (Unidad 1).
+    await expect(page.getByRole("button", { name: /, actual$/ })).toHaveCount(1);
+    await expect(
+      page.getByRole("button", { name: "Luciérnaga, actual", exact: true }),
+    ).toBeVisible();
     await expect(page.getByRole("link", { name: /, actual$/ })).toHaveCount(0);
-    await expect(franjaUnidad1(page)).toBeVisible();
+    await expect(franjaUnidad2(page)).toBeVisible();
     const d = await volcar(page);
     expect(d.perfiles[0]).toEqual({
       ...antes,

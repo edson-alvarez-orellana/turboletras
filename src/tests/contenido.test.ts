@@ -37,8 +37,21 @@
 // - Si falla: código distinto de 0 y, en la salida de error, un mensaje por problema con el id de la
 //   pregunta o la clave del hábito y qué falla (pregunta(s), respuesta(s), hábito, unidad, frase,
 //   enunciado, id). Informa todos los problemas, sin trazas de pila.
+//
+// Bolt 020 (textos según su uso y la estructura del curso en src/contenido/curso.json). Interfaz
+// fijada:
+// - Cada texto lleva `uso` (obligatorio: "test", "practica" o "capitulo") y `genero` (null, salvo en
+//   "capitulo", donde es obligatorio y es "misterio", "aventura" o "ciencia_ficcion").
+// - `es_test` es true si y solo si `uso` es "test".
+// - El largo depende del uso (reemplaza el 300 a 600 de antes): test de 330 a 420 palabras,
+//   práctica de 200 a 300 y capítulo de 300 a 600. Las reglas de las preguntas del test siguen igual.
+// - Sin argumentos, además, cada id de `textos` de las lecciones de src/contenido/curso.json debe
+//   existir en textos.json; si no, falla nombrando la lección o el texto que falta. Las rutas se leen
+//   desde el directorio de trabajo (como hoy textos.json y habitos.json): las pruebas copian el
+//   contenido a una carpeta temporal y corren el script ahí para probar el rechazo.
+// - Con un archivo como argumento NO se cruza con curso.json (solo se validan esos textos).
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
@@ -52,6 +65,11 @@ function correr(...args: string[]) {
     cwd: process.cwd(),
     encoding: "utf8",
   });
+}
+
+/** Corre el script sin argumentos en otra carpeta (con su propio src/contenido). */
+function correrEn(cwd: string) {
+  return spawnSync(process.execPath, [SCRIPT], { cwd, encoding: "utf8" });
 }
 
 let n = 0;
@@ -73,6 +91,8 @@ type Texto = {
   titulo: string;
   parrafos: string[];
   es_test: boolean;
+  uso: string;
+  genero: string | null;
   preguntas: Pregunta[];
 };
 
@@ -94,6 +114,8 @@ function valido(id = "texto-de-prueba"): Texto {
     titulo: "Texto de prueba",
     parrafos: [palabras(100, "a"), palabras(100, "b"), palabras(100, "c"), palabras(100, "d")],
     es_test: true,
+    uso: "test",
+    genero: null,
     preguntas: [
       pregunta(1, "literal"),
       pregunta(2, "literal"),
@@ -123,6 +145,12 @@ describe("el contenido real del curso", () => {
     // Ya no es la versión vacía del arnés.
     expect(r.stdout).not.toContain("Sin contenido todavía");
   });
+
+  it("Bolt 020: también nombra los 3 textos de práctica", () => {
+    const r = correr();
+    expect(r.status, `${r.stdout}\n${r.stderr}`).toBe(0);
+    for (const id of ["practica-1", "practica-2", "practica-3"]) expect(r.stdout).toContain(id);
+  });
 });
 
 describe("con un archivo de textos (interfaz para probar el validador)", () => {
@@ -132,25 +160,31 @@ describe("con un archivo de textos (interfaz para probar el validador)", () => {
     expect(r.stdout).toContain("valido-1");
   });
 
-  it("en los bordes (300 y 600 palabras) sigue siendo válido", () => {
-    const corto = valido("borde-300");
-    corto.parrafos = [palabras(150, "a"), palabras(150, "b")];
-    const largo = valido("borde-600");
-    largo.parrafos = [palabras(300, "a"), palabras(300, "b")];
+  it("en los bordes del test (330 y 420 palabras, Bolt 020) sigue siendo válido", () => {
+    const corto = valido("borde-330");
+    corto.parrafos = [palabras(165, "a"), palabras(165, "b")];
+    const largo = valido("borde-420");
+    largo.parrafos = [palabras(210, "a"), palabras(210, "b")];
     const r = conArchivo([corto, largo]);
     expect(r.status, `${r.stdout}\n${r.stderr}`).toBe(0);
   });
 
-  it("menos de 300 palabras: falla", () => {
+  it("un test de menos de 330 palabras: falla (también con 300, que antes valía)", () => {
     const t = valido("corto");
-    t.parrafos = [palabras(150, "a"), palabras(149, "b")];
+    t.parrafos = [palabras(165, "a"), palabras(164, "b")];
     esperarRechazo(conArchivo([t]), "corto", /palabras/i);
+    const antes = valido("corto-300");
+    antes.parrafos = [palabras(150, "a"), palabras(150, "b")];
+    esperarRechazo(conArchivo([antes]), "corto-300", /palabras/i);
   });
 
-  it("más de 600 palabras: falla", () => {
+  it("un test de más de 420 palabras: falla (también con 600, que antes valía)", () => {
     const t = valido("largo");
-    t.parrafos = [palabras(300, "a"), palabras(301, "b")];
+    t.parrafos = [palabras(210, "a"), palabras(211, "b")];
     esperarRechazo(conArchivo([t]), "largo", /palabras/i);
+    const antes = valido("largo-600");
+    antes.parrafos = [palabras(300, "a"), palabras(300, "b")];
+    esperarRechazo(conArchivo([antes]), "largo-600", /palabras/i);
   });
 
   it("un solo párrafo o un párrafo vacío: falla", () => {
@@ -256,11 +290,215 @@ describe("con un archivo de textos (interfaz para probar el validador)", () => {
   });
 
   it("un texto sin la forma esperada (sin preguntas, párrafos que no son texto): falla sin romperse", () => {
-    const r = conArchivo([{ id: "deforme", titulo: "x", es_test: true, parrafos: [1, 2] }]);
+    const r = conArchivo([
+      { id: "deforme", titulo: "x", es_test: true, uso: "test", genero: null, parrafos: [1, 2] },
+    ]);
     expect(r.status).not.toBe(0);
     expect(r.status).not.toBeNull();
     expect(r.stderr).toContain("deforme");
     expect(r.stderr).not.toMatch(/^\s+at\s/m);
+  });
+});
+
+// ---------- Bolt 020: uso, género y largo según el uso ----------
+
+/** Un texto de práctica válido: 250 palabras en 2 párrafos, sin género, con 5 preguntas. */
+function practicaValida(id = "practica-prueba"): Texto {
+  return {
+    ...valido(id),
+    parrafos: [palabras(125, "a"), palabras(125, "b")],
+    es_test: false,
+    uso: "practica",
+  };
+}
+
+/** Un capítulo válido: 450 palabras en 3 párrafos, con género. */
+function capituloValido(id = "capitulo-prueba", genero = "misterio"): Texto {
+  return {
+    ...valido(id),
+    parrafos: [palabras(150, "a"), palabras(150, "b"), palabras(150, "c")],
+    es_test: false,
+    uso: "capitulo",
+    genero,
+  };
+}
+
+describe("Bolt 020: el uso y el género de cada texto", () => {
+  it("una práctica y un capítulo (de cada género) válidos terminan bien y se nombran", () => {
+    const r = conArchivo([
+      practicaValida("prac-ok"),
+      capituloValido("cap-misterio", "misterio"),
+      capituloValido("cap-aventura", "aventura"),
+      capituloValido("cap-cf", "ciencia_ficcion"),
+    ]);
+    expect(r.status, `${r.stdout}\n${r.stderr}`).toBe(0);
+    for (const id of ["prac-ok", "cap-misterio", "cap-aventura", "cap-cf"])
+      expect(r.stdout).toContain(id);
+  });
+
+  it("sin uso, o con un uso desconocido o que no es texto: falla y lo dice", () => {
+    for (const [id, uso] of [
+      ["sin-uso", undefined],
+      ["uso-raro", "lectura"],
+      ["uso-null", null],
+      ["uso-numero", 1],
+    ] as const) {
+      const t = valido(id) as unknown as Record<string, unknown>;
+      if (uso === undefined) delete t.uso;
+      else t.uso = uso;
+      esperarRechazo(conArchivo([t]), id, /uso/i);
+    }
+  });
+
+  it("un test o una práctica con género: falla (el género es solo de los capítulos)", () => {
+    const test = valido("test-con-genero");
+    test.genero = "misterio";
+    esperarRechazo(conArchivo([test]), "test-con-genero", /g[eé]nero/i);
+    const prac = practicaValida("prac-con-genero");
+    prac.genero = "aventura";
+    esperarRechazo(conArchivo([prac]), "prac-con-genero", /g[eé]nero/i);
+  });
+
+  it("sin el campo genero (ni siquiera null): falla", () => {
+    const t = practicaValida("prac-sin-genero") as unknown as Record<string, unknown>;
+    delete t.genero;
+    esperarRechazo(conArchivo([t]), "prac-sin-genero", /g[eé]nero/i);
+  });
+
+  it("un capítulo sin género o con un género desconocido: falla", () => {
+    const sin = capituloValido("cap-sin-genero") as unknown as Record<string, unknown>;
+    sin.genero = null;
+    esperarRechazo(conArchivo([sin]), "cap-sin-genero", /g[eé]nero/i);
+    const raro = capituloValido("cap-genero-raro", "terror");
+    esperarRechazo(conArchivo([raro]), "cap-genero-raro", /g[eé]nero/i);
+    // «mezclar» es una preferencia del perfil, no el género de un texto.
+    const mezclar = capituloValido("cap-mezclar", "mezclar");
+    esperarRechazo(conArchivo([mezclar]), "cap-mezclar", /g[eé]nero/i);
+  });
+
+  it("es_test debe coincidir con el uso: un test con es_test false o una práctica con true fallan", () => {
+    const test = valido("test-sin-es-test");
+    test.es_test = false;
+    esperarRechazo(conArchivo([test]), "test-sin-es-test", /es_test|test/i);
+    const prac = practicaValida("prac-es-test");
+    prac.es_test = true;
+    esperarRechazo(conArchivo([prac]), "prac-es-test", /es_test|test/i);
+    const cap = capituloValido("cap-es-test");
+    cap.es_test = true;
+    esperarRechazo(conArchivo([cap]), "cap-es-test", /es_test|test/i);
+  });
+});
+
+describe("Bolt 020: el largo según el uso", () => {
+  it("práctica: 200 y 300 palabras valen; 199 y 301 fallan", () => {
+    const corta = practicaValida("prac-200");
+    corta.parrafos = [palabras(100, "a"), palabras(100, "b")];
+    const larga = practicaValida("prac-300");
+    larga.parrafos = [palabras(150, "a"), palabras(150, "b")];
+    const r = conArchivo([corta, larga]);
+    expect(r.status, `${r.stdout}\n${r.stderr}`).toBe(0);
+    const menos = practicaValida("prac-199");
+    menos.parrafos = [palabras(100, "a"), palabras(99, "b")];
+    esperarRechazo(conArchivo([menos]), "prac-199", /palabras/i);
+    const mas = practicaValida("prac-301");
+    mas.parrafos = [palabras(150, "a"), palabras(151, "b")];
+    esperarRechazo(conArchivo([mas]), "prac-301", /palabras/i);
+  });
+
+  it("capítulo: 300 y 600 palabras valen; 299 y 601 fallan", () => {
+    const corto = capituloValido("cap-300");
+    corto.parrafos = [palabras(150, "a"), palabras(150, "b")];
+    const largo = capituloValido("cap-600");
+    largo.parrafos = [palabras(300, "a"), palabras(300, "b")];
+    const r = conArchivo([corto, largo]);
+    expect(r.status, `${r.stdout}\n${r.stderr}`).toBe(0);
+    const menos = capituloValido("cap-299");
+    menos.parrafos = [palabras(150, "a"), palabras(149, "b")];
+    esperarRechazo(conArchivo([menos]), "cap-299", /palabras/i);
+    const mas = capituloValido("cap-601");
+    mas.parrafos = [palabras(300, "a"), palabras(301, "b")];
+    esperarRechazo(conArchivo([mas]), "cap-601", /palabras/i);
+  });
+
+  it("el largo de un uso no vale para otro: 250 palabras es práctica, no test; 400 es test, no práctica", () => {
+    const test = valido("test-250");
+    test.parrafos = [palabras(125, "a"), palabras(125, "b")];
+    esperarRechazo(conArchivo([test]), "test-250", /palabras/i);
+    const prac = practicaValida("prac-400");
+    prac.parrafos = [palabras(200, "a"), palabras(200, "b")];
+    esperarRechazo(conArchivo([prac]), "prac-400", /palabras/i);
+  });
+
+  it("una práctica también necesita 2 párrafos o más y opciones bien formadas", () => {
+    const uno = practicaValida("prac-un-parrafo");
+    uno.parrafos = [palabras(250, "a")];
+    esperarRechazo(conArchivo([uno]), "prac-un-parrafo", /p[aá]rrafo/i);
+    const opciones = practicaValida("prac-tres-opciones");
+    (opciones.preguntas[0] as Pregunta).opciones = ["Uno", "Dos", "Tres"];
+    esperarRechazo(conArchivo([opciones]), "prac-tres-opciones", /opci[oó]n/i);
+  });
+});
+
+describe("Bolt 020: los textos de las lecciones (src/contenido/curso.json) existen", () => {
+  const RAIZ = process.cwd();
+  /** Copia el contenido real a una carpeta temporal y devuelve su ruta (con src/contenido). */
+  function copiaDelContenido(): string {
+    const destino = mkdtempSync(join(carpeta, "cwd-"));
+    mkdirSync(join(destino, "src", "contenido"), { recursive: true });
+    for (const f of ["textos.json", "habitos.json", "curso.json"])
+      cpSync(join(RAIZ, "src", "contenido", f), join(destino, "src", "contenido", f));
+    return destino;
+  }
+  const rutaCurso = (cwd: string) => join(cwd, "src", "contenido", "curso.json");
+
+  /** Agrega `extra` a la lista `textos` de la lección `leccionId`, esté donde esté en el JSON. */
+  function agregarTexto(nodo: unknown, leccionId: string, extra: string): boolean {
+    if (Array.isArray(nodo)) return nodo.some((x) => agregarTexto(x, leccionId, extra));
+    if (!nodo || typeof nodo !== "object") return false;
+    const o = nodo as Record<string, unknown>;
+    if (o.id === leccionId && Array.isArray(o.textos)) {
+      o.textos.push(extra);
+      return true;
+    }
+    return Object.values(o).some((v) => agregarTexto(v, leccionId, extra));
+  }
+
+  it("con el contenido real copiado tal cual, termina bien (control de la prueba)", () => {
+    const r = correrEn(copiaDelContenido());
+    expect(r.status, `${r.stdout}\n${r.stderr}`).toBe(0);
+    expect(r.stdout).toContain("practica-1");
+  });
+
+  it("una lección con un texto que no existe en textos.json: falla y nombra el texto o la lección", () => {
+    const cwd = copiaDelContenido();
+    const curso: unknown = JSON.parse(readFileSync(rutaCurso(cwd), "utf8"));
+    expect(agregarTexto(curso, "u1-l1", "texto-fantasma"), "u1-l1 con textos en curso.json").toBe(
+      true,
+    );
+    writeFileSync(rutaCurso(cwd), JSON.stringify(curso));
+    const r = correrEn(cwd);
+    const salida = `${r.stdout}\n${r.stderr}`;
+    expect(r.status, salida).not.toBe(0);
+    expect(r.status).not.toBeNull();
+    expect(r.stderr, salida).toMatch(/texto-fantasma|u1-l1/);
+    expect(r.stderr, "sin trazas de pila").not.toMatch(/^\s+at\s/m);
+  });
+
+  it("un texto que se borró de textos.json pero sigue en una lección: falla", () => {
+    const cwd = copiaDelContenido();
+    const ruta = join(cwd, "src", "contenido", "textos.json");
+    const textos = JSON.parse(readFileSync(ruta, "utf8")) as { id: string }[];
+    writeFileSync(ruta, JSON.stringify(textos.filter((t) => t.id !== "practica-2")));
+    const r = correrEn(cwd);
+    expect(r.status, `${r.stdout}\n${r.stderr}`).not.toBe(0);
+    expect(r.stderr).toMatch(/practica-2/);
+    expect(r.stderr).not.toMatch(/^\s+at\s/m);
+  });
+
+  it("con un archivo de textos como argumento no se cruza con curso.json", () => {
+    // Un archivo con un solo texto válido: si se cruzara con el curso, faltarían los de práctica.
+    const r = conArchivo([valido("solo-este")]);
+    expect(r.status, `${r.stdout}\n${r.stderr}`).toBe(0);
   });
 });
 

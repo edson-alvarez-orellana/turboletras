@@ -3,8 +3,16 @@
 //   src/contenido/curso.ts  -> TipoLeccion, Leccion, Unidad, CURSO
 //   src/curso/ruta.ts       -> EstadoNodo, estadoDeLaRuta(curso, progreso)
 // Solo cuenta como hecha una fila con estado "completada"; "en_curso" o "bloqueada" no.
+//
+// Bolt 020 (docs/bolts/020-luciernaga-y-nota-minima.md): la Unidad 1 «Guía visual» ya tiene sus 4
+// lecciones y la franja «Llega pronto» pasa a la Unidad 2 «Adiós a las regresiones». La estructura
+// del curso vive en src/contenido/curso.json; curso.ts la importa y la tipa (Leccion.textos son ids
+// de textos.json, en orden de intento).
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { CURSO, type Unidad } from "../contenido/curso";
+import { buscarLeccion, CURSO, type Unidad } from "../contenido/curso";
+import { TEXTOS } from "../contenido/textos";
 import { estadoDeLaRuta } from "../curso/ruta";
 import type { EstadoLeccion, ProgresoLeccion } from "../datos/contratos";
 
@@ -61,10 +69,62 @@ describe("CURSO (contenido estático)", () => {
     ]);
   });
 
-  it("la Unidad 1 es «Guía visual» y todavía no tiene lecciones (franja «Llega pronto»)", () => {
+  it("la Unidad 1 es «Guía visual» con sus 4 lecciones en orden, ids, tipos y textos fijados", () => {
     const u1 = CURSO.find((u) => u.numero === 1);
     expect(u1?.titulo).toBe("Guía visual");
-    expect(u1?.lecciones).toEqual([]);
+    const practica = ["practica-1", "practica-2", "practica-3"];
+    expect(u1?.lecciones.map(({ id, titulo, tipo }) => ({ id, titulo, tipo }))).toEqual([
+      { id: "u1-l1", titulo: "Luciérnaga", tipo: "lectura_guiada" },
+      { id: "u1-l2", titulo: "Encuentra tu renglón", tipo: "encuentra_renglon" },
+      { id: "u1-l3", titulo: "Dedo y lápiz", tipo: "dedo_y_lapiz" },
+      { id: "u1-l4", titulo: "Capítulo guiado", tipo: "lectura_guiada" },
+    ]);
+    expect(u1?.lecciones[0]?.textos).toEqual(practica);
+    expect(u1?.lecciones[1]?.textos).toEqual(practica);
+    // «Dedo y lápiz» no lee textos; «Capítulo guiado» recibe los suyos en el Bolt 022.
+    expect(u1?.lecciones[2]?.textos ?? []).toEqual([]);
+    expect(u1?.lecciones[3]?.textos ?? []).toEqual([]);
+  });
+
+  it("la Unidad 2 es «Adiós a las regresiones» y todavía no tiene lecciones (franja «Llega pronto»)", () => {
+    const u2 = CURSO.find((u) => u.numero === 2);
+    expect(u2?.titulo).toBe("Adiós a las regresiones");
+    expect(u2?.lecciones).toEqual([]);
+  });
+
+  it("las lecciones de la Unidad 0 no traen textos", () => {
+    for (const l of CURSO.find((u) => u.numero === 0)?.lecciones ?? [])
+      expect(l.textos ?? [], l.id).toEqual([]);
+  });
+
+  it("cada texto de una lección existe en textos.json, es de práctica o capítulo y no se repite en la lista", () => {
+    const porId = new Map(TEXTOS.map((t) => [t.id, t]));
+    for (const l of CURSO.flatMap((u) => u.lecciones)) {
+      const lista = l.textos ?? [];
+      expect(new Set(lista).size, `${l.id}: textos repetidos`).toBe(lista.length);
+      for (const id of lista) {
+        const t = porId.get(id);
+        expect(t, `${l.id}: falta el texto ${id} en textos.json`).toBeDefined();
+        expect(["practica", "capitulo"], `${l.id}: ${id}`).toContain(t?.uso);
+        expect(t?.es_test, `${l.id}: ${id}`).toBe(false);
+      }
+    }
+  });
+
+  it("buscarLeccion encuentra las lecciones de la Unidad 1 y no inventa otras", () => {
+    expect(buscarLeccion("u1-l1")).toMatchObject({ id: "u1-l1", tipo: "lectura_guiada" });
+    expect(buscarLeccion("u1-l4")).toMatchObject({ id: "u1-l4", titulo: "Capítulo guiado" });
+    expect(buscarLeccion("u1-l5")).toBeUndefined();
+    expect(buscarLeccion("u1l1")).toBeUndefined();
+  });
+
+  it("CURSO es lo que dice src/contenido/curso.json (la única fuente de la estructura)", () => {
+    const crudo: unknown = JSON.parse(
+      readFileSync(join(process.cwd(), "src", "contenido", "curso.json"), "utf8"),
+    );
+    const unidades = Array.isArray(crudo) ? crudo : (crudo as { unidades?: unknown }).unidades;
+    expect(Array.isArray(unidades), "curso.json: una lista de unidades").toBe(true);
+    expect(CURSO).toEqual(unidades);
   });
 
   it("las unidades van en orden por número, empezando en 0, y los ids de lección no se repiten", () => {
@@ -77,27 +137,84 @@ describe("CURSO (contenido estático)", () => {
   });
 });
 
+const U1_BLOQUEADA = ["u1-l1:bloqueada", "u1-l2:bloqueada", "u1-l3:bloqueada", "u1-l4:bloqueada"];
+
 describe("estadoDeLaRuta con el CURSO real", () => {
-  it("sin progreso: Test de lectura es la actual y las otras dos están bloqueadas", () => {
+  it("sin progreso: Test de lectura es la actual y todo lo demás (también la Unidad 1) está bloqueado", () => {
     expect(estadoDeLaRuta(CURSO, [])).toEqual([
       { leccionId: "u0-l1", estado: "actual" },
       { leccionId: "u0-l2", estado: "bloqueada" },
       { leccionId: "u0-l3", estado: "bloqueada" },
+      { leccionId: "u1-l1", estado: "bloqueada" },
+      { leccionId: "u1-l2", estado: "bloqueada" },
+      { leccionId: "u1-l3", estado: "bloqueada" },
+      { leccionId: "u1-l4", estado: "bloqueada" },
     ]);
   });
 
-  it("con la primera completada: hecha, actual, bloqueada", () => {
+  it("con la primera completada: hecha, actual y el resto bloqueadas", () => {
     expect(estados(estadoDeLaRuta(CURSO, [fila("u0-l1")]))).toEqual([
       "u0-l1:hecha",
       "u0-l2:actual",
       "u0-l3:bloqueada",
+      ...U1_BLOQUEADA,
     ]);
   });
 
-  it("con las tres completadas: todas hechas y ninguna actual", () => {
+  it("con la Unidad 0 completa: Luciérnaga es la actual y las otras tres de la Unidad 1 bloqueadas", () => {
     const r = estadoDeLaRuta(CURSO, [fila("u0-l1"), fila("u0-l2"), fila("u0-l3")]);
-    expect(estados(r)).toEqual(["u0-l1:hecha", "u0-l2:hecha", "u0-l3:hecha"]);
-    expect(r.some((n) => n.estado === "actual")).toBe(false);
+    expect(estados(r)).toEqual([
+      "u0-l1:hecha",
+      "u0-l2:hecha",
+      "u0-l3:hecha",
+      "u1-l1:actual",
+      "u1-l2:bloqueada",
+      "u1-l3:bloqueada",
+      "u1-l4:bloqueada",
+    ]);
+    expect(r.filter((n) => n.estado === "actual")).toHaveLength(1);
+  });
+
+  it("Luciérnaga en curso (falló la nota mínima) sigue como actual; nada se abre", () => {
+    const r = estadoDeLaRuta(CURSO, [
+      fila("u0-l1"),
+      fila("u0-l2"),
+      fila("u0-l3"),
+      fila("u1-l1", "en_curso", { intentos: 2, mejor_comprension: 40 }),
+    ]);
+    expect(estados(r).slice(3)).toEqual([
+      "u1-l1:actual",
+      "u1-l2:bloqueada",
+      "u1-l3:bloqueada",
+      "u1-l4:bloqueada",
+    ]);
+  });
+
+  it("Luciérnaga completada: hecha, y «Encuentra tu renglón» pasa a ser la actual", () => {
+    const r = estadoDeLaRuta(CURSO, [fila("u0-l1"), fila("u0-l2"), fila("u0-l3"), fila("u1-l1")]);
+    expect(estados(r).slice(3)).toEqual([
+      "u1-l1:hecha",
+      "u1-l2:actual",
+      "u1-l3:bloqueada",
+      "u1-l4:bloqueada",
+    ]);
+  });
+
+  it("Luciérnaga completada sin la Unidad 0 (respaldo raro): la regla manda, el test es la actual", () => {
+    const r = estadoDeLaRuta(CURSO, [fila("u1-l1")]);
+    expect(estados(r)).toEqual([
+      "u0-l1:actual",
+      "u0-l2:bloqueada",
+      "u0-l3:bloqueada",
+      ...U1_BLOQUEADA,
+    ]);
+  });
+
+  it("todo el curso hecho: ninguna actual", () => {
+    const todas = CURSO.flatMap((u) => u.lecciones.map((l) => fila(l.id)));
+    const r = estadoDeLaRuta(CURSO, todas);
+    expect(r).toHaveLength(7);
+    expect(r.every((n) => n.estado === "hecha")).toBe(true);
   });
 });
 

@@ -127,7 +127,7 @@ Unidades 4 a 8 y reto final, más los juegos diferidos (J-L.3, J-L.5, J-L.6 y J-
 | ~~P-02 Mascota, paleta y lema~~ | **Decididos en la fase 1** (D-37) | — |
 | Pantallas y flujo | **Fase 2** | Fase 3 |
 | P-09 Agrupación, punto y renglones | Antes de la fase 5 | Fase 5 |
-| P-08 Nota mínima de comprensión | Antes de la fase 6 | Fase 6 |
+| ~~P-08 Nota mínima de comprensión~~ (resuelto, D-43) | Plan del lote B | Fase 6 |
 | P-10 (restos) y P-04 | Antes y durante la fase 6 | Fase 6 |
 | P-03 Aviso de privacidad | Fase 9 | Piloto |
 | P-05 ¿Fusionar progresos? | Después del piloto | Fase 10 |

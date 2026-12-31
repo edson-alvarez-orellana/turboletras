@@ -241,7 +241,7 @@ Almacenamiento: **IndexedDB** con **Dexie**. Convenciones: nombres en español, 
 | `marcarRespaldo(perfilIds, cuando)` | Marca `ultimo_respaldo`. Se llama **solo después** de entregar el archivo (5.4, exportar, paso 4); por eso va separado de la lectura. |
 | `analizarRespaldo(texto)` | Lee y valida el archivo **sin escribir nada**; devuelve un informe (perfiles que contiene, conflictos, versión) o un error claro. |
 | `importarRespaldo(respaldo, decisiones)` | En una sola transacción aplica la decisión del usuario para cada perfil (reemplazar o guardar como copia). Si algo falla, no cambia nada. |
-| `guardarLectura(perfilId, sesion, respuestas, leccionId)` / `obtenerPuntoDePartida(perfilId)` | En una sola transacción guarda una lectura con sus respuestas y, si corresponde, completa la lección. También devuelve el test del punto de partida guardado (Bolt 018). Es la primera parte de `guardarSesion`: XP, racha y medallas se suman en el lote C. |
+| `guardarLectura(perfilId, sesion, respuestas, leccion)` / `obtenerPuntoDePartida(perfilId)` | En una sola transacción guarda una lectura con sus respuestas y, si corresponde, actualiza la lección: `{ id, aprobada: true }` (o solo el id) la completa; `{ id, aprobada: false }` suma un intento y la deja en curso, salvo que ya estuviera completada, que nunca vuelve atrás (Bolt 020, D-43). También devuelve el test del punto de partida guardado (Bolt 018). Es la primera parte de `guardarSesion`: XP, racha y medallas se suman en el lote C. |
 | `obtenerProgreso(perfilId)` / `completarLeccion(perfilId, leccionId, datos)` | Lee las filas de `progreso_leccion` del perfil y, en una sola transacción, marca una lección como completada: suma un intento, guarda la mayor comprensión y la fecha de la primera vez (Bolt 017). |
 | `reiniciarDatos()` | Borra la base completa y deja una nueva y vacía. Solo desde la pantalla de recuperación y tras una confirmación explícita (D-32). Antes de borrar comprueba que ninguna otra pestaña retenga la base; si alguna lo hace, devuelve `bloqueado` sin borrar nada. |
 
@@ -320,7 +320,7 @@ Al abrir la base, la versión y las tablas se leen primero con la API nativa de 
 ### 6.2 Progresión
 - Una lección se desbloquea al completar la anterior.
 - Una unidad avanza de fase de guía solo con **comprensión ≥ 80 %** en el repaso de la unidad (no solo por completar lecciones).
-- **Una lección solo cuenta como completada si se alcanza una nota mínima de comprensión** (valor pendiente, P-08; una sola constante configurable). Si no se alcanza, hay que **repetirla con otro texto** antes de desbloquear la siguiente. Repetir no resta XP ni hay vidas. Ver [ai-dlc.md](ai-dlc.md), sección 4.3.
+- **Una lección solo cuenta como completada si se alcanza una nota mínima de comprensión** (**60 %, 3 de 5**, con lectura fiable: D-43; una sola constante configurable, `NOTA_MINIMA_PCT`). Si no se alcanza, hay que **repetirla con otro texto** antes de desbloquear la siguiente. Repetir no resta XP ni hay vidas. Ver [ai-dlc.md](ai-dlc.md), sección 4.3.
 - El 80 % exigido al cerrar la unidad es distinto: decide el cambio de fase de guía, no el desbloqueo de lecciones.
 
 ### 6.3 Progresión de la guía

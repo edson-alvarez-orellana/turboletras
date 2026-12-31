@@ -1,8 +1,25 @@
-// Estructura del curso (contenido estático, D-09). Bolt 017: solo la Unidad 0 tiene lecciones;
-// la Unidad 1 llega en el lote B. Detalle: docs/bolts/017-ruta-y-progreso.md, sección 4.
+// Estructura del curso (contenido estático, D-09). La única fuente es curso.json, que también lee
+// scripts/validar-contenido.mjs para comprobar que los textos de cada lección existen.
+// Detalle: docs/bolts/017-ruta-y-progreso.md, sección 4, y docs/bolts/020-luciernaga-y-nota-minima.md.
+import datos from "./curso.json" with { type: "json" };
 
-export type TipoLeccion = "test_lectura" | "cuestionario_habitos" | "mi_meta";
-export type Leccion = { id: string; titulo: string; tipo: TipoLeccion };
+export type TipoLeccion =
+  | "test_lectura"
+  | "cuestionario_habitos"
+  | "mi_meta"
+  /** J-1.1 y J-1.4: lectura con el punto rojo, mini test y nota mínima (D-43). */
+  | "lectura_guiada"
+  /** J-1.2 (Bolt 021). */
+  | "encuentra_renglon"
+  /** J-1.3 (Bolt 021). */
+  | "dedo_y_lapiz";
+export type Leccion = {
+  id: string;
+  titulo: string;
+  tipo: TipoLeccion;
+  /** Ids de textos.json, en orden de intento (solo en las lecciones que leen un texto). */
+  textos?: string[];
+};
 export type Unidad = {
   numero: number;
   titulo: string;
@@ -10,18 +27,7 @@ export type Unidad = {
   lecciones: Leccion[];
 };
 
-export const CURSO: Unidad[] = [
-  {
-    numero: 0,
-    titulo: "Punto de partida",
-    lecciones: [
-      { id: "u0-l1", titulo: "Test de lectura", tipo: "test_lectura" },
-      { id: "u0-l2", titulo: "Detective de hábitos", tipo: "cuestionario_habitos" },
-      { id: "u0-l3", titulo: "Mi meta", tipo: "mi_meta" },
-    ],
-  },
-  { numero: 1, titulo: "Guía visual", lecciones: [] },
-];
+export const CURSO = datos as Unidad[];
 
 /** Busca una lección por su id en todo el curso. */
 export function buscarLeccion(id: string): Leccion | undefined {

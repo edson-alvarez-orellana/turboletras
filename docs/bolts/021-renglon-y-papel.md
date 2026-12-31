@@ -3,7 +3,7 @@
 - **UT:** UT-4 (Curso y comprensión)
 - **Fase:** 6 (Unidades 0 y 1)
 - **Lote:** B, Unidad 1 (rama `lote/B-unidad-1`), segundo Bolt de tres
-- **Estado:** Planificado
+- **Estado:** Aprobado (2026-12-31, todas las recomendaciones)
 - **Fecha de plan:** 2026-12-31
 - **Cierre:** *(pendiente)*
 
@@ -80,7 +80,7 @@ Encuentra tu renglón usa **uno de los textos de práctica del Bolt 020** (`Lecc
 - Sonido al terminar los 2 minutos (los sonidos llegan con la gamificación, y son opcionales).
 - Otras guías en papel (tarjeta, regla).
 
-## 6. Decisiones pendientes para Edson
+## 6. Decisiones (aprobadas por Edson el 2026-12-31: todas las recomendadas)
 
 1. **Sin nota mínima en estas dos lecciones:** «Encuentra tu renglón» es un calentamiento y «Dedo y lápiz» es autoinforme; se completan al terminarlas. *(Recomendado: la nota mínima es de comprensión y aquí no hay preguntas sobre el texto.)*
 2. **Líneas, no páginas:** se pregunta por líneas leídas, porque las páginas cambian mucho entre libros. *(Recomendado.)*

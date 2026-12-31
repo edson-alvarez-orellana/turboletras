@@ -408,6 +408,10 @@ describe("la ruta a partir de lo guardado", () => {
       { leccionId: "u0-l1", estado: "hecha" },
       { leccionId: "u0-l2", estado: "actual" },
       { leccionId: "u0-l3", estado: "bloqueada" },
+      { leccionId: "u1-l1", estado: "bloqueada" },
+      { leccionId: "u1-l2", estado: "bloqueada" },
+      { leccionId: "u1-l3", estado: "bloqueada" },
+      { leccionId: "u1-l4", estado: "bloqueada" },
     ]);
   });
 });
@@ -475,6 +479,10 @@ describe("progreso, borrar perfil y respaldo", () => {
       { leccionId: "u0-l1", estado: "hecha" },
       { leccionId: "u0-l2", estado: "hecha" },
       { leccionId: "u0-l3", estado: "actual" },
+      { leccionId: "u1-l1", estado: "bloqueada" },
+      { leccionId: "u1-l2", estado: "bloqueada" },
+      { leccionId: "u1-l3", estado: "bloqueada" },
+      { leccionId: "u1-l4", estado: "bloqueada" },
     ]);
     expect(await progreso(rd, beto.id)).toEqual([]);
     // Y en el destino se puede seguir avanzando sobre lo importado.
@@ -524,6 +532,10 @@ describe("progreso, borrar perfil y respaldo", () => {
       { leccionId: "u0-l1", estado: "actual" },
       { leccionId: "u0-l2", estado: "bloqueada" },
       { leccionId: "u0-l3", estado: "bloqueada" },
+      { leccionId: "u1-l1", estado: "bloqueada" },
+      { leccionId: "u1-l2", estado: "bloqueada" },
+      { leccionId: "u1-l3", estado: "bloqueada" },
+      { leccionId: "u1-l4", estado: "bloqueada" },
     ]);
   });
 });

@@ -17,12 +17,12 @@ import { Safy } from "../../diseno/Safy";
 import { useFocoEnTitulo } from "../../diseno/useFocoEnTitulo";
 import { agrupar } from "../../motor/agrupar";
 import { arrancar, crearCronometro, pausar, tiempoActivo } from "../../motor/cronometro";
-import { tamanoDeLetra } from "../../motor/escala";
 import { componerRenglones } from "../../motor/renglones";
 import { calcularResultado, type ResultadoLectura } from "../../motor/resultado";
 import estilos from "../lector/LectorPrueba.module.css";
 import { Preguntas } from "../lector/Preguntas";
 import { Resultados } from "../lector/Resultados";
+import { useEscalado } from "../lector/useEscalado";
 
 type Etapa = "explicacion" | "lectura" | "preguntas" | "resultados";
 const LECCION = "u0-l1";
@@ -44,7 +44,6 @@ export function TestLectura() {
   const [resultado, setResultado] = useState<ResultadoLectura | null>(null);
   const [fallo, setFallo] = useState(false);
   const [tiempo, setTiempo] = useState(0);
-  const [tamano, setTamano] = useState(20);
   const [guardando, setGuardando] = useState(false);
   const crono = useRef(crearCronometro());
   // Si «Salir» pausó la lectura, «Seguir con el test» la reanuda; si ya estaba en pausa, sigue así.
@@ -67,37 +66,8 @@ export function TestLectura() {
   }, [letra]);
   const palabras = contarPalabras(TEST_INICIAL);
 
-  const escalar = useCallback(() => {
-    const c = contenedor.current;
-    if (!c || c.clientWidth === 0) return;
-    const actual = Number.parseFloat(getComputedStyle(c).fontSize);
-    let mayor = 0;
-    for (const r of c.querySelectorAll('[data-testid="renglon"]')) {
-      const rango = document.createRange();
-      rango.selectNodeContents(r);
-      mayor = Math.max(mayor, rango.getBoundingClientRect().width);
-    }
-    const nuevo = tamanoDeLetra({
-      anchoMedido: mayor,
-      tamanoMedido: actual,
-      anchoDisponible: c.clientWidth * 0.98,
-    });
-    const r = Math.floor(nuevo * 10) / 10;
-    setTamano((t) => (Math.abs(t - r) <= 0.15 ? t : r));
-  }, []);
-
-  useEffect(() => {
-    if (etapa !== "lectura") return;
-    let vigente = true;
-    const medir = () => vigente && escalar();
-    document.fonts
-      .load('1em "Literata"')
-      .then(() => document.fonts.ready)
-      .then(medir, medir);
-    return () => {
-      vigente = false;
-    };
-  }, [etapa, escalar]);
+  // Se reescala también al girar el teléfono o cambiar el ancho (defecto del Bolt 018, Bolt 020).
+  const tamano = useEscalado(contenedor, porParrafo, etapa === "lectura");
 
   const pausarL = useCallback(() => {
     crono.current = pausar(crono.current, performance.now());

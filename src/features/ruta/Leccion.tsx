@@ -9,10 +9,11 @@ import { Safy } from "../../diseno/Safy";
 import { useFocoEnTitulo } from "../../diseno/useFocoEnTitulo";
 import { Detective } from "../habitos/Detective";
 import { MiMeta } from "../habitos/MiMeta";
+import { LeccionLectura } from "../leccion/LeccionLectura";
 import { PuntoDePartida } from "../test-lectura/PuntoDePartida";
 import { TestLectura } from "../test-lectura/TestLectura";
 
-/** Lecciones que todavía no existen (las de la Unidad 1 llegan en el lote B). */
+/** Lecciones que todavía no existen (o que todavía no tienen sus textos). */
 function EnPreparacion({ titulo: t }: { titulo: string }) {
   const titulo = useFocoEnTitulo<HTMLHeadingElement>();
   const navegar = useNavigate();
@@ -59,5 +60,7 @@ export function Leccion() {
     return estado === "hecha" ? <PuntoDePartida /> : <TestLectura key={id} />;
   if (leccion.tipo === "cuestionario_habitos") return <Detective key={id} />;
   if (leccion.tipo === "mi_meta") return <MiMeta key={id} />;
+  if (leccion.tipo === "lectura_guiada" && leccion.textos?.length)
+    return <LeccionLectura key={id} leccion={leccion} />;
   return <EnPreparacion titulo={leccion.titulo} />;
 }

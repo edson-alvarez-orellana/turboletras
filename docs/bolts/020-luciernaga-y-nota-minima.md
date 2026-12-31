@@ -3,7 +3,7 @@
 - **UT:** UT-4 (Curso y comprensión)
 - **Fase:** 6 (Unidades 0 y 1)
 - **Lote:** B, Unidad 1 (rama `lote/B-unidad-1`), primer Bolt de tres
-- **Estado:** Planificado
+- **Estado:** Terminado (en la rama del lote; se publica con el lote B)
 - **Fecha de plan:** 2026-12-31
 - **Cierre:** *(pendiente)*
 
@@ -119,7 +119,7 @@ Los textos de práctica: **3 textos originales** de 200 a 300 palabras (`uso: "p
 - Un «texto más fácil» después de varios fallos: hace falta contenido graduado. Por ahora, otro texto y la ayuda.
 - El repaso de la unidad y la regla del 80 % para cambiar de fase de guía (ver decisión 5).
 
-## 6. Decisiones pendientes para Edson
+## 6. Decisiones (aprobadas por Edson el 2026-12-31: todas las recomendadas)
 
 1. **Nota mínima (P-08): 3 de 5 (60 %)**, igual para todas las lecciones de lectura. *(Recomendado: es el mismo borde que ya usa la regla de lectura superficial; el 80 % queda para el repaso de la unidad.)* Alternativa: 4 de 5 (80 %), más exigente desde el primer día.
 2. **Intentos:** se puede repetir sin límite, siempre con otro texto, y **desde el segundo fallo aparece la ayuda**. Nunca se salta la lección. *(Recomendado.)* Alternativa: después de 3 fallos, dejar pasar igual.
@@ -157,8 +157,14 @@ Casos borde: 320 px y 390 px, tema oscuro, sin conexión, CSP, foco y lector de 
 
 ## Resultado *(se completa al cerrar)*
 
-- **Arnés (`npm run check:rapido`):** *(resultado)*
-- **Hallazgos del revisor:** *(bloqueantes / sugerencias)*
+- **Arnés (`npm run check:rapido`):** verde (2170 pruebas unitarias, tipos, formato y contenido). Las pruebas de navegador están escritas (`e2e/luciernaga.spec.ts` y ajustes en ruta, hábitos, perfiles y test) y se corren al cerrar el lote (D-42).
+- **Desviación para el checkpoint 2 (historia 3):** el criterio decía que `LectorGuiado` se usa en el test, en «Probar el lector» y en las lecciones. Se compartió **el escalado de la letra** (`useEscalado`, en los tres) y **el punto rojo con su desplazamiento** (`usePuntoGuia`, en «Probar el lector» y las lecciones); `LectorGuiado` se usa solo en las lecciones. «Probar el lector» conserva su vista previa, el modo automático y el retroceso, y el test no tiene punto. El teclado, la pausa y «Salir» siguen escritos en cada uno; se propone unificarlos (`usePausaYSalir`) cuando se toque el lector en la Unidad 2. El defecto del test al girar el teléfono sí quedó resuelto.
+- **Hallazgos del revisor:**
+  - Bloqueantes corregidos: en pausa, Espacio no reanudaba la lectura; tras «Intentar otra vez» el foco se perdía (ahora vuelve al título y la página sube); la desviación de arriba quedó anotada.
+  - Sugerencias aplicadas: «Necesitas 3 de 5» se calcula con la constante; «Prueba a avanzar» pasó a «Intenta avanzar»; preguntas de práctica ajustadas (la 3 de `practica-1` alineada con el texto, la inferencia de `practica-2` reemplazada por una de verdad y opciones de largo parejo para que la correcta no se note).
+  - Para más adelante: un estilo común del lector en lugar de importar `LectorPrueba.module.css`; no contar en `mejor_comprension` las lecturas no fiables (lote C, junto con las mejores marcas); dar solo `{ id, aprobada }` en `guardarLectura` (hoy también acepta el id solo, que usa el test); el cuadro «¿Salir?» fuera de la lectura dice «Seguir leyendo»; si falla el guardado al aprobar, se ve «¡Lección completada!» con el aviso, aunque la ruta no avanza.
+  - Interpretación de @QA: en modo temporal no se muestra el aviso de guardado (se guarda en memoria y ya hay una franja propia).
+  - `u1-l2` ya trae sus textos en `curso.json` (los usa el Bolt 021).
 - **Commit en la rama del lote:** *(hash)*
 - **Aprobación de Edson (lote):** *(fecha)*
 - **PR del lote:** *(enlace)*

@@ -11,12 +11,19 @@
 // Bolt 018: /leccion/u0-l1 ya es el test de lectura (ver e2e/ayudas-test-lectura.ts).
 // Bolt 019: /leccion/u0-l2 es el detective de hábitos y /leccion/u0-l3 «Mi meta» (ver
 // e2e/ayudas-habitos.ts). «En preparación» queda solo para lecciones futuras.
+// Bolt 020: la Unidad 1 «Guía visual» ya tiene 4 lecciones (siempre a la vista, bloqueadas hasta
+// terminar la Unidad 0; su título va como h3 «Unidad 1: Guía visual») y la franja «Llega pronto» pasa
+// a la Unidad 2: «Unidad 2: Adiós a las regresiones. Llega pronto». /leccion/u1-l1 es Luciérnaga
+// (ver e2e/ayudas-luciernaga.ts); u1-l2 a u1-l4 muestran «En preparación».
 import { expect, type Locator, type Page } from "@playwright/test";
 import { accion } from "./ayudas-perfiles";
 
 export const TITULO_RUTA = "Unidad 0: Punto de partida";
 export const TITULO_PERFIL = "Tu perfil";
-export const FRANJA_UNIDAD_1 = "Unidad 1: Guía visual. Llega pronto";
+export const TITULO_UNIDAD_1 = "Unidad 1: Guía visual";
+export const FRANJA_UNIDAD_2 = "Unidad 2: Adiós a las regresiones. Llega pronto";
+/** La franja de antes (Bolt 017): ya no debe verse. */
+export const FRANJA_UNIDAD_1_VIEJA = "Unidad 1: Guía visual. Llega pronto";
 export const AVISO_BLOQUEADA = "Termina la lección anterior para abrir esta";
 export const EN_PREPARACION = "En preparación";
 
@@ -29,7 +36,32 @@ export const LECCIONES_U0 = [
   { id: "u0-l2", titulo: "Detective de hábitos" },
   { id: "u0-l3", titulo: "Mi meta" },
 ] as const;
-export type TituloLeccion = (typeof LECCIONES_U0)[number]["titulo"];
+/** Las lecciones de la Unidad 1, en orden (src/contenido/curso.json, Bolt 020). */
+export const LECCIONES_U1 = [
+  { id: "u1-l1", titulo: "Luciérnaga" },
+  { id: "u1-l2", titulo: "Encuentra tu renglón" },
+  { id: "u1-l3", titulo: "Dedo y lápiz" },
+  { id: "u1-l4", titulo: "Capítulo guiado" },
+] as const;
+export type TituloLeccion =
+  (typeof LECCIONES_U0)[number]["titulo"] | (typeof LECCIONES_U1)[number]["titulo"];
+
+/**
+ * Completa una lista de nodos de la Unidad 0 («título, estado», como los de `nodosEnOrden`) con los
+ * de la Unidad 1 que deben venir detrás: con la Unidad 0 toda hecha, Luciérnaga es la actual y las
+ * otras tres bloqueadas; si no, las cuatro bloqueadas. Si la lista ya trae nodos de la Unidad 1, la
+ * devuelve igual.
+ */
+export function conUnidad1(nodosU0: string[]): string[] {
+  const titulosU1 = LECCIONES_U1.map((l) => l.titulo as string);
+  if (nodosU0.some((n) => titulosU1.some((t) => n.startsWith(`${t}, `)))) return nodosU0;
+  const u0Hecha =
+    nodosU0.length === LECCIONES_U0.length && nodosU0.every((n) => n.endsWith(", hecha"));
+  return [
+    ...nodosU0,
+    ...LECCIONES_U1.map((l, i) => `${l.titulo}, ${u0Hecha && i === 0 ? "actual" : "bloqueada"}`),
+  ];
+}
 
 const escapar = (t: string) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
@@ -69,7 +101,9 @@ export async function nodosEnOrden(page: Page): Promise<string[]> {
 
 export const avisoBloqueada = (page: Page) =>
   page.getByRole("status").filter({ hasText: AVISO_BLOQUEADA });
-export const franjaUnidad1 = (page: Page) => page.getByText(FRANJA_UNIDAD_1, { exact: true });
+export const franjaUnidad2 = (page: Page) => page.getByText(FRANJA_UNIDAD_2, { exact: true });
+export const tituloUnidad1 = (page: Page) =>
+  page.getByRole("heading", { name: TITULO_UNIDAD_1, exact: true });
 export const enPreparacion = (page: Page) => page.getByText(EN_PREPARACION).first();
 export const volverALaRuta = (page: Page) => accion(page, "Volver a la ruta");
 

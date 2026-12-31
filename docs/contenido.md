@@ -97,10 +97,62 @@ Las opciones tienen largos parecidos, para que la correcta no se note por ser la
 
 Mensaje cuando ningún hábito suma 2 puntos: «¡Bien! No vemos hábitos que te frenen mucho. Igual vas a practicar para leer todavía mejor.»
 
-## 6. Pendientes de contenido
+## 6. Textos de práctica de la Unidad 1 (Bolt 020)
+
+Los usan «Luciérnaga» (J-1.1) y «Encuentra tu renglón» (J-1.2), en este orden de intento. Son originales, de 200 a 300 palabras, con 5 preguntas (2 literales, 2 de inferencia y 1 de idea principal); la correcta va en negrita. Pendientes de revisión de Edson (P-04) en el checkpoint 2 del lote B.
+
+### practica-1: «Las luces del cerro» (225 palabras)
+
+> Cada verano, la familia de Tomás pasaba una semana en la casa de su tía, al pie de un cerro. De día no había mucho que hacer: el río estaba lejos y la señal del teléfono iba y venía. Pero apenas oscurecía, el pasto alto del cerro se llenaba de pequeñas luces verdes que se encendían y se apagaban sin ruido.
+>
+> La primera noche, Tomás pensó que eran chispas de alguna fogata. Su tía se rio y le explicó que eran luciérnagas, unos escarabajos que producen luz en la parte de atrás del cuerpo. No queman ni se calientan: su luz es fría. Le contó también que cada especie tiene su propio ritmo de destellos, como si usaran un código para encontrarse entre ellas.
+>
+> Tomás quiso comprobarlo. Se sentó en una piedra con una linterna y un cuaderno, y empezó a contar los segundos entre un destello y otro. Algunas luces parpadeaban rápido, otras con calma, y unas pocas respondían a las demás casi al mismo tiempo.
+>
+> La última noche intentó algo distinto. Encendió la linterna, contó dos segundos y la apagó, una y otra vez, siempre con el mismo ritmo. Al rato, una luz verde se acercó despacio hasta posarse en su rodilla. Tomás no se movió. Pensó que, por una vez, había logrado decir algo en un idioma que no era el suyo.
+
+1. *(Literal)* ¿Dónde pasaba Tomás una semana cada verano? En la casa de su abuela, junto al río · **En la casa de su tía, al pie de un cerro** · En un campamento escolar en el bosque · En una cabaña cerca del mar
+2. *(Literal)* ¿Cómo es la luz de las luciérnagas, según la tía? Caliente, como la de una fogata · **Fría: no quema ni se calienta** · Azul y muy fuerte · Igual en todas las especies
+3. *(Inferencia)* ¿Para qué contaba Tomás los segundos entre los destellos? **Para comprobar si cada luz parpadeaba con su propio ritmo** · Para saber a qué hora debía volver a la casa · Para medir cuánto duraba la batería de su linterna · Para contarle a su tía cuántas luces había visto
+4. *(Inferencia)* ¿Por qué crees que la luciérnaga se acercó a Tomás la última noche? Porque la linterna estaba caliente y le gustaba · Porque Tomás tenía restos de comida en la rodilla · **Porque los destellos parejos parecían una señal suya** · Porque ya no quedaban otras luces en todo el cerro
+5. *(Idea principal)* ¿De qué trata sobre todo el texto? Lo aburrido que es un verano sin señal de teléfono · **Un niño que descubre y prueba el código de las luciérnagas** · Cómo se arma una fogata segura en el campo de noche · Una tía que colecciona escarabajos raros en su casa
+
+### practica-2: «El puente de las cuerdas» (225 palabras)
+
+> En lo alto de los Andes, hace más de quinientos años, los caminos tenían que cruzar ríos que corrían por quebradas muy profundas. No había hierro ni grandes máquinas, pero la gente encontró una solución con lo que tenía a mano: el pasto. Con miles de hebras de un pasto duro y largo trenzaban cuerdas, y con esas cuerdas armaban puentes colgantes.
+>
+> Construir uno era trabajo de muchas familias. Cada una preparaba su parte de cuerda delgada en casa. Después se juntaban todas, se trenzaban en cuerdas cada vez más gruesas y, al final, quedaban unos cables tan anchos como un brazo. Se tendían de un lado al otro del río, se ataban a grandes piedras y se cubría el piso con ramas para poder caminar.
+>
+> El pasto, sin embargo, se seca y se debilita con el sol y la lluvia. Por eso el puente se renovaba cada año: se tejía uno nuevo y el viejo se dejaba caer al agua. Era también una fiesta, con comida y música, porque nadie podía hacerlo solo. Los mayores enseñaban a los más jóvenes cómo trenzar, para que la costumbre no se perdiera.
+>
+> En una quebrada del Perú todavía se mantiene esa costumbre. Cuando las familias terminan, el primer cruce se hace despacio, mirando al frente y dando pasos parejos, mientras el puente se mece sobre el río.
+
+1. *(Literal)* ¿Con qué material se hacían las cuerdas del puente? Con hierro traído de otras tierras · Con cuero de llama · **Con hebras de un pasto duro y largo** · Con ramas de árboles grandes
+2. *(Literal)* ¿Cada cuánto se renovaba el puente? Cada mes · **Cada año** · Cada diez años · Solo cuando se caía
+3. *(Inferencia)* ¿Por qué crees que el primer cruce del puente nuevo se hace despacio y con pasos parejos? **Porque el puente se mece y así se cruza con más seguridad** · Porque en la fiesta está prohibido correr por el camino · Porque el puente nuevo es más corto que el viejo · Porque las familias quieren mirar el río desde arriba
+4. *(Inferencia)* ¿Qué se puede deducir sobre el puente viejo que se dejaba caer al agua? Que era más fuerte que el nuevo · **Que ya no era seguro porque el pasto se había debilitado** · Que se usaba para pescar · Que lo guardaban para la fiesta del año siguiente
+5. *(Idea principal)* ¿Cuál es la idea principal del texto? Los ríos de los Andes corren por quebradas peligrosas · Las fiestas andinas siempre tienen comida y música · **Familias andinas tejen y renuevan juntas puentes de pasto** · El hierro es el mejor material para construir puentes
+
+### practica-3: «La biblioteca que viajaba en bote» (213 palabras)
+
+> En el pueblo de Inés no había biblioteca. Las casas estaban repartidas a lo largo de un río ancho y lento, y la mayoría de los caminos eran de agua. Por eso, cuando la maestra Rosa consiguió un bote viejo, todos pensaron que lo usaría para pescar. Nadie imaginó que lo iba a llenar de libros.
+>
+> Rosa pintó el bote de amarillo, le puso un techo de lona contra el sol y armó estantes con cajones de fruta. Los sábados salía temprano y se detenía en cada muelle. Tocaba una campana, y los niños bajaban corriendo para elegir un libro y devolver el de la semana anterior. Algunos adultos también se acercaban, aunque decían que solo venían a mirar.
+>
+> Al principio, muchos libros volvían mojados o con las páginas dobladas. Rosa no se enojó. En lugar de eso, repartió bolsas de plástico y enseñó a marcar la página con una hoja seca. Poco a poco, los libros empezaron a regresar casi como habían salido.
+>
+> Inés esperaba la campana toda la semana. Un sábado, en vez de pedir un libro, le entregó a Rosa un cuaderno cosido a mano. Adentro había una historia escrita por ella, con dibujos. Desde ese día, el bote amarillo llevó también un libro que no venía de ninguna imprenta.
+
+1. *(Literal)* ¿De qué color pintó Rosa el bote? Azul · Verde · Rojo · **Amarillo**
+2. *(Literal)* ¿Qué hacía Rosa al llegar a cada muelle? **Tocaba una campana** · Leía un cuento en voz alta · Tocaba la bocina del motor · Gritaba el nombre de cada niño
+3. *(Inferencia)* ¿Por qué Rosa repartió bolsas de plástico? Para que los niños guardaran la fruta · **Para que los libros no se mojaran en el viaje por el río** · Para recoger la basura del muelle · Porque los niños se las pidieron como regalo
+4. *(Inferencia)* ¿Qué muestra el cuaderno que Inés le entregó a Rosa? Que Inés ya no quería leer los libros del bote · Que Inés había perdido un libro de la biblioteca · **Que leer la animó a escribir sus propias historias** · Que Inés quería ser maestra de dibujo en la escuela
+5. *(Idea principal)* ¿De qué trata sobre todo el texto? Cómo se repara y se pinta un bote viejo de madera · **Una maestra que lleva libros en bote y contagia la lectura** · Un pueblo donde todos salen a pescar los sábados · Una niña que aprende a nadar en un río ancho y lento
+
+## 7. Pendientes de contenido
 
 1. Ampliar el capítulo 1 de Misterio a 300-600 palabras.
 2. Escribir el capítulo 1 de Aventura y de Ciencia ficción con el mismo formato.
 3. Escribir el texto del test final, equivalente al inicial (sección 4), cuando se haga la Unidad 8.
-4. Escribir los capítulos y preguntas de las unidades 1 a 8.
+4. Escribir los capítulos y preguntas de las unidades 1 a 8 (los textos de práctica de la Unidad 1 están en la sección 6).
 5. Conservar los párrafos y diálogos en el texto al cargarlo en el lector (el prototipo los aplanaba).

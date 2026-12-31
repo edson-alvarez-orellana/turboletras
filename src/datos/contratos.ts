@@ -74,14 +74,16 @@ export interface RepositorioProgreso {
     datos: { comprension: number | null; cuando: string },
   ): Promise<Resultado<ProgresoLeccion>>;
   /**
-   * En UNA transacción: la sesión, sus respuestas y, si se indica, la lección como completada con su
-   * comprensión. También anota la actividad del día. Perfil que no existe: `perfil_inexistente`.
+   * En UNA transacción: la sesión, sus respuestas y, si se indica, la lección. Aprobada: queda
+   * completada con su comprensión. No aprobada (Bolt 020, D-43): suma un intento y, si no estaba
+   * completada, queda en curso; una completada nunca vuelve atrás. Un id solo equivale a aprobada.
+   * También anota la actividad del día. Perfil que no existe: `perfil_inexistente`.
    */
   guardarLectura(
     perfilId: string,
     sesion: Omit<Sesion, "id" | "perfil_id">,
     respuestas: Omit<Respuesta, "id" | "sesion_id">[],
-    leccionId: string | null,
+    leccion: string | LeccionDeLaLectura | null,
   ): Promise<Resultado<Sesion>>;
   /**
    * Cambia solo género, minutos por día y tamaño de letra (Bolt 019). Un valor fuera de la lista:
@@ -197,6 +199,8 @@ export type Sesion = {
   fiable: boolean;
   creado_en: string;
 };
+/** Qué hacer con la lección al guardar una lectura (Bolt 020). */
+export type LeccionDeLaLectura = { id: string; aprobada: boolean };
 export type Respuesta = {
   id: string;
   sesion_id: string;

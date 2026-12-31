@@ -3,7 +3,7 @@
 - **UT:** UT-4 (Curso y comprensión)
 - **Fase:** 6 (Unidades 0 y 1)
 - **Lote:** B, Unidad 1 (rama `lote/B-unidad-1`), tercer Bolt de tres
-- **Estado:** Planificado
+- **Estado:** Aprobado (2026-12-31, todas las recomendaciones)
 - **Fecha de plan:** 2026-12-31
 - **Cierre:** *(pendiente)*
 
@@ -70,7 +70,7 @@ export function capitulosEnOrden(
 - El repaso de la unidad y la medalla «Unidad completada» (lote C).
 - El índice de legibilidad (Fernández-Huerta) en el validador: se anota en cada texto a mano, como orientación.
 
-## 6. Decisiones pendientes para Edson
+## 6. Decisiones (aprobadas por Edson el 2026-12-31: todas las recomendadas)
 
 1. **Al fallar, otro género:** el texto «distinto» que exige la regla (D-33) es el capítulo 1 de otra historia. *(Recomendado: no hace falta escribir capítulos de reserva.)* Alternativa: escribir un capítulo 1 alternativo por género (3 textos más).
 2. **«Mezclar» empieza por Misterio.** *(Recomendado.)*
