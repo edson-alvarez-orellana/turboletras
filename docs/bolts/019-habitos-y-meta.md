@@ -3,7 +3,7 @@
 - **UT:** UT-4 (Curso y comprensión)
 - **Fase:** 6 (Unidades 0 y 1)
 - **Lote:** A, Unidad 0 (rama `lote/A-unidad-0`), tercer Bolt de tres
-- **Estado:** Aprobado
+- **Estado:** Terminado (en la rama del lote; se publica con el lote A)
 - **Fecha de plan:** 2026-12-31
 - **Cierre:** *(pendiente)*
 
@@ -34,23 +34,23 @@ Las dos lecciones que cierran la Unidad 0. **Detective de hábitos** es un cuest
 
 > Como persona que empieza, quiero saber qué hábitos me frenan al leer, para entender qué voy a practicar.
 
-- [ ] **Dado** la lección actual «Detective de hábitos», **cuando** la abro, **entonces** veo una explicación de una pantalla («No hay respuestas buenas ni malas: responde cómo lees de verdad») y luego «Pregunta 1 de 9».
-- [ ] **Dado** una pregunta, **cuando** elijo una de sus 3 respuestas, **entonces** paso a la siguiente; puedo volver a la anterior con «Atrás» y cambiar la respuesta; se puede responder todo con el teclado y el foco va al enunciado de cada pregunta.
-- [ ] **Dado** la función pura `perfilDeHabitos(respuestas)`, **cuando** se calcula, **entonces** suma los puntos de cada hábito (0, 1 o 2 por respuesta), devuelve los **dos** con más puntos, desempata por el orden fijo de la lista de hábitos e ignora los hábitos con 0 puntos. Si ningún hábito suma 2 o más, devuelve una lista vacía.
-- [ ] **Dado** el final, **cuando** veo el resultado, **entonces** aparecen mis dos hábitos con su frase y la unidad que los trabaja; con la lista vacía, el mensaje de felicitación. «Continuar» completa `u0-l2` y vuelve a la ruta con «Mi meta» como actual.
-- [ ] **Dado** «Salir» a mitad, **cuando** confirmo, **entonces** vuelvo a la ruta sin completar la lección.
-- [ ] **Dado** el contenido, **cuando** corre `npm run test:contenido`, **entonces** se comprueba que hay 9 preguntas, cada una de un hábito conocido, con 3 respuestas de 0, 1 y 2 puntos, y que cada hábito apunta a una unidad que existe.
+- [x] **Dado** la lección actual «Detective de hábitos», **cuando** la abro, **entonces** veo una explicación de una pantalla («No hay respuestas buenas ni malas: responde cómo lees de verdad») y luego «Pregunta 1 de 9».
+- [x] **Dado** una pregunta, **cuando** elijo una de sus 3 respuestas, **entonces** paso a la siguiente; puedo volver a la anterior con «Atrás» y cambiar la respuesta; se puede responder todo con el teclado y el foco va al enunciado de cada pregunta.
+- [x] **Dado** la función pura `perfilDeHabitos(respuestas)`, **cuando** se calcula, **entonces** suma los puntos de cada hábito (0, 1 o 2 por respuesta), devuelve los **dos** con más puntos, desempata por el orden fijo de la lista de hábitos e ignora los hábitos con 0 puntos. Si ningún hábito suma 2 o más, devuelve una lista vacía.
+- [x] **Dado** el final, **cuando** veo el resultado, **entonces** aparecen mis dos hábitos con su frase y la unidad que los trabaja; con la lista vacía, el mensaje de felicitación. «Continuar» completa `u0-l2` y vuelve a la ruta con «Mi meta» como actual.
+- [x] **Dado** «Salir» a mitad, **cuando** confirmo, **entonces** vuelvo a la ruta sin completar la lección.
+- [x] **Dado** el contenido, **cuando** corre `npm run test:contenido`, **entonces** se comprueba que hay 9 preguntas, cada una de un hábito conocido, con 3 respuestas de 0, 1 y 2 puntos, y que cada hábito apunta a una unidad que existe.
 
 ### Historia 2: Mi meta
 
 > Como persona que empieza, quiero elegir qué historias leer, cuánto por día y el tamaño de letra, para que el curso se ajuste a mí.
 
-- [ ] **Dado** «Mi meta», **cuando** la abro, **entonces** veo los tres grupos con los valores actuales de mi perfil ya marcados (por defecto Mezclar, 5 minutos y normal). Cada grupo es un conjunto de opciones con nombre, que se usa con el teclado.
-- [ ] **Dado** el tamaño de letra, **cuando** cambio la opción, **entonces** la vista previa muestra un renglón de ejemplo con ese largo de renglón (40, 32 o 26 caracteres, [motor-lector.md](../motor-lector.md), 2.4).
-- [ ] **Dado** «Guardar», **cuando** lo toco, **entonces** `genero_preferido`, `meta_diaria_min` y `tamano_letra` quedan en el perfil, `u0-l3` queda completada y vuelvo a la ruta con la Unidad 0 completa. Si guardar falla, se muestra un mensaje claro y no se completa la lección.
-- [ ] **Dado** un tamaño de letra guardado, **cuando** abro el test de lectura o «Probar el lector», **entonces** los renglones empiezan con ese tamaño (en «Probar el lector» se puede seguir cambiando para esa lectura, sin tocar el perfil).
-- [ ] **Dado** «Mi meta» ya hecha, **cuando** la abro y cambio algo, **entonces** se guarda el cambio y la lección sigue hecha.
-- [ ] **Dado** un respaldo exportado después de guardar la meta, **cuando** lo importo en un dispositivo limpio, **entonces** el perfil trae el mismo género, los mismos minutos y el mismo tamaño.
+- [x] **Dado** «Mi meta», **cuando** la abro, **entonces** veo los tres grupos con los valores actuales de mi perfil ya marcados (por defecto Mezclar, 5 minutos y normal). Cada grupo es un conjunto de opciones con nombre, que se usa con el teclado.
+- [x] **Dado** el tamaño de letra, **cuando** cambio la opción, **entonces** la vista previa muestra un renglón de ejemplo con ese largo de renglón (40, 32 o 26 caracteres, [motor-lector.md](../motor-lector.md), 2.4).
+- [x] **Dado** «Guardar», **cuando** lo toco, **entonces** `genero_preferido`, `meta_diaria_min` y `tamano_letra` quedan en el perfil, `u0-l3` queda completada y vuelvo a la ruta con la Unidad 0 completa. Si guardar falla, se muestra un mensaje claro y no se completa la lección.
+- [x] **Dado** un tamaño de letra guardado, **cuando** abro el test de lectura o «Probar el lector», **entonces** los renglones empiezan con ese tamaño (en «Probar el lector» se puede seguir cambiando para esa lectura, sin tocar el perfil).
+- [x] **Dado** «Mi meta» ya hecha, **cuando** la abro y cambio algo, **entonces** se guarda el cambio y la lección sigue hecha.
+- [x] **Dado** un respaldo exportado después de guardar la meta, **cuando** lo importo en un dispositivo limpio, **entonces** el perfil trae el mismo género, los mismos minutos y el mismo tamaño.
 
 ## 4. Contratos de datos
 
@@ -128,8 +128,19 @@ Casos borde: tocar «Guardar» dos veces seguidas; perfil borrado en otra pesta�
 
 ## Resultado *(se completa al cerrar)*
 
-- **Arnés:** *(resultado)*
-- **Hallazgos del revisor:** *(bloqueantes / sugerencias)*
+- **Arnés:** en verde (2026-12-31). Pasan las verificaciones rápidas, con 2051 pruebas unitarias, de las cuales 73 son nuevas. El validador revisa el cuestionario: 9 preguntas y 8 hábitos. Hubo además una corrida previa de las 419 pruebas de navegador, de las cuales 36 son nuevas. El arnés completo corre al cerrar el lote.
+- **Hallazgos del revisor:** ningún bloqueante. Se aplicaron estas sugerencias:
+  - El título dice «Tu hábito para trabajar» cuando hay uno solo.
+  - Al volver con «Atrás», la respuesta elegida se ve marcada, en violeta y no en verde.
+  - Si un respaldo trae minutos que no están en la lista, se marca el valor más cercano.
+  - Después de guardar, el perfil en memoria se vuelve a leer.
+  - El error del validador nombra la pregunta y el hábito.
+  - Dos ajustes de redacción: «no perder el lugar» y «¿Lees todo al mismo ritmo…?».
+- **Para el checkpoint 2:** «Volver atrás sin necesidad» tiene dos preguntas, así que puede sumar el doble que los otros hábitos y sale más seguido. ¿Se deja así o se cuenta el promedio de sus dos respuestas?
+- **Para más adelante:**
+  - La vista previa de la letra usa tamaños fijos, mientras que el lector ajusta el tamaño al ancho.
+  - El validador acepta unidades de 0 a 8 en lugar de leer las unidades del curso.
+- **Nota del commit:** el commit del Bolt 018 ya incluía parte de las pruebas del validador del 019, y este commit agrega tres pruebas de navegador del 018 que pidió su revisión: foco, «Salir» con el tiempo detenido y sin rojo en toda la página.
 - **Commit en la rama del lote:** *(hash)*
 - **Aprobación de Edson (lote):** *(fecha)*
 - **PR del lote:** *(enlace)*

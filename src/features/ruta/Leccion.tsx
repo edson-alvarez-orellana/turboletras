@@ -7,10 +7,12 @@ import { Boton } from "../../diseno/Boton";
 import { Pantalla } from "../../diseno/Pantalla";
 import { Safy } from "../../diseno/Safy";
 import { useFocoEnTitulo } from "../../diseno/useFocoEnTitulo";
+import { Detective } from "../habitos/Detective";
+import { MiMeta } from "../habitos/MiMeta";
 import { PuntoDePartida } from "../test-lectura/PuntoDePartida";
 import { TestLectura } from "../test-lectura/TestLectura";
 
-/** Lecciones que todavía no existen (Bolt 019 en adelante). */
+/** Lecciones que todavía no existen (las de la Unidad 1 llegan en el lote B). */
 function EnPreparacion({ titulo: t }: { titulo: string }) {
   const titulo = useFocoEnTitulo<HTMLHeadingElement>();
   const navegar = useNavigate();
@@ -55,5 +57,7 @@ export function Leccion() {
   if (estado === "bloqueada") return <Navigate to="/inicio" replace />;
   if (leccion.tipo === "test_lectura")
     return estado === "hecha" ? <PuntoDePartida /> : <TestLectura key={id} />;
+  if (leccion.tipo === "cuestionario_habitos") return <Detective key={id} />;
+  if (leccion.tipo === "mi_meta") return <MiMeta key={id} />;
   return <EnPreparacion titulo={leccion.titulo} />;
 }

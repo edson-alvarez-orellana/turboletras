@@ -308,6 +308,69 @@ test.describe("Historia 1: la lectura", () => {
     await verNumeros(page, 74_000, 4);
   });
 
+  test("el foco: al empezar a leer va a «Terminé»; al pausar, a «Seguir leyendo»", async ({
+    page,
+  }) => {
+    await page.clock.install();
+    await mateoEnElTest(page);
+    await congelarReloj(page);
+    await empezarTest(page);
+    await expect(botonTermine(page)).toBeFocused();
+    await botonPausa(page).click();
+    await enPausa(page);
+    await expect(botonSeguir(page)).toBeFocused();
+  });
+
+  test("«Salir» durante la lectura detiene el tiempo; «Seguir con el test» reanuda solo si no estaba en pausa; no cuenta lo que el cuadro estuvo abierto (ni en segundo plano)", async ({
+    page,
+  }) => {
+    await page.clock.install();
+    await mateoEnElTest(page);
+    await congelarReloj(page);
+    await empezarTest(page);
+    await page.clock.runFor(20_000); // cuenta: 20 s
+
+    // 1) Leyendo: el cuadro abierto no cuenta y al cancelar se sigue leyendo.
+    await botonSalirTest(page).click();
+    await expect(cuadroSalir(page)).toBeVisible();
+    await page.clock.runFor(30_000); // no cuenta
+    await seguirConElTest(page).click();
+    await expect(cuadroSalir(page)).toHaveCount(0);
+    await expect(botonSeguir(page)).toBeHidden();
+    expect((await renglonesLegibles(page)).length).toBeGreaterThan(0);
+    await page.clock.runFor(10_000); // cuenta: 30 s
+
+    // 2) En pausa: abrir y cancelar el cuadro la deja en pausa.
+    await botonPausa(page).click();
+    await enPausa(page);
+    await botonSalirTest(page).click();
+    await expect(cuadroSalir(page)).toBeVisible();
+    await page.clock.runFor(15_000); // no cuenta
+    await seguirConElTest(page).click();
+    await expect(cuadroSalir(page)).toHaveCount(0);
+    await enPausa(page);
+    expect(await renglonesLegibles(page)).toEqual([]);
+    await page.clock.runFor(5_000); // en pausa: no cuenta
+    await botonSeguir(page).click();
+    await expect(botonSeguir(page)).toBeHidden();
+
+    // 3) Con el cuadro abierto pasa a segundo plano: tampoco cuenta.
+    await botonSalirTest(page).click();
+    await expect(cuadroSalir(page)).toBeVisible();
+    await segundoPlano(page, true);
+    await page.clock.runFor(40_000); // no cuenta
+    await segundoPlano(page, false);
+    await seguirConElTest(page).click();
+    await expect(cuadroSalir(page)).toHaveCount(0);
+    // Volver de segundo plano no tiene por qué seguir solo: si quedó en pausa, se sigue a mano.
+    if (await botonSeguir(page).isVisible()) await botonSeguir(page).click();
+    await expect(botonSeguir(page)).toBeHidden();
+    await page.clock.runFor(14_000); // cuenta: 44 s
+    await botonTermine(page).click();
+    await responderTest(page, CUATRO_DE_CINCO);
+    await verNumeros(page, 44_000, 4);
+  });
+
   test("la tecla Espacio pausa y sigue (fuera de un botón)", async ({ page }) => {
     await page.clock.install();
     await mateoEnElTest(page);
@@ -910,9 +973,13 @@ test.describe("modo temporal, sin conexión, CSP y sin rojo", () => {
       expect(await conColorEnPantalla(page, rojo), "explicación").toEqual([]);
       await congelarReloj(page);
       await empezarTest(page);
-      expect(await conColorEnPantalla(page, rojo), "lectura").toEqual([]);
+      // Mientras se lee, el encabezado de la app (con el punto de la marca) se oculta, como en el
+      // lector: no hay ningún rojo del punto en TODA la página, no solo en `main`.
+      await expect(page.locator("html")).toHaveAttribute("data-modo-lectura", "");
+      await expect(page.locator("header").first()).toBeHidden();
+      expect(await conColorEnPantalla(page, rojo, "html"), "lectura (toda la página)").toEqual([]);
       await botonPausa(page).click();
-      expect(await conColorEnPantalla(page, rojo), "pausa").toEqual([]);
+      expect(await conColorEnPantalla(page, rojo, "html"), "pausa (toda la página)").toEqual([]);
       await botonSeguir(page).click();
       await page.clock.runFor(74_000);
       await botonTermine(page).click();

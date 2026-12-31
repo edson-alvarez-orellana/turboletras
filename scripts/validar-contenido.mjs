@@ -4,19 +4,73 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
-const ruta = process.argv[2] ?? join(process.cwd(), "src", "contenido", "textos.json");
-let textos;
-try {
-  textos = JSON.parse(readFileSync(ruta, "utf8"));
-} catch (e) {
-  console.error(`No se pudo leer ${ruta}: ${e instanceof Error ? e.message : e}`);
-  process.exit(1);
-}
-if (!Array.isArray(textos)) {
-  console.error("El archivo debe ser una lista de textos.");
-  process.exit(1);
+function leer(ruta) {
+  try {
+    return JSON.parse(readFileSync(ruta, "utf8"));
+  } catch (e) {
+    console.error(`No se pudo leer ${ruta}: ${e instanceof Error ? e.message : e}`);
+    process.exit(1);
+  }
 }
 const errores = [];
+const CLAVES = [
+  "perder_renglon",
+  "regresiones",
+  "palabra_a_palabra",
+  "vocalizacion",
+  "distraccion",
+  "olvidar_lo_leido",
+  "palabras_dificiles",
+  "mismo_ritmo",
+];
+function validarHabitos(c) {
+  if (!c || typeof c !== "object" || !Array.isArray(c.habitos) || !Array.isArray(c.preguntas)) {
+    errores.push("habitos: el archivo debe tener las listas habitos y preguntas");
+    return;
+  }
+  const vistos = new Set();
+  for (const h of c.habitos) {
+    const k = typeof h?.habito === "string" ? h.habito : "(sin hábito)";
+    if (!CLAVES.includes(k)) errores.push(`${k}: hábito desconocido`);
+    if (vistos.has(k)) errores.push(`${k}: hábito repetido`);
+    vistos.add(k);
+    if (typeof h?.frase !== "string" || !h.frase.trim()) errores.push(`${k}: frase vacía`);
+    if (!Number.isInteger(h?.unidad) || h.unidad < 0 || h.unidad > 8)
+      errores.push(`${k}: unidad inválida`);
+    if (!c.preguntas.some((p) => p?.habito === k)) errores.push(`${k}: hábito sin preguntas`);
+  }
+  if (c.preguntas.length !== 9)
+    errores.push(`habitos: tiene ${c.preguntas.length} preguntas (deben ser 9)`);
+  const ids = new Set();
+  for (const p of c.preguntas) {
+    const id = typeof p?.id === "string" && p.id ? p.id : "(sin id)";
+    if (id === "(sin id)") errores.push(`${id}: pregunta sin id`);
+    if (ids.has(id)) errores.push(`${id}: id de pregunta repetido`);
+    ids.add(id);
+    if (!CLAVES.includes(p?.habito) || !vistos.has(p?.habito))
+      errores.push(`${id}: hábito ${p?.habito} desconocido o fuera de la lista`);
+    if (typeof p?.enunciado !== "string" || !p.enunciado.trim())
+      errores.push(`${id}: enunciado vacío`);
+    const r = p?.respuestas;
+    if (!Array.isArray(r) || r.length !== 3 || r.some((x) => typeof x !== "string" || !x.trim()))
+      errores.push(`${id}: debe tener 3 respuestas no vacías`);
+  }
+  if (!errores.length)
+    console.log(`habitos: ${c.preguntas.length} preguntas, ${c.habitos.length} hábitos. Bien.`);
+}
+let textos = [];
+if (process.argv[2]) {
+  const d = leer(process.argv[2]);
+  if (Array.isArray(d)) textos = d;
+  else if (d && typeof d === "object") validarHabitos(d);
+  else {
+    console.error("El archivo debe ser una lista de textos o un cuestionario.");
+    process.exit(1);
+  }
+} else {
+  textos = leer(join(process.cwd(), "src", "contenido", "textos.json"));
+  validarHabitos(leer(join(process.cwd(), "src", "contenido", "habitos.json")));
+}
 for (const t of textos) {
   const id = typeof t?.id === "string" ? t.id : "(sin id)";
   const mal = (m) => errores.push(`${id}: ${m}`);

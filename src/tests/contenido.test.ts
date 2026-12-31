@@ -343,7 +343,8 @@ describe("con un archivo de cuestionario (objeto { habitos, preguntas })", () =>
   it("una pregunta de un hábito conocido que no está en la lista de hábitos: falla", () => {
     const c = cuestionarioValido();
     c.habitos = c.habitos.filter((h) => h.habito !== "mismo_ritmo");
-    rechazoCuestionario(conArchivo(c), "mismo_ritmo", /h[aá]bito/i);
+    // La pregunta que queda suelta es la última (hab-9): se nombra por su id.
+    rechazoCuestionario(conArchivo(c), "hab-9", /h[aá]bito/i);
   });
 
   it("2 o 4 respuestas, o respuestas que no son una lista: falla", () => {
@@ -442,7 +443,13 @@ describe("con un archivo de cuestionario (objeto { habitos, preguntas })", () =>
   });
 
   it("un objeto sin la forma esperada, o un JSON que no es lista ni objeto: falla sin romperse", () => {
-    for (const contenido of [{}, { habitos: "x", preguntas: 3 }, { preguntas: [] }, 42, '"texto"']) {
+    for (const contenido of [
+      {},
+      { habitos: "x", preguntas: 3 },
+      { preguntas: [] },
+      42,
+      '"texto"',
+    ]) {
       const r = conArchivo(contenido);
       expect(r.status, JSON.stringify(contenido)).not.toBe(0);
       expect(r.status).not.toBeNull();

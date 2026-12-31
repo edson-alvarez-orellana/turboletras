@@ -331,6 +331,30 @@ export function crearRepositorio(
         return aPerfil(fila);
       }),
 
+    actualizarPreferencias: (perfilId, cambios) =>
+      ejecutar((db) =>
+        db.transaction("rw", db.perfiles, async () => {
+          const c = cambios as Record<string, unknown>;
+          // Solo estas claves y estos valores; cualquier otra clave se ignora.
+          const validos: Record<string, readonly unknown[]> = {
+            genero_preferido: ["misterio", "aventura", "ciencia_ficcion", "mezclar"],
+            meta_diaria_min: [5, 10, 15, 20],
+            tamano_letra: ["pequena", "normal", "grande"],
+          };
+          const limpio: Record<string, unknown> = {};
+          for (const [k, lista] of Object.entries(validos))
+            if (k in c) {
+              if (!lista.includes(c[k])) throw new ErrorDeRegla("preferencia_invalida");
+              limpio[k] = c[k];
+            }
+          const fila = await db.perfiles.get(perfilId);
+          if (!fila) throw new ErrorDeRegla("perfil_inexistente");
+          const nueva = { ...fila, ...limpio };
+          await db.perfiles.put(nueva);
+          return aPerfil(nueva);
+        }),
+      ),
+
     tieneProgreso: (id) =>
       ejecutar(async (db) => {
         const fila = await db.perfiles.get(id);

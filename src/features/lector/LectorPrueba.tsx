@@ -7,6 +7,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { useDatos } from "../../app/DatosContexto";
 import { Boton, EnlaceBoton } from "../../diseno/Boton";
 import { Pantalla } from "../../diseno/Pantalla";
 import { useFocoEnTitulo } from "../../diseno/useFocoEnTitulo";
@@ -73,7 +74,9 @@ const esControl = (e: EventTarget | null) =>
 export function LectorPrueba() {
   const titulo = useFocoEnTitulo<HTMLHeadingElement>();
   const [salto, setSalto] = useState<Salto>(2);
-  const [letra, setLetra] = useState<PreferenciaLetra>("normal");
+  const { activo } = useDatos();
+  // Empieza con el tamaño del perfil (Mi meta); cambiarlo aquí vale solo para esta lectura.
+  const [letra, setLetra] = useState<PreferenciaLetra>(activo?.tamano_letra ?? "normal");
   const [tamano, setTamano] = useState(20);
   const [modo, setModo] = useState<Modo>("vista");
   const [avance, setAvance] = useState<EstadoAvance>(() => iniciarAvance(0));

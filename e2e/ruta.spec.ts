@@ -14,13 +14,15 @@
 //   con completarLeccion se prueba en src/tests/repositorio-progreso-temporal.test.ts y aquí solo
 //   que la ruta, sus nodos y la barra funcionan sin guardar nada.
 // - Bolt 018: «Test de lectura» ya no muestra «En preparación»: sin hacer, abre la explicación del
-//   test (se sale con «Salir» y su confirmación); hecho, «Tu punto de partida». Las demás lecciones
-//   siguen «En preparación» hasta el Bolt 019.
+//   test (se sale con «Salir» y su confirmación); hecho, «Tu punto de partida».
+// - Bolt 019: «Detective de hábitos» abre su explicación (se sale con «Salir» y su confirmación) y
+//   «Mi meta» su pantalla, también hechas. Ninguna lección muestra ya «En preparación».
 // - Si leer el progreso falla, la pantalla muestra un mensaje en role="alert", sin texto técnico ni
 //   pantalla en blanco.
 // Bolt 018: «¡Perfil creado!» ya no tiene «Continuar»; aquí se usa el enlace «Más tarde», que lleva
 // a la ruta como antes («Ir al punto de partida» abre el test).
 import { type Browser, expect, type Locator, type Page, test } from "@playwright/test";
+import { esperarExplicacionDetective, esperarMeta, salirDelDetective } from "./ayudas-habitos";
 import {
   abrirImportar,
   botonImportar,
@@ -301,8 +303,9 @@ test.describe("Historia 1: ver mi ruta", () => {
     await esperarRuta(page);
     await nodo(page, "Detective de hábitos", "actual").click();
     await expect(page).toHaveURL(/\/leccion\/u0-l2$/);
-    await expect(enPreparacion(page)).toBeVisible();
-    await volverALaRuta(page).click();
+    // Bolt 019: abre la explicación del detective; se sale con «Salir» y su confirmación.
+    await esperarExplicacionDetective(page);
+    await salirDelDetective(page);
     await esperarNodos(page, PRIMERA_HECHA);
   });
 
@@ -311,7 +314,8 @@ test.describe("Historia 1: ver mi ruta", () => {
     await esperarNodos(page, TODO_HECHO);
     await nodo(page, "Mi meta", "hecha").click();
     await expect(page).toHaveURL(/\/leccion\/u0-l3$/);
-    await expect(enPreparacion(page)).toBeVisible();
+    // Bolt 019: «Mi meta» hecha se abre de nuevo para cambiar las opciones.
+    await esperarMeta(page);
   });
 
   test("Perfil tiene apodo, avatar, «Probar el lector», «Cambiar de perfil», «Guardar un respaldo» y «Borrar perfil»; Ruta vuelve", async ({
@@ -409,14 +413,13 @@ test.describe("Historia 1: diseño y accesibilidad", () => {
         expect(await noTapado(nodoCualquiera(page, l.titulo)), l.titulo).toBe(true);
 
       await nodo(page, "Detective de hábitos", "actual").click();
-      await expect(enPreparacion(page)).toBeVisible();
+      await esperarExplicacionDetective(page);
       expect(await medir(page), `lección a ${ancho}px`).toMatchObject({
         sx: false,
         chicos: [],
         fuera: [],
       });
-      await volverALaRuta(page).click();
-      await esperarRuta(page);
+      await salirDelDetective(page);
 
       await irAPerfil(page, "Ana");
       expect(await medir(page), `Perfil a ${ancho}px`).toMatchObject({
@@ -735,8 +738,8 @@ test.describe("Historia 2: modo temporal, sin conexión y CSP", () => {
     await esperarRuta(page);
     await esperarNodos(page, PRIMERA_HECHA);
     await nodo(page, "Detective de hábitos", "actual").click();
-    await expect(enPreparacion(page)).toBeVisible();
-    await volverALaRuta(page).click();
+    await esperarExplicacionDetective(page);
+    await salirDelDetective(page);
     await irAPerfil(page, "Ana");
     await irARuta(page);
     expect(v.errores).toEqual([]);

@@ -8,8 +8,9 @@
 // - /perfil conserva lo que antes había en /inicio, con el título h2 «Tu perfil», el apodo, el
 //   avatar (data-testid="avatar-inicio", se conserva el nombre) y las mismas acciones;
 // - /leccion/<id> muestra «En preparación» y «Volver a la ruta» (lleva a /inicio).
-// Bolt 018: /leccion/u0-l1 ya es el test de lectura (ver e2e/ayudas-test-lectura.ts); las demás
-// lecciones siguen «En preparación» hasta el Bolt 019.
+// Bolt 018: /leccion/u0-l1 ya es el test de lectura (ver e2e/ayudas-test-lectura.ts).
+// Bolt 019: /leccion/u0-l2 es el detective de hábitos y /leccion/u0-l3 «Mi meta» (ver
+// e2e/ayudas-habitos.ts). «En preparación» queda solo para lecciones futuras.
 import { expect, type Locator, type Page } from "@playwright/test";
 import { accion } from "./ayudas-perfiles";
 

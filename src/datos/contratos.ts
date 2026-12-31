@@ -37,6 +37,7 @@ export type ErrorRepositorio =
   | "apodo_invalido"
   | "avatar_invalido"
   | "bloqueado" // otra pestaña impide borrar la base
+  | "preferencia_invalida"
   | "desconocido";
 
 /** El repositorio nunca lanza hacia las pantallas: devuelve un resultado. */
@@ -82,6 +83,14 @@ export interface RepositorioProgreso {
     respuestas: Omit<Respuesta, "id" | "sesion_id">[],
     leccionId: string | null,
   ): Promise<Resultado<Sesion>>;
+  /**
+   * Cambia solo género, minutos por día y tamaño de letra (Bolt 019). Un valor fuera de la lista:
+   * `preferencia_invalida`, sin escribir nada. Perfil que no existe: `perfil_inexistente`.
+   */
+  actualizarPreferencias(
+    perfilId: string,
+    cambios: Partial<Pick<Perfil, "genero_preferido" | "meta_diaria_min" | "tamano_letra">>,
+  ): Promise<Resultado<Perfil>>;
   /** El test del punto de partida guardado (la sesión `es_test` más reciente), o null. */
   obtenerPuntoDePartida(perfilId: string): Promise<Resultado<Sesion | null>>;
   /**

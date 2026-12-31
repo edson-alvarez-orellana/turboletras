@@ -85,7 +85,7 @@ Las opciones tienen largos parecidos, para que la correcta no se note por ser la
 
 | Orden | Hábito | Pregunta | Frase que muestra Safy | Unidad |
 |---|---|---|---|---|
-| 1 | `perder_renglon` | Al pasar al renglón siguiente, ¿te pierdes o lees dos veces el mismo? | Perder el renglón: con la guía visual vas a practicar no perder el sitio. | 1 |
+| 1 | `perder_renglon` | Al pasar al renglón siguiente, ¿te pierdes o lees dos veces el mismo? | Perder el renglón: con la guía visual vas a practicar no perder el lugar. | 1 |
 | 2 | `distraccion` | ¿Te das cuenta de que leíste un párrafo entero pensando en otra cosa? | Distraerte al leer: seguir un ritmo con la guía te ayuda a mantener la atención. | 1 |
 | 3 | `regresiones` | ¿Vuelves atrás a releer una palabra aunque ya la entendiste? | Volver atrás sin necesidad: vas a practicar releer solo cuando de verdad sirve. | 2 |
 | 3 | `regresiones` | ¿Relees una oración completa por costumbre, sin que haga falta? | (la misma) | 2 |
@@ -93,7 +93,7 @@ Las opciones tienen largos parecidos, para que la correcta no se note por ser la
 | 5 | `vocalizacion` | Cuando lees en silencio, ¿mueves los labios o murmuras? | Mover los labios al leer: vas a practicar leer por frases, sin murmurar. | 4 |
 | 6 | `olvidar_lo_leido` | Al terminar una página, ¿te cuesta contar de qué trataba? | Olvidar lo que leíste: vas a practicar encontrar las ideas clave y resumir. | 5 |
 | 7 | `palabras_dificiles` | ¿Te detienes mucho cuando aparece una palabra que no conoces? | Frenarte en palabras difíciles: vas a practicar deducirlas por el contexto. | 6 |
-| 8 | `mismo_ritmo` | ¿Lees igual de rápido un cuento, una tarea y la búsqueda de un dato? | Leer todo al mismo ritmo: vas a practicar cambiar de marcha según lo que lees. | 7 |
+| 8 | `mismo_ritmo` | ¿Lees todo al mismo ritmo, sea un cuento, una tarea o la búsqueda de un dato? | Leer todo al mismo ritmo: vas a practicar cambiar de marcha según lo que lees. | 7 |
 
 Mensaje cuando ningún hábito suma 2 puntos: «¡Bien! No vemos hábitos que te frenen mucho. Igual vas a practicar para leer todavía mejor.»
 

@@ -165,32 +165,39 @@ export async function responderTodas(page: Page, aciertos: boolean[]) {
 
 /**
  * Elementos dentro de `main` (la pantalla, sin el encabezado de la app, cuyo logo lleva el punto
- * de la marca) que usan ese color en el texto, el fondo, un borde visible o el contorno.
+ * de la marca), o dentro de `selector` (por ejemplo "html" para toda la página), que usan ese color en el texto, el fondo, un borde visible o el contorno.
  */
-export async function conColorEnPantalla(page: Page, color: string): Promise<string[]> {
-  return page.evaluate((c) => {
-    const salida: string[] = [];
-    const raiz = document.querySelector("main") ?? document.body;
-    for (const e of [raiz, ...raiz.querySelectorAll("*")]) {
-      if (!e.checkVisibility({ visibilityProperty: true, opacityProperty: true })) continue;
-      const s = getComputedStyle(e);
-      const bordes = [
-        [s.borderTopColor, s.borderTopWidth],
-        [s.borderRightColor, s.borderRightWidth],
-        [s.borderBottomColor, s.borderBottomWidth],
-        [s.borderLeftColor, s.borderLeftWidth],
-      ].some(([col, ancho]) => col === c && Number.parseFloat(ancho as string) > 0);
-      const usa =
-        s.color === c ||
-        s.backgroundColor === c ||
-        s.fill === c ||
-        s.stroke === c ||
-        bordes ||
-        (s.outlineColor === c && s.outlineStyle !== "none");
-      if (usa) salida.push(`${e.tagName} ${(e.textContent ?? "").trim().slice(0, 30)}`);
-    }
-    return salida;
-  }, color);
+export async function conColorEnPantalla(
+  page: Page,
+  color: string,
+  selector = "main",
+): Promise<string[]> {
+  return page.evaluate(
+    ({ c, selector }) => {
+      const salida: string[] = [];
+      const raiz = document.querySelector(selector) ?? document.body;
+      for (const e of [raiz, ...raiz.querySelectorAll("*")]) {
+        if (!e.checkVisibility({ visibilityProperty: true, opacityProperty: true })) continue;
+        const s = getComputedStyle(e);
+        const bordes = [
+          [s.borderTopColor, s.borderTopWidth],
+          [s.borderRightColor, s.borderRightWidth],
+          [s.borderBottomColor, s.borderBottomWidth],
+          [s.borderLeftColor, s.borderLeftWidth],
+        ].some(([col, ancho]) => col === c && Number.parseFloat(ancho as string) > 0);
+        const usa =
+          s.color === c ||
+          s.backgroundColor === c ||
+          s.fill === c ||
+          s.stroke === c ||
+          bordes ||
+          (s.outlineColor === c && s.outlineStyle !== "none");
+        if (usa) salida.push(`${e.tagName} ${(e.textContent ?? "").trim().slice(0, 30)}`);
+      }
+      return salida;
+    },
+    { c: color, selector },
+  );
 }
 
 /** Un número entero, sin decimales pegados (para «PPM efectiva 146», no «146,5»). */
