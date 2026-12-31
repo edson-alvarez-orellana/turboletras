@@ -33,6 +33,7 @@ const LECTURAS = new Set([
   "tieneProgreso",
   "leerParaRespaldo",
   "obtenerProgreso",
+  "obtenerPuntoDePartida",
   "cerrar",
 ]);
 

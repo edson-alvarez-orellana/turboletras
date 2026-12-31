@@ -7,7 +7,8 @@
 // - Al volver de segundo plano la lectura sigue en pausa (como en el lector): se sigue con
 //   «Seguir leyendo».
 // - «Atrás» del navegador después de «Terminé» sale de la lección (no vuelve al texto); al entrar de
-//   nuevo, el test empieza de cero. Recargar a mitad también empieza de cero. Nada se guarda.
+//   nuevo, el test empieza de cero. Recargar a mitad vuelve a la ruta (reglas de entrada del Bolt
+//   017) y al entrar de nuevo el test empieza de cero. Nada se guarda.
 // - Tiempo cero (reloj detenido y «Terminé» al instante): los resultados muestran la comprensión y
 //   el tiempo, sin velocidad (ppm null) y sin textos técnicos; la sesión se guarda con ppm null.
 // - Con la lección hecha pero sin sesión de test guardada, «Tu punto de partida» se muestra sin
@@ -82,6 +83,7 @@ import {
   NO_SE_GUARDO,
   NOMBRE_IR,
   nadaGuardado,
+  navegarDentro,
   nuncaVelocidadSola,
   opcionesDe,
   PALABRAS_TEST,
@@ -376,7 +378,10 @@ test.describe("Historia 1: «Terminé»", () => {
     await expect(page.getByText("Pregunta 1 de 5", { exact: true })).toHaveCount(0);
     await expect(page.getByTestId("renglon")).toHaveCount(0);
     await nadaGuardado(page, "atrás");
-    await page.goto("/leccion/u0-l1");
+    await page.goto("/");
+    await esperarRuta(page);
+    await esperarNodos(page, SIN_PROGRESO);
+    await nodo(page, "Test de lectura", "actual").click();
     await esperarExplicacion(page);
   });
 });
@@ -443,20 +448,26 @@ test.describe("Historia 1: «Salir» pide confirmación y no guarda nada", () =>
 });
 
 test.describe("Historia 1: recargar a mitad y lecciones bloqueadas", () => {
-  test("recargar en la lectura o en las preguntas empieza de nuevo por la explicación y no guarda nada", async ({
+  test("recargar en la lectura o en las preguntas vuelve a la ruta sin guardar nada y el test empieza de nuevo", async ({
     page,
   }) => {
     await page.clock.install();
     await mateoEnElTest(page);
     await empezarTest(page);
     await page.reload();
-    await esperarExplicacion(page);
+    await esperarRuta(page);
+    await esperarNodos(page, SIN_PROGRESO);
     await nadaGuardado(page, "recargar en la lectura");
+    await nodo(page, "Test de lectura", "actual").click();
+    await esperarExplicacion(page);
     await leerTestEn(page, 30_000);
     await responderUna(page, 0, true);
     await page.reload();
-    await esperarExplicacion(page);
+    await esperarRuta(page);
+    await esperarNodos(page, SIN_PROGRESO);
     await nadaGuardado(page, "recargar en las preguntas");
+    await nodo(page, "Test de lectura", "actual").click();
+    await esperarExplicacion(page);
   });
 
   test("las lecciones bloqueadas abiertas por su dirección vuelven a la ruta: el test no se puede saltar", async ({
@@ -464,17 +475,28 @@ test.describe("Historia 1: recargar a mitad y lecciones bloqueadas", () => {
   }) => {
     await page.clock.install();
     await sembrarPerfiles(page, [{ apodo: "Mateo" }]);
+    // Escribiendo la dirección (recarga la app).
     for (const ruta of ["/leccion/u0-l2", "/leccion/u0-l3"]) {
       await page.goto(ruta);
       await esperarRuta(page);
       await esperarNodos(page, SIN_PROGRESO);
     }
+    // Dentro de la app ya abierta, sin recargar.
+    for (const ruta of ["/leccion/u0-l2", "/leccion/u0-l3"]) {
+      await navegarDentro(page, ruta);
+      await esperarRuta(page);
+      await expect(page.getByText("En preparación")).toHaveCount(0);
+    }
+    await nadaGuardado(page, "lecciones bloqueadas");
     // Con el test hecho, la siguiente se abre y la otra sigue cerrada.
-    await abrirTestDesdeLaRuta(page);
+    await nodo(page, "Test de lectura", "actual").click();
+    await esperarExplicacion(page);
     await hacerTest(page, 60_000);
-    await page.goto("/leccion/u0-l3");
+    await accion(page, "Continuar").click();
+    await esperarNodos(page, PRIMERA_HECHA);
+    await navegarDentro(page, "/leccion/u0-l3");
     await esperarRuta(page);
-    await page.goto("/leccion/u0-l2");
+    await navegarDentro(page, "/leccion/u0-l2");
     await expect(page).toHaveURL(/\/leccion\/u0-l2$/);
     await expect(
       page.getByRole("heading", { level: 2, name: "Detective de hábitos" }),
@@ -635,7 +657,7 @@ test.describe("Historia 2: resultados y lo que se guarda", () => {
 });
 
 test.describe("Historia 2: «Tu punto de partida»", () => {
-  test("el test hecho muestra la fecha y los mismos números, sin repetirlo; también al recargar", async ({
+  test("el test hecho muestra la fecha y los mismos números, sin repetirlo; también después de recargar la app", async ({
     page,
   }) => {
     await page.clock.install();
@@ -647,9 +669,14 @@ test.describe("Historia 2: «Tu punto de partida»", () => {
     const fecha = await fechaComoSeMuestra(page, s.creado_en as string);
     expect(fecha).toMatch(/^\d{1,2} de \p{L}+ de \d{4}$/u);
 
-    for (const vuelta of ["desde la ruta", "al recargar"]) {
-      if (vuelta === "desde la ruta") await nodo(page, "Test de lectura", "hecha").click();
-      else await page.reload();
+    for (const vuelta of ["desde la ruta", "tras recargar la app"]) {
+      if (vuelta !== "desde la ruta") {
+        // Recargar sigue las reglas de entrada (vuelve a la ruta); lo guardado sigue ahí.
+        await page.reload();
+        await esperarRuta(page);
+        await esperarNodos(page, PRIMERA_HECHA);
+      }
+      await nodo(page, "Test de lectura", "hecha").click();
       await expect(page).toHaveURL(/\/leccion\/u0-l1$/);
       await expect(tituloPunto(page)).toBeVisible();
       await focoEnTitulo(page);
@@ -659,6 +686,10 @@ test.describe("Historia 2: «Tu punto de partida»", () => {
       await expect(botonEmpezar(page)).toHaveCount(0);
       await expect(page.getByRole("button", { name: "Leer otra vez", exact: true })).toHaveCount(0);
       await expect(tituloTest(page)).toHaveCount(0);
+      if (vuelta === "desde la ruta") {
+        await volverALaRuta(page).click();
+        await esperarRuta(page);
+      }
     }
     await volverALaRuta(page).click();
     await esperarRuta(page);

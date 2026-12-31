@@ -35,7 +35,10 @@ export function PerfilCreado() {
           ? "Este navegador no guarda: tu perfil se pierde al cerrar la pestaña, salvo que guardes un respaldo."
           : "Tu perfil quedó guardado en este dispositivo."}
       </Nota>
-      <EnlaceBoton to="/inicio">Continuar</EnlaceBoton>
+      <EnlaceBoton to="/leccion/u0-l1">Ir al punto de partida</EnlaceBoton>
+      <EnlaceBoton to="/inicio" variante="enlace">
+        Más tarde
+      </EnlaceBoton>
       <BorrarPerfil perfil={activo} />
     </Pantalla>
   );

@@ -210,7 +210,7 @@ Almacenamiento: **IndexedDB** con **Dexie**. Convenciones: nombres en español, 
 | `ppm` | número | palabras ÷ minutos |
 | `comprension_pct` | número | |
 | `ppm_efectiva` | número | `ppm × comprension_pct / 100` |
-| `modo` | enum | `manual`, `automatico`, `libre` |
+| `modo` | enum | `manual`, `automatico`, `libre` (lectura sin guía, como el test: se mide como manual) |
 | `tamano_salto` | entero | 2, 3 o 4: capacidad de peso visual elegida (ver [motor-lector.md](motor-lector.md), 2.1) |
 | `palabras_por_grupo_media` | número | media **real** de palabras por grupo en esa lectura (puede ser distinta del salto elegido) |
 | `con_guia` | booleano | |
@@ -241,6 +241,7 @@ Almacenamiento: **IndexedDB** con **Dexie**. Convenciones: nombres en español, 
 | `marcarRespaldo(perfilIds, cuando)` | Marca `ultimo_respaldo`. Se llama **solo después** de entregar el archivo (5.4, exportar, paso 4); por eso va separado de la lectura. |
 | `analizarRespaldo(texto)` | Lee y valida el archivo **sin escribir nada**; devuelve un informe (perfiles que contiene, conflictos, versión) o un error claro. |
 | `importarRespaldo(respaldo, decisiones)` | En una sola transacción aplica la decisión del usuario para cada perfil (reemplazar o guardar como copia). Si algo falla, no cambia nada. |
+| `guardarLectura(perfilId, sesion, respuestas, leccionId)` / `obtenerPuntoDePartida(perfilId)` | En una sola transacción guarda una lectura con sus respuestas y, si corresponde, completa la lección. También devuelve el test del punto de partida guardado (Bolt 018). Es la primera parte de `guardarSesion`: XP, racha y medallas se suman en el lote C. |
 | `obtenerProgreso(perfilId)` / `completarLeccion(perfilId, leccionId, datos)` | Lee las filas de `progreso_leccion` del perfil y, en una sola transacción, marca una lección como completada: suma un intento, guarda la mayor comprensión y la fecha de la primera vez (Bolt 017). |
 | `reiniciarDatos()` | Borra la base completa y deja una nueva y vacía. Solo desde la pantalla de recuperación y tras una confirmación explícita (D-32). Antes de borrar comprueba que ninguna otra pestaña retenga la base; si alguna lo hace, devuelve `bloqueado` sin borrar nada. |
 

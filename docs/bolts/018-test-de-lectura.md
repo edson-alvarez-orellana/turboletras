@@ -3,7 +3,7 @@
 - **UT:** UT-4 (Curso y comprensión)
 - **Fase:** 6 (Unidades 0 y 1)
 - **Lote:** A, Unidad 0 (rama `lote/A-unidad-0`), segundo Bolt de tres
-- **Estado:** Aprobado
+- **Estado:** Terminado (en la rama del lote; se publica con el lote A)
 - **Fecha de plan:** 2026-12-31
 - **Cierre:** *(pendiente)*
 
@@ -26,24 +26,24 @@ La primera lección real: el **test de lectura** con el que cada persona mide su
 
 > Como persona nueva, quiero hacer la lectura de prueba sin presión, para tener un punto de comparación honesto.
 
-- [ ] **Dado** «¡Perfil creado!», **cuando** toco «Ir al punto de partida», **entonces** llego a la explicación del test; con «Más tarde» llego a la ruta con el test como lección actual.
-- [ ] **Dado** la explicación, **cuando** la leo, **entonces** cabe en una pantalla, dice que no hay notas malas y que se lee como siempre, **no** pide ir rápido ni muestra ninguna velocidad, y tiene «Empezar a leer» y «Salir».
-- [ ] **Dado** la lectura, **cuando** aparece, **entonces** veo el texto del test completo, en renglones fijos según mi tamaño de letra, **sin punto rojo**, sin cronómetro corriendo a la vista (decisión 2) y con «Terminé» y «Pausa».
-- [ ] **Dado** la lectura en marcha, **cuando** pauso (botón, Espacio o segundo plano), **entonces** el texto se tapa y el tiempo se detiene; al seguir, el tiempo continúa. El tiempo medido es solo el de lectura activa.
-- [ ] **Dado** que toco «Terminé», **cuando** empiezan las preguntas, **entonces** el texto ya no está en la página y no hay forma de volver a él; veo «Pregunta 1 de 5».
-- [ ] **Dado** «Salir» en la explicación, en la lectura o en las preguntas, **cuando** lo toco, **entonces** se pide confirmación («¿Salir? El test empieza de nuevo») y, si confirmo, vuelvo a la ruta **sin guardar nada**.
+- [x] **Dado** «¡Perfil creado!», **cuando** toco «Ir al punto de partida», **entonces** llego a la explicación del test; con «Más tarde» llego a la ruta con el test como lección actual.
+- [x] **Dado** la explicación, **cuando** la leo, **entonces** cabe en una pantalla, dice que no hay notas malas y que se lee como siempre, **no** pide ir rápido ni muestra ninguna velocidad, y tiene «Empezar a leer» y «Salir».
+- [x] **Dado** la lectura, **cuando** aparece, **entonces** veo el texto del test completo, en renglones fijos según mi tamaño de letra, **sin punto rojo**, sin cronómetro corriendo a la vista (decisión 2) y con «Terminé» y «Pausa».
+- [x] **Dado** la lectura en marcha, **cuando** pauso (botón, Espacio o segundo plano), **entonces** el texto se tapa y el tiempo se detiene; al seguir, el tiempo continúa. El tiempo medido es solo el de lectura activa.
+- [x] **Dado** que toco «Terminé», **cuando** empiezan las preguntas, **entonces** el texto ya no está en la página y no hay forma de volver a él; veo «Pregunta 1 de 5».
+- [x] **Dado** «Salir» en la explicación, en la lectura o en las preguntas, **cuando** lo toco, **entonces** se pide confirmación («¿Salir? El test empieza de nuevo») y, si confirmo, vuelvo a la ruta **sin guardar nada**.
 
 ### Historia 2: Ver y guardar mi punto de partida
 
 > Como persona que terminó el test, quiero ver mi resultado con la comprensión y que quede guardado, para compararme más adelante.
 
-- [ ] **Dado** las 5 respuestas, **cuando** veo los resultados, **entonces** aparecen la comprensión «a de 5», la PPM efectiva, la velocidad y el tiempo, calculados con `calcularResultado` en modo `libre` y redondeados a entero. La velocidad **nunca** aparece sin la comprensión al lado.
-- [ ] **Dado** más de 600 PPM con menos del 60 % de comprensión, **cuando** veo los resultados, **entonces** aparece la nota de lectura superficial y la sesión se guarda con `fiable = false`.
-- [ ] **Dado** los resultados, **cuando** se muestran, **entonces** ya quedó guardado en una sola transacción: una **sesión** (`es_test = true`, `con_guia = false`, `modo = "libre"`), sus **5 respuestas** y la lección `u0-l1` como **completada** con su comprensión. Si guardar falla, se muestra un mensaje claro y los resultados igual se ven.
-- [ ] **Dado** «Continuar», **cuando** lo toco, **entonces** vuelvo a la ruta con el test hecho y «Detective de hábitos» como lección actual.
-- [ ] **Dado** el test ya hecho, **cuando** toco su nodo, **entonces** veo «Tu punto de partida» con la fecha y los mismos números guardados, sin opción de repetirlo.
-- [ ] **Dado** un perfil con el test hecho, **cuando** lo borro, **entonces** se ofrece guardar un respaldo antes (ya tiene progreso), y el respaldo exportado contiene la sesión y sus respuestas.
-- [ ] **Dado** el texto del test, **cuando** corre `npm run test:contenido`, **entonces** se comprueba que tiene entre 300 y 600 palabras, párrafos, 5 preguntas (2 literales, 2 de inferencia y 1 de idea principal), 4 opciones distintas por pregunta y una sola correcta.
+- [x] **Dado** las 5 respuestas, **cuando** veo los resultados, **entonces** aparecen la comprensión «a de 5», la PPM efectiva, la velocidad y el tiempo, calculados con `calcularResultado` en modo `libre` y redondeados a entero. La velocidad **nunca** aparece sin la comprensión al lado.
+- [x] **Dado** más de 600 PPM con menos del 60 % de comprensión, **cuando** veo los resultados, **entonces** aparece la nota de lectura superficial y la sesión se guarda con `fiable = false`.
+- [x] **Dado** los resultados, **cuando** se muestran, **entonces** ya quedó guardado en una sola transacción: una **sesión** (`es_test = true`, `con_guia = false`, `modo = "libre"`), sus **5 respuestas** y la lección `u0-l1` como **completada** con su comprensión. Si guardar falla, se muestra un mensaje claro y los resultados igual se ven.
+- [x] **Dado** «Continuar», **cuando** lo toco, **entonces** vuelvo a la ruta con el test hecho y «Detective de hábitos» como lección actual.
+- [x] **Dado** el test ya hecho, **cuando** toco su nodo, **entonces** veo «Tu punto de partida» con la fecha y los mismos números guardados, sin opción de repetirlo.
+- [x] **Dado** un perfil con el test hecho, **cuando** lo borro, **entonces** se ofrece guardar un respaldo antes (ya tiene progreso), y el respaldo exportado contiene la sesión y sus respuestas.
+- [x] **Dado** el texto del test, **cuando** corre `npm run test:contenido`, **entonces** se comprueba que tiene entre 300 y 600 palabras, párrafos, 5 preguntas (2 literales, 2 de inferencia y 1 de idea principal), 4 opciones distintas por pregunta y una sola correcta.
 
 ## 4. Contratos de datos
 
@@ -158,8 +158,20 @@ Casos borde: tiempo casi cero (tocar «Terminé» al instante); recargar a mitad
 
 ## Resultado *(se completa al cerrar)*
 
-- **Arnés:** *(resultado)*
-- **Hallazgos del revisor:** *(bloqueantes / sugerencias)*
+- **Arnés:** en verde (2026-12-31). Pasan las verificaciones rápidas, con 1978 pruebas unitarias, de las cuales 67 son nuevas. El validador de contenido confirma el texto: 372 palabras, 7 párrafos y 5 preguntas. Pasan también las 381 pruebas de navegador, de las cuales 35 son nuevas. El arnés completo corre al cerrar el lote.
+- **Defecto encontrado por @QA:** el respaldo no aceptaba `null` en `ppm`, `ppm_efectiva`, `tamano_salto` y `palabras_por_grupo_media` de una sesión. Corregido.
+- **Hallazgos del revisor:** dos bloqueantes, los dos corregidos:
+  - El cronómetro seguía corriendo con el cuadro «¿Salir?» abierto, y ahí no había pausa en segundo plano. Ahora abrir «Salir» pausa la lectura y «Seguir con el test» la reanuda.
+  - El punto rojo del logo se veía durante la lectura. Ahora el encabezado se oculta como en el lector.
+- **Sugerencias aplicadas:**
+  - Los resultados se muestran después de intentar guardar, así el aviso de error no se pierde.
+  - El punto de partida se busca por el texto del test inicial, para no confundirlo con el test final.
+  - Una sesión incompleta importada de un respaldo se muestra sin números.
+  - La nota de lectura superficial también aparece en «Tu punto de partida».
+  - El foco va a «Terminé» al leer y a «Seguir leyendo» en pausa.
+  - Las preguntas del test se reescribieron con opciones de largo parejo, un distractor que el enunciado no descarta, la pregunta 4 de inferencia de verdad y la idea principal sin repetir el título.
+- **Para decidir en el checkpoint 2:** el test no tiene un tiempo mínimo. Si alguien toca «Terminé» enseguida y acierta 3 de 5, queda guardada como fiable una velocidad imposible. Propuesta: tratar como poco fiable una lectura de más de 1500 PPM, sin importar la comprensión.
+- **Para más adelante:** extraer la composición y el escalado de renglones que hoy comparten el test y «Probar el lector».
 - **Commit en la rama del lote:** *(hash)*
 - **Aprobación de Edson (lote):** *(fecha)*
 - **PR del lote:** *(enlace)*

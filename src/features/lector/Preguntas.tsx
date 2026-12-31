@@ -1,22 +1,24 @@
 import { useEffect, useRef, useState } from "react";
+import type { Pregunta } from "../../contenido/textos";
 import { Boton } from "../../diseno/Boton";
 import estilos from "./Evaluacion.module.css";
-import type { Pregunta } from "./preguntasDePrueba";
 
 /**
  * Preguntas de comprensión, una por pantalla (decisión 3 del Bolt 016). Al elegir se ve enseguida
- * si se acertó; la respuesta ya no se puede cambiar. Al terminar devuelve los aciertos.
+ * si se acertó; la respuesta ya no se puede cambiar. Al terminar devuelve los aciertos y la opción
+ * elegida en cada pregunta, en orden.
  */
 export function Preguntas({
   preguntas,
   alTerminar,
 }: {
   preguntas: Pregunta[];
-  alTerminar: (aciertos: number) => void;
+  alTerminar: (aciertos: number, elegidas: number[]) => void;
 }) {
   const [indice, setIndice] = useState(0);
   const [elegida, setElegida] = useState<number | null>(null);
   const [aciertos, setAciertos] = useState(0);
+  const [elegidas, setElegidas] = useState<number[]>([]);
   const enunciado = useRef<HTMLHeadingElement>(null);
   const continuar = useRef<HTMLButtonElement>(null);
 
@@ -40,13 +42,14 @@ export function Preguntas({
   const elegir = (k: number) => {
     if (respondida) return;
     setElegida(k);
+    setElegidas((e) => [...e, k]);
     if (k === p.correcta) setAciertos((a) => a + 1);
   };
 
   const siguiente = () => {
     const total = aciertos;
     if (indice + 1 >= preguntas.length) {
-      alTerminar(total);
+      alTerminar(total, elegidas);
       return;
     }
     setElegida(null);

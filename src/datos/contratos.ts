@@ -73,6 +73,18 @@ export interface RepositorioProgreso {
     datos: { comprension: number | null; cuando: string },
   ): Promise<Resultado<ProgresoLeccion>>;
   /**
+   * En UNA transacción: la sesión, sus respuestas y, si se indica, la lección como completada con su
+   * comprensión. También anota la actividad del día. Perfil que no existe: `perfil_inexistente`.
+   */
+  guardarLectura(
+    perfilId: string,
+    sesion: Omit<Sesion, "id" | "perfil_id">,
+    respuestas: Omit<Respuesta, "id" | "sesion_id">[],
+    leccionId: string | null,
+  ): Promise<Resultado<Sesion>>;
+  /** El test del punto de partida guardado (la sesión `es_test` más reciente), o null. */
+  obtenerPuntoDePartida(perfilId: string): Promise<Resultado<Sesion | null>>;
+  /**
    * En UNA transacción: vuelve a comprobar límite, apodos e ids contra lo que hay en ese momento
    * y aplica cada decisión (clave: id del perfil EN EL ARCHIVO). Si algo falla, no cambia nada.
    */
@@ -154,4 +166,32 @@ export type ProgresoLeccion = {
   intentos: number;
   /** La primera vez que se completó. */
   completada_en: string | null;
+};
+
+// Contratos del Bolt 018 (test de lectura). Detalle: docs/bolts/018-test-de-lectura.md, sección 4.
+export type Sesion = {
+  id: string;
+  perfil_id: string;
+  texto_id: string;
+  leccion_id: string | null;
+  palabras: number;
+  tiempo_ms: number;
+  ppm: number | null;
+  comprension_pct: number;
+  ppm_efectiva: number | null;
+  modo: "manual" | "automatico" | "libre";
+  tamano_salto: number | null;
+  palabras_por_grupo_media: number | null;
+  con_guia: boolean;
+  ppm_configurada: number | null;
+  es_test: boolean;
+  fiable: boolean;
+  creado_en: string;
+};
+export type Respuesta = {
+  id: string;
+  sesion_id: string;
+  pregunta_id: string;
+  opcion_elegida: number;
+  correcta: boolean;
 };

@@ -35,7 +35,10 @@
 //   no hay sesión de test (por ejemplo, desde un respaldo viejo), muestra «Tu punto de partida» sin
 //   números ni velocidad, y tampoco ofrece repetir.
 // - Una lección bloqueada abierta escribiendo su dirección (/leccion/u0-l2 o /leccion/u0-l3 sin la
-//   anterior hecha) redirige a /inicio: el test no se puede saltar.
+//   anterior hecha) redirige a /inicio: el test no se puede saltar. Vale al recargar (reglas de
+//   entrada) y también navegando dentro de la app ya abierta, sin recargar.
+// - Recargar en /leccion/u0-l1 (a mitad del test o en «Tu punto de partida») sigue las reglas de
+//   entrada del Bolt 017: vuelve a la ruta. A mitad del test no se guarda nada.
 import { expect, type Locator, type Page } from "@playwright/test";
 import { TEST_INICIAL } from "../src/contenido/textos";
 import { calcularResultado } from "../src/motor/resultado";
@@ -186,6 +189,17 @@ export async function nuncaVelocidadSola(page: Page, etiqueta: string) {
   const texto = (await main(page).innerText()).replace(/\s+/g, " ");
   if (/PPM|palabras por minuto/i.test(texto))
     expect(texto, `${etiqueta}: velocidad sin comprensión`).toMatch(/Comprensión/);
+}
+
+/**
+ * Navega dentro de la app sin recargar (como un enlace o escribir la dirección en una app ya
+ * abierta). Recargar aplica las reglas de entrada del Bolt 017 y siempre lleva a la ruta.
+ */
+export async function navegarDentro(page: Page, ruta: string) {
+  await page.evaluate((r) => {
+    history.pushState({}, "", r);
+    dispatchEvent(new PopStateEvent("popstate"));
+  }, ruta);
 }
 
 /** Abre «Salir» y confirma; vuelve a la ruta. */

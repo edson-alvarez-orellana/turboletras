@@ -11,9 +11,11 @@ import estilos from "./Evaluacion.module.css";
 export function Resultados({
   resultado: r,
   alLeerOtraVez,
+  alContinuar,
 }: {
   resultado: ResultadoLectura;
-  alLeerOtraVez: () => void;
+  alLeerOtraVez?: () => void;
+  alContinuar?: () => void;
 }) {
   const titulo = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
@@ -51,10 +53,16 @@ export function Resultados({
           Leíste muy rápido para lo que recordaste. Prueba un poco más despacio.
         </p>
       )}
-      <Boton onClick={alLeerOtraVez}>Leer otra vez</Boton>
-      <EnlaceBoton to="/inicio" variante="secundario">
-        Volver
-      </EnlaceBoton>
+      {alContinuar ? (
+        <Boton onClick={alContinuar}>Continuar</Boton>
+      ) : (
+        <>
+          <Boton onClick={alLeerOtraVez}>Leer otra vez</Boton>
+          <EnlaceBoton to="/inicio" variante="secundario">
+            Volver
+          </EnlaceBoton>
+        </>
+      )}
     </section>
   );
 }

@@ -13,6 +13,9 @@
 //   guardarán los Bolts 018 y 019). En el modo temporal no hay cómo sembrar la memoria: el avance
 //   con completarLeccion se prueba en src/tests/repositorio-progreso-temporal.test.ts y aquí solo
 //   que la ruta, sus nodos y la barra funcionan sin guardar nada.
+// - Bolt 018: «Test de lectura» ya no muestra «En preparación»: sin hacer, abre la explicación del
+//   test (se sale con «Salir» y su confirmación); hecho, «Tu punto de partida». Las demás lecciones
+//   siguen «En preparación» hasta el Bolt 019.
 // - Si leer el progreso falla, la pantalla muestra un mensaje en role="alert", sin texto técnico ni
 //   pantalla en blanco.
 // Bolt 018: «¡Perfil creado!» ya no tiene «Continuar»; aquí se usa el enlace «Más tarde», que lleva
@@ -77,6 +80,7 @@ import {
   franja,
   simularSinGuardar,
 } from "./ayudas-temporal";
+import { esperarExplicacion, salirConfirmando, tituloPunto } from "./ayudas-test-lectura";
 import { servirDistConCabeceras } from "./servidor-con-cabeceras";
 
 const SIN_PROGRESO = [
@@ -269,17 +273,16 @@ test.describe("Historia 1: ver mi ruta", () => {
     await expect(page).toHaveURL(/\/inicio$/);
   });
 
-  test("tocar el nodo actual abre su lección («En preparación») y «Volver a la ruta» regresa", async ({
+  test("tocar el nodo actual abre su lección (Bolt 018: la explicación del test) y «Salir» regresa", async ({
     page,
   }) => {
     await anaConProgreso(page);
     await esperarNodos(page, SIN_PROGRESO);
     await nodo(page, "Test de lectura", "actual").click();
     await expect(page).toHaveURL(/\/leccion\/u0-l1$/);
-    await expect(enPreparacion(page)).toBeVisible();
+    await esperarExplicacion(page);
     await focoEnTitulo(page);
-    await volverALaRuta(page).click();
-    await esperarRuta(page);
+    await salirConfirmando(page);
     await esperarNodos(page, SIN_PROGRESO);
     // Abrir la lección no la completa.
     expect(await leerProgreso(page)).toEqual([]);
@@ -292,7 +295,8 @@ test.describe("Historia 1: ver mi ruta", () => {
     await esperarNodos(page, PRIMERA_HECHA);
     await nodo(page, "Test de lectura", "hecha").click();
     await expect(page).toHaveURL(/\/leccion\/u0-l1$/);
-    await expect(enPreparacion(page)).toBeVisible();
+    // Bolt 018: el test hecho muestra «Tu punto de partida» (aquí sin sesión sembrada).
+    await expect(tituloPunto(page)).toBeVisible();
     await volverALaRuta(page).click();
     await esperarRuta(page);
     await nodo(page, "Detective de hábitos", "actual").click();
@@ -703,9 +707,8 @@ test.describe("Historia 2: modo temporal, sin conexión y CSP", () => {
     await nodo(page, "Detective de hábitos", "bloqueada").click();
     await expect(avisoBloqueada(page)).toBeVisible();
     await nodo(page, "Test de lectura", "actual").click();
-    await expect(enPreparacion(page)).toBeVisible();
-    await volverALaRuta(page).click();
-    await esperarRuta(page);
+    await esperarExplicacion(page);
+    await salirConfirmando(page);
     await esperarNodos(page, SIN_PROGRESO);
     await irAPerfil(page, "Ana");
     const real = await almacenReal(context);
@@ -758,9 +761,8 @@ test.describe("Historia 2: modo temporal, sin conexión y CSP", () => {
       await nodo(page, "Mi meta", "bloqueada").click();
       await expect(avisoBloqueada(page)).toBeVisible();
       await nodo(page, "Test de lectura", "actual").click();
-      await expect(enPreparacion(page)).toBeVisible();
-      await volverALaRuta(page).click();
-      await esperarRuta(page);
+      await esperarExplicacion(page);
+      await salirConfirmando(page);
       await irAPerfil(page, "Mateo");
       await irARuta(page);
       expect(v.errores).toEqual([]);

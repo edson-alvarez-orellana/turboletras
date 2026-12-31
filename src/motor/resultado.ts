@@ -1,7 +1,7 @@
 import { ppm as calcularPpm, ppmEfectiva } from "./medidas";
 
 /** Resultado de una lectura con preguntas (plan-tecnico.md, 6.1). Funciones puras. */
-export type ModoLectura = "manual" | "automatico";
+export type ModoLectura = "manual" | "automatico" | "libre";
 
 /** Lectura superficial: más rápida que esto con menos comprensión que esto no es fiable. */
 export const PPM_SUPERFICIAL = 600;
@@ -37,7 +37,7 @@ export function calcularResultado(entrada: {
   const { modo, palabras, tiempoMs, aciertos, preguntas } = entrada;
   // Sin preguntas no hay comprensión que mostrar: 0 en vez de NaN (hoy siempre hay preguntas).
   const comprensionPct = preguntas > 0 ? (aciertos / preguntas) * 100 : 0;
-  const manual = modo === "manual";
+  const manual = modo !== "automatico";
   const ppm = manual ? calcularPpm(palabras, tiempoMs) : null;
   return {
     modo,

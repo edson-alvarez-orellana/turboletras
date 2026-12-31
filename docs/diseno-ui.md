@@ -179,6 +179,8 @@ Sin mascota, sin confeti, sin colores fuertes: lo único que se mueve es el punt
 
 Mientras se lee, el encabezado de la app (logo y nombre) se oculta: el logo también lleva un punto rojo y el rojo queda reservado al punto del lector (Bolt 015). La franja del modo temporal sí se sigue viendo.
 
+**Test de lectura (Bolt 018, aprobado el 2026-12-31):** el texto se lee sin punto rojo y **sin cronómetro a la vista**, porque un reloj corriendo empuja a apurarse y el test pide una lectura natural. Esto cambia la maqueta, que mostraba un cronómetro. El tiempo se ve en los resultados.
+
 ### 5.7 Resultados
 
 ```
