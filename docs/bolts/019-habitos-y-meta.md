@@ -3,7 +3,7 @@
 - **UT:** UT-4 (Curso y comprensión)
 - **Fase:** 6 (Unidades 0 y 1)
 - **Lote:** A, Unidad 0 (rama `lote/A-unidad-0`), tercer Bolt de tres
-- **Estado:** Terminado (en la rama del lote; se publica con el lote A)
+- **Estado:** Cerrado (publicado con el lote A el 2026-12-31)
 - **Fecha de plan:** 2026-12-31
 - **Cierre:** *(pendiente)*
 
@@ -143,4 +143,4 @@ Casos borde: tocar «Guardar» dos veces seguidas; perfil borrado en otra pesta�
 - **Nota del commit:** el commit del Bolt 018 ya incluía parte de las pruebas del validador del 019, y este commit agrega tres pruebas de navegador del 018 que pidió su revisión: foco, «Salir» con el tiempo detenido y sin rojo en toda la página.
 - **Commit en la rama del lote:** b46c631 (más cecd562, del cierre del lote)
 - **Aprobación de Edson (lote):** 2026-12-31
-- **PR del lote:** *(enlace)*
+- **PR del lote:** https://github.com/edson-alvarez-orellana/turboletras/pull/13

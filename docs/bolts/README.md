@@ -16,7 +16,7 @@ Desde el Bolt 017 se trabaja **por lotes** (D-42, [../ai-dlc.md](../ai-dlc.md), 
 
 | Lote | Fase | Bolts | Rama | Estado |
 |---|---|---|---|---|
-| A | 6, Unidad 0 (punto de partida) | [017](017-ruta-y-progreso.md), [018](018-test-de-lectura.md), [019](019-habitos-y-meta.md) | `lote/A-unidad-0` | Cierre del lote (017, 018 y 019 terminados) |
+| A | 6, Unidad 0 (punto de partida) | [017](017-ruta-y-progreso.md), [018](018-test-de-lectura.md), [019](019-habitos-y-meta.md) | `lote/A-unidad-0` | Cerrado y publicado (2026-12-31, PR #13) |
 | B | 6, Unidad 1 (guía visual) | por planificar | | |
 | C | 7 (gamificación) | por planificar | | |
 | D | 8 (unidades 2 y 3) | por planificar | | |
@@ -46,6 +46,6 @@ Desde el Bolt 017 se trabaja **por lotes** (D-42, [../ai-dlc.md](../ai-dlc.md), 
 | [014](014-motor-agrupacion.md) | Motor del lector, parte 1: agrupación por peso, renglones fijos iguales en todo aparato y letra Literata, en la pantalla «Lector de prueba» (fase 5) | UT-2 | 2 | Cerrado (2026-12-29) |
 | [015](015-punto-y-manual.md) | Motor del lector, parte 2: punto rojo, avance manual, desplazamiento automático y cronómetro con pausa, en «Lector de prueba» (fase 5) | UT-2 | 2 | Cerrado (2026-12-29) |
 | [016](016-automatico-y-resultados.md) | Motor del lector, parte 3: modo automático con ritmo por peso, preguntas de comprensión y resultados con PPM efectiva, en «Lector de prueba» (fase 5) | UT-2 | 2 | Cerrado (2026-12-29) |
-| [017](017-ruta-y-progreso.md) | Lote A: ruta del curso con la Unidad 0 y progreso guardado; «Tu perfil» pasa a la pestaña Perfil (fase 6) | UT-4 | 2 | Terminado (lote A) |
-| [018](018-test-de-lectura.md) | Lote A: test de lectura del punto de partida sin guía (J-0.1), con resultados y la primera lectura guardada (fase 6) | UT-4 | 2 | Terminado (lote A) |
-| [019](019-habitos-y-meta.md) | Lote A: Detective de hábitos (J-0.2) y Mi meta (J-0.3) (fase 6) | UT-4 | 2 | Terminado (lote A) |
+| [017](017-ruta-y-progreso.md) | Lote A: ruta del curso con la Unidad 0 y progreso guardado; «Tu perfil» pasa a la pestaña Perfil (fase 6) | UT-4 | 2 | Cerrado (2026-12-31) |
+| [018](018-test-de-lectura.md) | Lote A: test de lectura del punto de partida sin guía (J-0.1), con resultados y la primera lectura guardada (fase 6) | UT-4 | 2 | Cerrado (2026-12-31) |
+| [019](019-habitos-y-meta.md) | Lote A: Detective de hábitos (J-0.2) y Mi meta (J-0.3) (fase 6) | UT-4 | 2 | Cerrado (2026-12-31) |
