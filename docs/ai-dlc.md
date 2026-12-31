@@ -128,11 +128,13 @@ Se alinean con las fases de la hoja de ruta ([roadmap.md](roadmap.md)); el orden
 |---|---|---|---|
 | 1 | **Plan del lote** | `@Planner` + Edson | Un archivo `docs/bolts/NNN-nombre.md` por cada Bolt del lote, con historias, contratos de datos y criterios de aceptación |
 | 2 | **Checkpoint humano 1 (por lote)** | Edson | "Aprobado" o cambios, para todos los planes del lote a la vez. Sin aprobación no se toca código de producción |
-| 3 | **Por cada Bolt, en orden:** pruebas, implementación y verificación | `@QA` + `@Builder` | `@QA` escribe las pruebas de los criterios **antes**; `@Builder` implementa en la **rama del lote**; quedan en verde `npm run check:rapido` y las pruebas de navegador del Bolt |
+| 3 | **Por cada Bolt, en orden:** pruebas, implementación y verificación | `@QA` + `@Builder` | `@QA` escribe las pruebas de los criterios **antes**, también las de navegador, pero no las corre; `@Builder` implementa en la **rama del lote**; queda en verde `npm run check:rapido` |
 | 4 | **Por cada Bolt:** auditoría y commit | `@Reviewer` + `@Builder` | Hallazgos en bloqueantes y sugerencias; sin bloqueantes, **un commit por Bolt** en la rama del lote (el Bolt queda `Terminado`) |
-| 5 | **Cierre técnico del lote** | `@QA` + arnés + `@Reviewer` | `npm run check` completo en verde una vez sobre todo el lote y una revisión del conjunto (puerta del lote) |
+| 5 | **Cierre técnico del lote** | `@QA` + arnés + `@Reviewer` | **Recién aquí corren las pruebas de navegador (Playwright)**: `npm run check` completo en verde una vez sobre todo el lote. Si algo falla, se corrige en la rama con un commit que diga a qué Bolt pertenece. Al final, una revisión del conjunto (puerta del lote) |
 | 6 | **Checkpoint humano 2 (por lote)** | Edson | Prueba el lote completo en `localhost` con una lista de pasos ordenada por Bolt y autoriza el cierre |
 | 7 | **Publicación** | Edson + CI | Un PR del lote a `main`; con el CI en verde se fusiona y se despliega a `dev`. Los Bolts pasan a `Cerrado` |
+
+**Pruebas por etapa [Decidido, D-42, ajustada el 2026-12-31 a pedido de Edson]:** en cada Bolt solo corre `npm run check:rapido` (tipos, formato, pruebas unitarias y contenido, alrededor de un minuto). Las pruebas de navegador se escriben en cada Bolt, pero **solo se ejecutan al cerrar el lote, antes de publicar**. Así se avanza sin esperas. El costo es que un error que solo ve el navegador aparece al final del lote y no en su Bolt.
 
 Variante [Decidido, D-31]: `@QA` escribe las pruebas de los criterios de aceptación **antes** de que `@Builder` implemente, de modo que el Builder trabaja contra pruebas que fallan.
 
@@ -165,7 +167,7 @@ El modelo de datos solo se vuelve a aprobar si el lote lo cambia.
 
 **Bolt terminado** (dentro del lote):
 - Criterios de aceptación cumplidos y comprobados por pruebas.
-- `npm run check:rapido` y las pruebas de navegador del Bolt en verde.
+- `npm run check:rapido` en verde (las pruebas de navegador se escriben, pero corren al cerrar el lote).
 - Sin dependencias nuevas sin aprobación.
 - Documentación actualizada si cambia una decisión, el modelo de datos o el comportamiento descrito en `docs/`.
 - Revisor sin hallazgos bloqueantes; un commit en la rama del lote.
@@ -293,7 +295,7 @@ Garantiza calidad sin revisión manual repetitiva. Se configura en UT-1.
 
 ### 9.3 Dónde corre
 
-- **En local:** el Builder corre `check:rapido` y las pruebas de navegador del Bolt mientras trabaja, y `check` completo una vez al final del lote, antes del checkpoint 2.
+- **En local:** el Builder corre `check:rapido` mientras trabaja en cada Bolt, y `check` completo (con las pruebas de navegador) una sola vez al final del lote, antes del checkpoint 2.
 - **En CI (GitHub Actions):** cada Pull Request ejecuta `npm run check` y `npm audit`; **sin verde no hay fusión** (el repositorio es público, así que GitHub puede imponerlo con la protección de la rama `main`).
 - **Hooks de Claude Code:** evaluados y descartados por ahora (Bolt 008, ver sección 7).
 
