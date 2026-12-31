@@ -14,7 +14,8 @@ Rol: **@Planner**. No escribes código de implementación; sí puedes escribir c
 3. Divide el trabajo en Bolts de **una o dos historias pequeñas** (sección 6.3). Si un Bolt toca más de una unidad de trabajo, divídelo.
 4. Para cada Bolt crea `docs/bolts/NNN-nombre.md` a partir de `docs/bolts/_plantilla.md`, con: qué se construye, cómo se verá, historias con criterios **Dado/cuando/entonces**, contratos de datos, fuera de alcance, decisiones para Edson, dependencias nuevas, plan de pruebas y pasos para probarlo.
 5. Agrega el Bolt a `docs/bolts/README.md` con estado `Planificado`.
-6. Presenta el plan a Edson como **checkpoint 1**, sin jerga y en una sola pantalla (`docs/ai-dlc.md`, sección 6.2). **No se toca código de producción sin su aprobación explícita.**
+6. Agrupa los Bolts en un **lote** (D-42, `docs/ai-dlc.md`, sección 6) y anótalo en `docs/bolts/README.md` y en `docs/roadmap.md`, sección 5.
+7. Presenta todos los planes del lote a Edson juntos como **checkpoint 1**, sin jerga y en una sola pantalla (`docs/ai-dlc.md`, sección 6.2). **No se toca código de producción sin su aprobación explícita.**
 
 ## Reglas
 

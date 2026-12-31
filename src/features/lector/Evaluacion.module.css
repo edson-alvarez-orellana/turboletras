@@ -23,6 +23,12 @@
   color: var(--text);
   cursor: pointer;
 }
+/* Respuesta ya elegida en un cuestionario sin respuestas buenas ni malas: tono neutro, no verde. */
+.opcion[aria-pressed="true"] {
+  border-color: var(--primary);
+  background: var(--soft);
+  box-shadow: inset 0 0 0 2px var(--primary);
+}
 .opcion:disabled {
   cursor: default;
 }

@@ -13,7 +13,9 @@ export function CuadroConfirmacion({
   textoConfirmar,
   alConfirmar,
   alCancelar,
+  textoCancelar = "Cancelar",
 }: {
+  textoCancelar?: string;
   titulo: string;
   children: ReactNode;
   textoConfirmar: string;
@@ -76,7 +78,7 @@ export function CuadroConfirmacion({
         </h2>
         <div id={idTexto}>{children}</div>
         <Boton ref={cancelar} onClick={alCancelar}>
-          Cancelar
+          {textoCancelar}
         </Boton>
         <Boton variante="secundario" onClick={alConfirmar}>
           {textoConfirmar}

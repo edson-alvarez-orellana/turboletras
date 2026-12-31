@@ -118,50 +118,64 @@ Se alinean con las fases de la hoja de ruta ([roadmap.md](roadmap.md)); el orden
 
 ---
 
-## 6. Flujo por Bolt
+## 6. Flujo por lote y por Bolt
+
+**[Decidido, D-42, 2026-12-31]** Los Bolts se agrupan en **lotes** (por lo general, uno por fase o media fase). Cada Bolt sigue siendo pequeño, con su plan, sus pruebas y su revisión, pero **Edson aprueba y prueba por lote**, y **solo un lote completo se fusiona a `main` y se publica**. Así hay un checkpoint 1, un checkpoint 2, un PR y una publicación por lote en lugar de por Bolt. Los lotes previstos están en [roadmap.md](roadmap.md), sección 5.
 
 ### 6.1 Pasos
 
 | # | Paso | Responsable | Salida |
 |---|---|---|---|
-| 1 | **Definición y plan** | `@Planner` + Edson | Archivo `docs/bolts/NNN-nombre.md` con historias, contratos de datos y criterios de aceptación |
-| 2 | **Checkpoint humano 1** | Edson | "Aprobado" o cambios. Sin aprobación no se toca código de producción |
-| 3 | **Implementación** | `@Builder` | Código mínimo según el plan, en una rama del Bolt |
-| 4 | **Verificación automática** | `@QA` + arnés | Pruebas escritas y `npm run check` en verde. Si falla, vuelve a `@Builder` |
-| 5 | **Auditoría** | `@Reviewer` | Hallazgos clasificados en bloqueantes y sugerencias |
-| 6 | **Checkpoint humano 2** | Edson | Prueba la experiencia y autoriza cerrar el Bolt (el cierre = fusionar a `main` = despliegue a `dev`) |
+| 1 | **Plan del lote** | `@Planner` + Edson | Un archivo `docs/bolts/NNN-nombre.md` por cada Bolt del lote, con historias, contratos de datos y criterios de aceptación |
+| 2 | **Checkpoint humano 1 (por lote)** | Edson | "Aprobado" o cambios, para todos los planes del lote a la vez. Sin aprobación no se toca código de producción |
+| 3 | **Por cada Bolt, en orden:** pruebas, implementación y verificación | `@QA` + `@Builder` | `@QA` escribe las pruebas de los criterios **antes**, también las de navegador, pero no las corre; `@Builder` implementa en la **rama del lote**; queda en verde `npm run check:rapido` |
+| 4 | **Por cada Bolt:** auditoría y commit | `@Reviewer` + `@Builder` | Hallazgos en bloqueantes y sugerencias; sin bloqueantes, **un commit por Bolt** en la rama del lote (el Bolt queda `Terminado`) |
+| 5 | **Cierre técnico del lote** | `@QA` + arnés + `@Reviewer` | **Recién aquí corren las pruebas de navegador (Playwright)**: `npm run check` completo en verde una vez sobre todo el lote. Si algo falla, se corrige en la rama con un commit que diga a qué Bolt pertenece. Al final, una revisión del conjunto (puerta del lote) |
+| 6 | **Checkpoint humano 2 (por lote)** | Edson | Prueba el lote completo en `localhost` con una lista de pasos ordenada por Bolt y autoriza el cierre |
+| 7 | **Publicación** | Edson + CI | Un PR del lote a `main`; con el CI en verde se fusiona y se despliega a `dev`. Los Bolts pasan a `Cerrado` |
 
-Variante [Decidido]: tras el checkpoint 1, `@QA` escribe las pruebas de los criterios de aceptación **antes** de que `@Builder` implemente, de modo que el Builder trabaja contra pruebas que fallan. Las reglas del paso 4 no cambian.
+**Pruebas por etapa [Decidido, D-42, ajustada el 2026-12-31 a pedido de Edson]:** en cada Bolt solo corre `npm run check:rapido` (tipos, formato, pruebas unitarias y contenido, alrededor de un minuto). Las pruebas de navegador se escriben en cada Bolt, pero **solo se ejecutan al cerrar el lote, antes de publicar**. Así se avanza sin esperas. El costo es que un error que solo ve el navegador aparece al final del lote y no en su Bolt.
+
+Variante [Decidido, D-31]: `@QA` escribe las pruebas de los criterios de aceptación **antes** de que `@Builder` implemente, de modo que el Builder trabaja contra pruebas que fallan.
+
+Si en el checkpoint 2 Edson encuentra un problema, se corrige en la misma rama con un commit que diga a qué Bolt pertenece, y se vuelve a correr la puerta del lote. Si durante el lote aparece algo que cambia el alcance aprobado, se detiene y se le pregunta a Edson antes de seguir.
 
 ### 6.2 Checkpoints en lenguaje de Edson
 
 Edson no programa y no quiere trabajo manual, así que los checkpoints se presentan **sin jerga y en una sola pantalla**:
 
-- **Checkpoint 1 (plan).** Claude entrega: (a) qué se va a construir, en dos o tres frases; (b) cómo se verá funcionando; (c) la lista de criterios de aceptación en frases comprobables; (d) las decisiones que hay que tomar; (e) los contratos de datos, plegados al final por si quiere verlos. Edson responde *aprobado* o indica cambios.
-- **Checkpoint 2 (cierre).** Claude entrega: (a) qué se hizo; (b) **pasos concretos para probarlo** (qué abrir, qué tocar, qué debe ocurrir); (c) el resultado del arnés en una tabla; (d) hallazgos del revisor. Edson responde *cerrar* o describe el problema.
+- **Checkpoint 1 (plan del lote).** Claude entrega: (a) qué se va a construir en el lote y en cada Bolt, en dos o tres frases; (b) cómo se verá funcionando; (c) los criterios de aceptación en frases comprobables (en los archivos de cada Bolt); (d) **todas las decisiones** que hay que tomar en el lote, juntas; (e) los contratos de datos, plegados al final por si quiere verlos. Edson responde *aprobado* o indica cambios.
+- **Checkpoint 2 (cierre del lote).** Claude entrega: (a) qué se hizo, Bolt por Bolt; (b) **pasos concretos para probarlo**, ordenados por Bolt (qué abrir, qué tocar, qué debe ocurrir); (c) el resultado del arnés en una tabla; (d) hallazgos del revisor. Edson responde *cerrar* o describe el problema.
 
-El modelo de datos solo se vuelve a aprobar si el Bolt lo cambia.
+El modelo de datos solo se vuelve a aprobar si el lote lo cambia.
 
-### 6.3 Tamaño del Bolt
+### 6.3 Tamaño del Bolt y del lote
 
-- Una o dos historias pequeñas; se puede terminar en horas o un día.
-- Si un Bolt necesita más de dos historias o toca más de una UT, se divide.
-- Cada Bolt deja el sitio `dev` en estado desplegable: **no se funde nada a `main` que rompa el arnés**.
+- **Bolt:** una o dos historias pequeñas; se puede terminar en horas o un día. Si necesita más de dos historias o toca más de una UT, se divide.
+- **Lote:** de 3 a 7 Bolts que juntos dejan algo que Edson puede probar de punta a punta. Si un lote crece más, se parte.
+- **No se funde nada a `main` que rompa el arnés**, y nunca un lote a medias: `main` y el sitio `dev` solo cambian con un lote completo y aprobado.
+- **Un lote que cambia el esquema de datos** lleva sus pruebas de migración como cualquier Bolt (sección 10): los datos de los usuarios viven en el sitio publicado.
 
 ### 6.4 Registro
 
-- `docs/bolts/README.md`: índice de Bolts con su estado.
+- `docs/bolts/README.md`: índice de lotes y Bolts con su estado.
 - `docs/bolts/_plantilla.md`: plantilla del plan.
-- Un archivo por Bolt: `NNN-nombre.md` (NNN correlativo). Al cerrar, se completa con el resultado y se enlaza el commit.
+- Un archivo por Bolt: `NNN-nombre.md` (NNN correlativo), con el lote al que pertenece. Al terminar el Bolt se completa su resultado y se anota su commit; al publicar el lote se enlaza el PR.
+- Rama: una por lote, `lote/<letra>-<nombre>` (por ejemplo, `lote/A-unidad-0`).
 
-### 6.5 Definición de terminado (por Bolt)
+### 6.5 Definición de terminado
 
+**Bolt terminado** (dentro del lote):
 - Criterios de aceptación cumplidos y comprobados por pruebas.
-- `npm run check` en verde.
+- `npm run check:rapido` en verde (las pruebas de navegador se escriben, pero corren al cerrar el lote).
 - Sin dependencias nuevas sin aprobación.
 - Documentación actualizada si cambia una decisión, el modelo de datos o el comportamiento descrito en `docs/`.
-- Revisor sin hallazgos bloqueantes.
-- Aprobación de Edson (checkpoint 2).
+- Revisor sin hallazgos bloqueantes; un commit en la rama del lote.
+
+**Lote cerrado:**
+- Todos sus Bolts terminados.
+- `npm run check` completo en verde sobre el lote, en local y en el CI del PR.
+- Aprobación de Edson (checkpoint 2) y fusión a `main`.
 
 ---
 
@@ -276,12 +290,12 @@ Garantiza calidad sin revisión manual repetitiva. Se configura en UT-1.
 ```
 
 - **`npm run check`** es el comando único de aceptación, como en el blueprint, e incluye E2E y compilación.
-- **`npm run check:rapido`** es el bucle diario del Builder: sin E2E ni compilación, para no esperar minutos en cada cambio. Antes de cerrar el Bolt siempre se corre `check`.
+- **`npm run check:rapido`** es el bucle diario del Builder: sin E2E ni compilación, para no esperar minutos en cada cambio. Antes de cerrar un lote siempre se corre `check` completo.
 - Los nombres de los scripts siguen la convención habitual de npm (en inglés).
 
 ### 9.3 Dónde corre
 
-- **En local:** el Builder corre `check:rapido` mientras trabaja y `check` antes del checkpoint 2.
+- **En local:** el Builder corre `check:rapido` mientras trabaja en cada Bolt, y `check` completo (con las pruebas de navegador) una sola vez al final del lote, antes del checkpoint 2.
 - **En CI (GitHub Actions):** cada Pull Request ejecuta `npm run check` y `npm audit`; **sin verde no hay fusión** (el repositorio es público, así que GitHub puede imponerlo con la protección de la rama `main`).
 - **Hooks de Claude Code:** evaluados y descartados por ahora (Bolt 008, ver sección 7).
 
@@ -295,7 +309,7 @@ Playwright descarga navegadores (cientos de MB) la primera vez. Lo hace `npx pla
 
 [Decidido] **Hay un único sitio, llamado `dev`**; no hay staging ni producción separados. El detalle técnico está en [plan-tecnico.md](plan-tecnico.md), sección 4.4. Para AI-DLC significa:
 
-- **Cerrar un Bolt = fusionar a `main` = desplegar a `dev`.** Por eso el checkpoint 2 es la última barrera antes de que lo vea cualquier usuario del piloto.
+- **Cerrar un lote = fusionar a `main` = desplegar a `dev`** (D-42; antes era por Bolt). Por eso el checkpoint 2 del lote es la última barrera antes de que lo vea cualquier usuario del piloto.
 - El arnés completo (`npm run check`) en CI es obligatorio para fusionar.
 - Los Bolts que cambian el esquema de datos exigen pruebas de migración con archivos de cada versión publicada, porque **los datos reales de los usuarios viven en este mismo sitio**.
 

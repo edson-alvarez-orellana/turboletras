@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import { Boton, EnlaceBoton } from "../../diseno/Boton";
 import { formatoTiempo } from "../../motor/medidas";
-import type { ResultadoLectura } from "../../motor/resultado";
+import { notaNoFiable, type ResultadoLectura } from "../../motor/resultado";
 import estilos from "./Evaluacion.module.css";
 
 /**
@@ -11,9 +11,11 @@ import estilos from "./Evaluacion.module.css";
 export function Resultados({
   resultado: r,
   alLeerOtraVez,
+  alContinuar,
 }: {
   resultado: ResultadoLectura;
-  alLeerOtraVez: () => void;
+  alLeerOtraVez?: () => void;
+  alContinuar?: () => void;
 }) {
   const titulo = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
@@ -46,15 +48,17 @@ export function Resultados({
         )}
         <li>Tiempo {formatoTiempo(r.tiempoMs)}</li>
       </ul>
-      {!r.fiable && (
-        <p className={estilos.nota}>
-          Leíste muy rápido para lo que recordaste. Prueba un poco más despacio.
-        </p>
+      {!r.fiable && <p className={estilos.nota}>{notaNoFiable(r.ppm)}</p>}
+      {alContinuar ? (
+        <Boton onClick={alContinuar}>Continuar</Boton>
+      ) : (
+        <>
+          <Boton onClick={alLeerOtraVez}>Leer otra vez</Boton>
+          <EnlaceBoton to="/inicio" variante="secundario">
+            Volver
+          </EnlaceBoton>
+        </>
       )}
-      <Boton onClick={alLeerOtraVez}>Leer otra vez</Boton>
-      <EnlaceBoton to="/inicio" variante="secundario">
-        Volver
-      </EnlaceBoton>
     </section>
   );
 }

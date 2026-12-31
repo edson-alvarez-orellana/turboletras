@@ -1,0 +1,100 @@
+{
+  "habitos": [
+    {
+      "habito": "perder_renglon",
+      "frase": "Perder el renglón: con la guía visual vas a practicar no perder el lugar.",
+      "unidad": 1
+    },
+    {
+      "habito": "distraccion",
+      "frase": "Distraerte al leer: seguir un ritmo con la guía te ayuda a mantener la atención.",
+      "unidad": 1
+    },
+    {
+      "habito": "regresiones",
+      "frase": "Volver atrás sin necesidad: vas a practicar releer solo cuando de verdad sirve.",
+      "unidad": 2
+    },
+    {
+      "habito": "palabra_a_palabra",
+      "frase": "Leer palabra por palabra: vas a practicar leer en grupos de palabras.",
+      "unidad": 3
+    },
+    {
+      "habito": "vocalizacion",
+      "frase": "Mover los labios al leer: vas a practicar leer por frases, sin murmurar.",
+      "unidad": 4
+    },
+    {
+      "habito": "olvidar_lo_leido",
+      "frase": "Olvidar lo que leíste: vas a practicar encontrar las ideas clave y resumir.",
+      "unidad": 5
+    },
+    {
+      "habito": "palabras_dificiles",
+      "frase": "Frenarte en palabras difíciles: vas a practicar deducirlas por el contexto.",
+      "unidad": 6
+    },
+    {
+      "habito": "mismo_ritmo",
+      "frase": "Leer todo al mismo ritmo: vas a practicar cambiar de marcha según lo que lees.",
+      "unidad": 7
+    }
+  ],
+  "preguntas": [
+    {
+      "id": "habito-1",
+      "habito": "perder_renglon",
+      "enunciado": "Al pasar al renglón siguiente, ¿te pierdes o lees dos veces el mismo?",
+      "respuestas": ["Casi nunca", "A veces", "Seguido"]
+    },
+    {
+      "id": "habito-2",
+      "habito": "distraccion",
+      "enunciado": "¿Te das cuenta de que leíste un párrafo entero pensando en otra cosa?",
+      "respuestas": ["Casi nunca", "A veces", "Seguido"]
+    },
+    {
+      "id": "habito-3",
+      "habito": "regresiones",
+      "enunciado": "¿Vuelves atrás a releer una palabra aunque ya la entendiste?",
+      "respuestas": ["Casi nunca", "A veces", "Seguido"]
+    },
+    {
+      "id": "habito-4",
+      "habito": "regresiones",
+      "enunciado": "¿Relees una oración completa por costumbre, sin que haga falta?",
+      "respuestas": ["Casi nunca", "A veces", "Seguido"]
+    },
+    {
+      "id": "habito-5",
+      "habito": "palabra_a_palabra",
+      "enunciado": "¿Sientes que lees palabra por palabra, una a la vez?",
+      "respuestas": ["Casi nunca", "A veces", "Seguido"]
+    },
+    {
+      "id": "habito-6",
+      "habito": "vocalizacion",
+      "enunciado": "Cuando lees en silencio, ¿mueves los labios o murmuras?",
+      "respuestas": ["Casi nunca", "A veces", "Seguido"]
+    },
+    {
+      "id": "habito-7",
+      "habito": "olvidar_lo_leido",
+      "enunciado": "Al terminar una página, ¿te cuesta contar de qué trataba?",
+      "respuestas": ["Casi nunca", "A veces", "Seguido"]
+    },
+    {
+      "id": "habito-8",
+      "habito": "palabras_dificiles",
+      "enunciado": "¿Te detienes mucho cuando aparece una palabra que no conoces?",
+      "respuestas": ["Casi nunca", "A veces", "Seguido"]
+    },
+    {
+      "id": "habito-9",
+      "habito": "mismo_ritmo",
+      "enunciado": "¿Lees todo al mismo ritmo, sea un cuento, una tarea o la búsqueda de un dato?",
+      "respuestas": ["Casi nunca", "A veces", "Seguido"]
+    }
+  ]
+}

@@ -4,14 +4,27 @@ Registro de las iteraciones cortas del proyecto. El proceso completo está en [.
 
 ## Cómo se usa
 
-1. `@Planner` crea `NNN-nombre.md` a partir de [_plantilla.md](_plantilla.md).
-2. Edson aprueba el plan (**checkpoint 1**).
-3. `@Builder` implementa; `@QA` prueba; el arnés (`npm run check`) debe quedar en verde; `@Reviewer` audita.
-4. Edson prueba y cierra (**checkpoint 2**); el archivo se completa con el resultado.
+Desde el Bolt 017 se trabaja **por lotes** (D-42, [../ai-dlc.md](../ai-dlc.md), sección 6):
+
+1. `@Planner` crea un `NNN-nombre.md` por cada Bolt del lote, a partir de [_plantilla.md](_plantilla.md).
+2. Edson aprueba todos los planes del lote juntos (**checkpoint 1**).
+3. Por cada Bolt, en orden: `@QA` escribe las pruebas, `@Builder` implementa, queda en verde `check:rapido` (las pruebas de navegador se escriben pero no se corren), `@Reviewer` audita y se hace un commit en la rama del lote. El Bolt queda `Terminado`.
+4. Al final del lote corre `npm run check` completo, **con las pruebas de navegador por primera vez**, y Edson prueba todo en local (**checkpoint 2**).
+5. Un PR del lote a `main` lo publica; sus Bolts pasan a `Cerrado`.
+
+## Lotes
+
+| Lote | Fase | Bolts | Rama | Estado |
+|---|---|---|---|---|
+| A | 6, Unidad 0 (punto de partida) | [017](017-ruta-y-progreso.md), [018](018-test-de-lectura.md), [019](019-habitos-y-meta.md) | `lote/A-unidad-0` | Cierre del lote (017, 018 y 019 terminados) |
+| B | 6, Unidad 1 (guía visual) | por planificar | | |
+| C | 7 (gamificación) | por planificar | | |
+| D | 8 (unidades 2 y 3) | por planificar | | |
+| E | 9 (pulido y piloto) | por planificar | | |
 
 ## Estados
 
-`Planificado` → `Aprobado` → `En construcción` → `En revisión` → `Cerrado` (o `Descartado`).
+`Planificado` → `Aprobado` → `En construcción` → `Terminado` (commit en la rama del lote) → `Cerrado` (lote publicado), o `Descartado`.
 
 ## Índice
 
@@ -33,3 +46,6 @@ Registro de las iteraciones cortas del proyecto. El proceso completo está en [.
 | [014](014-motor-agrupacion.md) | Motor del lector, parte 1: agrupación por peso, renglones fijos iguales en todo aparato y letra Literata, en la pantalla «Lector de prueba» (fase 5) | UT-2 | 2 | Cerrado (2026-12-29) |
 | [015](015-punto-y-manual.md) | Motor del lector, parte 2: punto rojo, avance manual, desplazamiento automático y cronómetro con pausa, en «Lector de prueba» (fase 5) | UT-2 | 2 | Cerrado (2026-12-29) |
 | [016](016-automatico-y-resultados.md) | Motor del lector, parte 3: modo automático con ritmo por peso, preguntas de comprensión y resultados con PPM efectiva, en «Lector de prueba» (fase 5) | UT-2 | 2 | Cerrado (2026-12-29) |
+| [017](017-ruta-y-progreso.md) | Lote A: ruta del curso con la Unidad 0 y progreso guardado; «Tu perfil» pasa a la pestaña Perfil (fase 6) | UT-4 | 2 | Terminado (lote A) |
+| [018](018-test-de-lectura.md) | Lote A: test de lectura del punto de partida sin guía (J-0.1), con resultados y la primera lectura guardada (fase 6) | UT-4 | 2 | Terminado (lote A) |
+| [019](019-habitos-y-meta.md) | Lote A: Detective de hábitos (J-0.2) y Mi meta (J-0.3) (fase 6) | UT-4 | 2 | Terminado (lote A) |

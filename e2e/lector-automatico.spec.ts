@@ -10,6 +10,10 @@
 // - «Atrás» y la flecha izquierda vuelven un grupo y ese grupo cuenta su tiempo completo.
 // - Tocar el texto no cambia nada, ni el grupo ni el tiempo que le queda.
 // - En pausa, Espacio (sin foco en un botón) sigue la lectura.
+//
+// Bolt 017: el enlace al lector está en la pestaña Perfil; «atrás» del navegador vuelve a /perfil.
+// Bolt 018: «¡Perfil creado!» ya no tiene «Continuar»; aquí se usa el enlace «Más tarde», que lleva
+// a la ruta como antes («Ir al punto de partida» abre el test).
 import { expect, type Page, test } from "@playwright/test";
 import {
   abrirLector,
@@ -61,6 +65,7 @@ import {
   rastrearTemporizadores,
   temporizadoresPendientes,
 } from "./ayudas-resultados";
+import { esperarRuta, irAPerfil } from "./ayudas-ruta";
 import { servirDistConCabeceras } from "./servidor-con-cabeceras";
 
 /** Texto de prueba con la elección por defecto (salto 2, letra normal) a 200 PPM. */
@@ -477,11 +482,11 @@ test.describe("salir a mitad sin dejar temporizadores", () => {
     await rastrearTemporizadores(page);
     await cumplirHasta(page, 0, 2);
     await page.goBack();
-    await expect(page).toHaveURL(/\/inicio$/);
+    await expect(page).toHaveURL(/\/perfil$/);
     await expect(page.getByRole("heading", { name: "Tu perfil" })).toBeVisible();
     expect(await temporizadoresPendientes(page)).toEqual([]);
     await page.clock.runFor(120_000);
-    await expect(page).toHaveURL(/\/inicio$/);
+    await expect(page).toHaveURL(/\/perfil$/);
     expect(v.errores).toEqual([]);
   });
 
@@ -510,8 +515,9 @@ test.describe("CSP y sin conexión en automático", () => {
       await page.getByLabel("Tu apodo").fill("Mateo");
       await page.getByRole("button", { name: "Listo" }).click();
       await expect(page.getByRole("heading", { name: "¡Perfil creado!" })).toBeVisible();
-      await accion(page, "Continuar").click();
-      await expect(page).toHaveURL(/\/inicio$/);
+      await accion(page, "Más tarde").click();
+      await esperarRuta(page);
+      await irAPerfil(page, "Mateo");
       await enlaceLector(page).click();
       await expect(tituloLector(page)).toBeVisible();
       await esperarListo(page);

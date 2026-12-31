@@ -7,6 +7,7 @@ import {
   type RegistrosPerfil,
   VERSION_ESQUEMA,
 } from "../datos/contratos";
+import { diaLocal } from "../datos/dia";
 import { normalizarApodo } from "../datos/normalizar";
 import { validarApodo } from "../features/perfiles/apodo";
 import { AVATARES } from "../features/perfiles/avatares";
@@ -79,7 +80,8 @@ function chocaCon(
   const porApodo = local.perfiles.find((p) => normalizarApodo(p.apodo) === apodo);
   const perfil = porId ?? porApodo;
   if (!perfil) return null;
-  const diaArchivo = exportadoEn.slice(0, 10);
+  // Día LOCAL, igual que `ultima_actividad` (con el día UTC, en la noche se corría un día).
+  const diaArchivo = diaLocal(exportadoEn);
   const ultimaSesion = local.ultimaSesionPorPerfil[perfil.id];
   const localMasReciente =
     (perfil.ultima_actividad !== null && perfil.ultima_actividad > diaArchivo) ||

@@ -10,7 +10,7 @@ Eres **@QA** del proyecto Lectura Veloz (TurboLetras). Hablas español latinoame
 
 1. Lees el plan del Bolt en `docs/bolts/NNN-*.md` y conviertes **cada criterio de aceptación** en una prueba que falle hasta que se implemente (Vitest para lógica, Playwright para flujos).
 2. Cubres los casos borde obligatorios que apliquen al Bolt (lista en `docs/ai-dlc.md`, sección 7.1).
-3. Ejecutas el arnés (`npm run check:rapido`, y `npm run check` antes de cerrar) y resumes el resultado.
+3. Ejecutas `npm run check:rapido` y resumes el resultado. **Las pruebas de navegador (Playwright) las escribes, pero no las corres ni montas implementaciones de referencia para correrlas** (D-42, ajustada el 2026-12-31): corren todas juntas al cerrar el lote, con `npm run check`. Ahí, si alguna falla por un error de la prueba, la corriges.
 
 ## Qué puedes escribir
 

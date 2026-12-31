@@ -37,6 +37,7 @@ export type ErrorRepositorio =
   | "apodo_invalido"
   | "avatar_invalido"
   | "bloqueado" // otra pestaña impide borrar la base
+  | "preferencia_invalida"
   | "desconocido";
 
 /** El repositorio nunca lanza hacia las pantallas: devuelve un resultado. */
@@ -61,6 +62,37 @@ export interface RepositorioProgreso {
    * Si otra pestaña no suelta la base, devuelve `bloqueado` sin borrar nada.
    */
   reiniciarDatos(): Promise<Resultado<void>>;
+  /** Las filas de progreso de un perfil (Bolt 017). Un perfil sin filas devuelve una lista vacía. */
+  obtenerProgreso(perfilId: string): Promise<Resultado<ProgresoLeccion[]>>;
+  /**
+   * En UNA transacción marca la lección como completada: suma un intento, guarda la mayor
+   * comprensión (null no cuenta) y la fecha de la primera vez. Perfil que no existe: `perfil_inexistente`.
+   */
+  completarLeccion(
+    perfilId: string,
+    leccionId: string,
+    datos: { comprension: number | null; cuando: string },
+  ): Promise<Resultado<ProgresoLeccion>>;
+  /**
+   * En UNA transacción: la sesión, sus respuestas y, si se indica, la lección como completada con su
+   * comprensión. También anota la actividad del día. Perfil que no existe: `perfil_inexistente`.
+   */
+  guardarLectura(
+    perfilId: string,
+    sesion: Omit<Sesion, "id" | "perfil_id">,
+    respuestas: Omit<Respuesta, "id" | "sesion_id">[],
+    leccionId: string | null,
+  ): Promise<Resultado<Sesion>>;
+  /**
+   * Cambia solo género, minutos por día y tamaño de letra (Bolt 019). Un valor fuera de la lista:
+   * `preferencia_invalida`, sin escribir nada. Perfil que no existe: `perfil_inexistente`.
+   */
+  actualizarPreferencias(
+    perfilId: string,
+    cambios: Partial<Pick<Perfil, "genero_preferido" | "meta_diaria_min" | "tamano_letra">>,
+  ): Promise<Resultado<Perfil>>;
+  /** El test del punto de partida guardado (la sesión `es_test` más reciente), o null. */
+  obtenerPuntoDePartida(perfilId: string): Promise<Resultado<Sesion | null>>;
   /**
    * En UNA transacción: vuelve a comprobar límite, apodos e ids contra lo que hay en ese momento
    * y aplica cada decisión (clave: id del perfil EN EL ARCHIVO). Si algo falla, no cambia nada.
@@ -131,3 +163,44 @@ export const MAX_BYTES_RESPALDO = 10 * 1024 * 1024;
 
 export const MAX_PERFILES = 8;
 export const VERSION_ESQUEMA = 1;
+
+// Contratos del Bolt 017 (ruta y progreso). Detalle: docs/bolts/017-ruta-y-progreso.md, sección 4.
+export type EstadoLeccion = "bloqueada" | "en_curso" | "completada";
+export type ProgresoLeccion = {
+  perfil_id: string;
+  leccion_id: string;
+  estado: EstadoLeccion;
+  /** 0 a 100; null si la lección no tiene preguntas. */
+  mejor_comprension: number | null;
+  intentos: number;
+  /** La primera vez que se completó. */
+  completada_en: string | null;
+};
+
+// Contratos del Bolt 018 (test de lectura). Detalle: docs/bolts/018-test-de-lectura.md, sección 4.
+export type Sesion = {
+  id: string;
+  perfil_id: string;
+  texto_id: string;
+  leccion_id: string | null;
+  palabras: number;
+  tiempo_ms: number;
+  ppm: number | null;
+  comprension_pct: number;
+  ppm_efectiva: number | null;
+  modo: "manual" | "automatico" | "libre";
+  tamano_salto: number | null;
+  palabras_por_grupo_media: number | null;
+  con_guia: boolean;
+  ppm_configurada: number | null;
+  es_test: boolean;
+  fiable: boolean;
+  creado_en: string;
+};
+export type Respuesta = {
+  id: string;
+  sesion_id: string;
+  pregunta_id: string;
+  opcion_elegida: number;
+  correcta: boolean;
+};

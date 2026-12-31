@@ -3,17 +3,9 @@
  * Edson el 2026-12-29 (Bolt 016; docs/contenido.md, sección 3). Viven junto al texto de prueba,
  * no en src/contenido/: el contenido del curso y su validador llegan en la fase 6.
  */
-export type TipoPregunta = "literal" | "inferencia" | "idea_principal" | "vocabulario" | "critica";
+import type { Pregunta } from "../../contenido/textos";
 
-export type Pregunta = {
-  id: string;
-  tipo: TipoPregunta;
-  enunciado: string;
-  /** Cuatro opciones. */
-  opciones: string[];
-  /** Índice de la correcta en `opciones`. */
-  correcta: number;
-};
+export type { Pregunta, TipoPregunta } from "../../contenido/textos";
 
 export const PREGUNTAS_DE_PRUEBA: Pregunta[] = [
   {

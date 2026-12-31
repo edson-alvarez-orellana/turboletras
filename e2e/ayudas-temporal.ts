@@ -1,4 +1,7 @@
 // @QA Bolt 013: ayudas de las pruebas E2E del modo temporal (no es una prueba).
+// Bolt 017: «esperarInicio» (y con ella «continuarAlInicio», «crearPrimero» y «crearOtro») espera
+// la ruta en /inicio y termina en la pestaña Perfil (/perfil), donde están el apodo y las acciones.
+// En el modo temporal se navega con la barra (toques), nunca con page.goto.
 // Selectores fijados para @Builder (ver el informe de @QA):
 // - aviso: encabezado «No podemos guardar en este navegador» (con el foco al aparecer), la
 //   explicación en role="alert" y los botones (o enlaces) «Usar sin guardar» y «Reintentar»;
@@ -7,6 +10,7 @@
 import { type BrowserContext, expect, type Locator, type Page } from "@playwright/test";
 import { accion, bienvenida } from "./ayudas-perfiles";
 import { botonEmpezarDeCero, botonRecuperar, PAGINA_SIN_APP } from "./ayudas-recuperacion";
+import { esperarRuta, irAPerfil } from "./ayudas-ruta";
 
 export const TITULO_AVISO = "No podemos guardar en este navegador";
 
@@ -99,15 +103,16 @@ export async function crearAqui(page: Page, apodo: string) {
   await expect(page.getByRole("heading", { name: "¡Perfil creado!" })).toBeVisible();
 }
 
-/** Desde «¡Perfil creado!», «Continuar» al inicio de ese perfil. */
+/** Desde «¡Perfil creado!», «Más tarde» a la ruta de ese perfil, y de ahí a su pestaña Perfil (Bolt 018). */
 export async function continuarAlInicio(page: Page, apodo: string) {
-  await accion(page, "Continuar").click();
+  await accion(page, "Más tarde").click();
   await esperarInicio(page, apodo);
 }
 
+/** Espera la ruta en /inicio y abre la pestaña Perfil con ese apodo (Bolt 017). */
 export async function esperarInicio(page: Page, apodo: string) {
-  await expect(page).toHaveURL(/\/inicio$/);
-  await expect(page.getByRole("main").getByText(apodo, { exact: true })).toBeVisible();
+  await esperarRuta(page);
+  await irAPerfil(page, apodo);
 }
 
 /** Desde la Bienvenida: «Empezar» → crear → «Continuar» → inicio. */
@@ -117,7 +122,7 @@ export async function crearPrimero(page: Page, apodo: string) {
   await continuarAlInicio(page, apodo);
 }
 
-/** Desde el inicio: «Cambiar de perfil» → (con varios, «+ Nuevo perfil») → crear → inicio. */
+/** Desde Perfil: «Cambiar de perfil» → (con varios, «+ Nuevo perfil») → crear → ruta → Perfil. */
 export async function crearOtro(page: Page, apodo: string) {
   await accion(page, "Cambiar de perfil").click();
   const nuevo = accion(page, /Nuevo perfil/);

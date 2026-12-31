@@ -8,10 +8,13 @@ import {
   type ErrorRepositorio,
   MAX_PERFILES,
   type Perfil,
+  type ProgresoLeccion,
   type RegistrosPerfil,
   type RepositorioProgreso,
+  type Respuesta,
   type Resultado,
   type ResultadoImportacion,
+  type Sesion,
   VERSION_ESQUEMA,
 } from "./contratos";
 import {
@@ -24,7 +27,11 @@ import {
 
 export type { FabricaIndexedDB } from "./esquema";
 
+import { diaLocal } from "./dia";
 import { normalizarApodo } from "./normalizar";
+
+/** Id del texto del test del punto de partida (src/contenido/textos.json). */
+const TEXTO_PUNTO_DE_PARTIDA = "test-inicial";
 
 /** Nombre de la base. No cambia nunca, aunque cambie el nombre de la app (P-01). */
 export const NOMBRE_BASE = "lectura_datos";
@@ -57,15 +64,71 @@ function clasificar(e: unknown): ErrorRepositorio {
   }
 }
 
+/** Las filas de progreso de un perfil (clave compuesta perfil + lección). */
+const filasDeProgreso = (db: BaseLectura, perfilId: string) =>
+  db.progreso_leccion
+    .where("[perfil_id+leccion_id]")
+    .between([perfilId, Dexie.minKey], [perfilId, Dexie.maxKey]);
+
+/** Lee una fila guardada (o importada de un respaldo viejo) con valores seguros. */
+function aProgreso(fila: Record<string, unknown>): ProgresoLeccion {
+  const estado = fila.estado;
+  return {
+    perfil_id: String(fila.perfil_id),
+    leccion_id: String(fila.leccion_id),
+    estado: estado === "completada" || estado === "en_curso" ? estado : "bloqueada",
+    mejor_comprension: typeof fila.mejor_comprension === "number" ? fila.mejor_comprension : null,
+    intentos: typeof fila.intentos === "number" ? fila.intentos : 0,
+    completada_en: typeof fila.completada_en === "string" ? fila.completada_en : null,
+  };
+}
+
+/**
+ * Marca una lección como completada: suma un intento, guarda la mayor comprensión y la fecha de la
+ * primera vez, y anota la actividad del día. Se llama DENTRO de una transacción de escritura.
+ */
+async function marcarCompletada(
+  db: BaseLectura,
+  perfil: FilaPerfil,
+  leccionId: string,
+  comprension: number | null,
+  cuando: string,
+): Promise<ProgresoLeccion> {
+  const previa = await db.progreso_leccion.get([perfil.id, leccionId]);
+  const antes = previa ? aProgreso(previa) : null;
+  const fila: ProgresoLeccion = {
+    perfil_id: perfil.id,
+    leccion_id: leccionId,
+    estado: "completada",
+    mejor_comprension: mayorComprension(antes?.mejor_comprension ?? null, comprension),
+    intentos: (antes?.intentos ?? 0) + 1,
+    completada_en: antes?.completada_en ?? cuando,
+  };
+  await db.progreso_leccion.put(fila);
+  await anotarActividad(db, perfil, cuando);
+  return fila;
+}
+
+/** La actividad del día cuenta para los avisos de respaldo (pendiente.ts y analizar.ts). */
+async function anotarActividad(db: BaseLectura, perfil: FilaPerfil, cuando: string) {
+  const dia = diaLocal(cuando);
+  if (perfil.ultima_actividad === null || perfil.ultima_actividad < dia)
+    await db.perfiles.update(perfil.id, { ultima_actividad: dia });
+}
+
+/** La mejor comprensión entre la guardada y la nueva; null no cuenta. */
+function mayorComprension(antes: number | null, nueva: number | null): number | null {
+  if (antes === null) return nueva;
+  if (nueva === null) return antes;
+  return Math.max(antes, nueva);
+}
+
 /** Borra un perfil y todas sus filas. Se llama DENTRO de una transacción de escritura. */
 async function borrarConFilas(db: BaseLectura, id: string): Promise<void> {
   const sesiones = await db.sesiones.where("perfil_id").equals(id).primaryKeys();
   if (sesiones.length > 0) await db.respuestas.where("sesion_id").anyOf(sesiones).delete();
   await db.sesiones.where("perfil_id").equals(id).delete();
-  await db.progreso_leccion
-    .where("[perfil_id+leccion_id]")
-    .between([id, Dexie.minKey], [id, Dexie.maxKey])
-    .delete();
+  await filasDeProgreso(db, id).delete();
   await db.medallas_perfil
     .where("[perfil_id+medalla_id]")
     .between([id, Dexie.minKey], [id, Dexie.maxKey])
@@ -262,12 +325,92 @@ export function crearRepositorio(
         return aPerfil(fila);
       }),
 
+    actualizarPreferencias: (perfilId, cambios) =>
+      ejecutar((db) =>
+        db.transaction("rw", db.perfiles, async () => {
+          const c = cambios as Record<string, unknown>;
+          // Solo estas claves y estos valores; cualquier otra clave se ignora.
+          const validos: Record<string, readonly unknown[]> = {
+            genero_preferido: ["misterio", "aventura", "ciencia_ficcion", "mezclar"],
+            meta_diaria_min: [5, 10, 15, 20],
+            tamano_letra: ["pequena", "normal", "grande"],
+          };
+          const limpio: Record<string, unknown> = {};
+          for (const [k, lista] of Object.entries(validos))
+            if (k in c) {
+              if (!lista.includes(c[k])) throw new ErrorDeRegla("preferencia_invalida");
+              limpio[k] = c[k];
+            }
+          const fila = await db.perfiles.get(perfilId);
+          if (!fila) throw new ErrorDeRegla("perfil_inexistente");
+          const nueva = { ...fila, ...limpio };
+          await db.perfiles.put(nueva);
+          return aPerfil(nueva);
+        }),
+      ),
+
     tieneProgreso: (id) =>
       ejecutar(async (db) => {
         const fila = await db.perfiles.get(id);
         if (!fila) throw new ErrorDeRegla("perfil_inexistente");
         if (fila.xp_total > 0) return true;
-        return (await db.sesiones.where("perfil_id").equals(id).count()) > 0;
+        if ((await db.sesiones.where("perfil_id").equals(id).count()) > 0) return true;
+        return (await filasDeProgreso(db, id).count()) > 0;
+      }),
+
+    obtenerProgreso: (perfilId) =>
+      ejecutar(async (db) => (await filasDeProgreso(db, perfilId).toArray()).map(aProgreso)),
+
+    completarLeccion: (perfilId, leccionId, datos) =>
+      ejecutar((db) =>
+        db.transaction("rw", [db.perfiles, db.progreso_leccion], async () => {
+          const perfil = await db.perfiles.get(perfilId);
+          if (!perfil) throw new ErrorDeRegla("perfil_inexistente");
+          return marcarCompletada(db, perfil, leccionId, datos.comprension, datos.cuando);
+        }),
+      ),
+
+    guardarLectura: (perfilId, sesion, respuestas, leccionId) =>
+      ejecutar((db) =>
+        db.transaction(
+          "rw",
+          [db.perfiles, db.progreso_leccion, db.sesiones, db.respuestas],
+          async () => {
+            const perfil = await db.perfiles.get(perfilId);
+            if (!perfil) throw new ErrorDeRegla("perfil_inexistente");
+            const fila: Sesion = { ...sesion, id: crypto.randomUUID(), perfil_id: perfilId };
+            await db.sesiones.add(fila);
+            const filas: Respuesta[] = respuestas.map((r) => ({
+              ...r,
+              id: crypto.randomUUID(),
+              sesion_id: fila.id,
+            }));
+            await db.respuestas.bulkAdd(filas);
+            if (leccionId !== null)
+              await marcarCompletada(
+                db,
+                perfil,
+                leccionId,
+                sesion.comprension_pct,
+                sesion.creado_en,
+              );
+            else await anotarActividad(db, perfil, sesion.creado_en);
+            return fila;
+          },
+        ),
+      ),
+
+    obtenerPuntoDePartida: (perfilId) =>
+      ejecutar(async (db) => {
+        const sesiones = (await db.sesiones
+          .where("perfil_id")
+          .equals(perfilId)
+          .toArray()) as Sesion[];
+        const tests = sesiones
+          // El test final (Unidad 8) también es `es_test`: el punto de partida es el texto inicial.
+          .filter((x) => x.es_test === true && x.texto_id === TEXTO_PUNTO_DE_PARTIDA)
+          .sort((a, b) => String(b.creado_en).localeCompare(String(a.creado_en)));
+        return tests[0] ?? null;
       }),
 
     borrarPerfil: (id) =>

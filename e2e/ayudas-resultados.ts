@@ -18,9 +18,10 @@
 //   «¡Muy bien!» o «Casi. La respuesta era: <opción correcta>» y aparece el botón «Continuar».
 // - Resultados: encabezado «Tus resultados». Manual: «Comprensión N de 5», «PPM efectiva X»,
 //   «Velocidad Y PPM» y «Tiempo m:ss». Automático: «Comprensión N de 5» y «Velocidad configurada:
-//   N PPM (no es una medición)», sin «PPM efectiva». Nota superficial: «Leíste muy rápido para lo que
-//   recordaste. Prueba un poco más despacio.» solo si `fiable` es false. Botones «Leer otra vez» y
-//   «Volver».
+//   N PPM (no es una medición)», sin «PPM efectiva». Si `fiable` es false, una nota según el caso
+//   (checkpoint 2 del lote A): con más de 1500 PPM, «Fue tan rápido que no podemos medirlo bien. Lee
+//   a tu ritmo de siempre.»; si no (más de 600 PPM con menos del 60 %), «Leíste muy rápido para lo
+//   que recordaste. Prueba un poco más despacio.». Botones «Leer otra vez» y «Volver».
 import { expect, type Locator, type Page } from "@playwright/test";
 import { PREGUNTAS_DE_PRUEBA } from "../src/features/lector/preguntasDePrueba";
 import { agrupar } from "../src/motor/agrupar";
@@ -47,6 +48,9 @@ export const tituloResultados = (page: Page) =>
 
 export const NOTA_SUPERFICIAL =
   "Leíste muy rápido para lo que recordaste. Prueba un poco más despacio.";
+/** Nota de una lectura de más de 1500 PPM, con cualquier comprensión (checkpoint 2 del lote A). */
+export const NOTA_DEMASIADO_RAPIDO =
+  "Fue tan rápido que no podemos medirlo bien. Lee a tu ritmo de siempre.";
 
 /** El aviso de la respuesta (role="status") con ese texto. */
 export const aviso = (page: Page, texto: string | RegExp) =>
@@ -165,32 +169,39 @@ export async function responderTodas(page: Page, aciertos: boolean[]) {
 
 /**
  * Elementos dentro de `main` (la pantalla, sin el encabezado de la app, cuyo logo lleva el punto
- * de la marca) que usan ese color en el texto, el fondo, un borde visible o el contorno.
+ * de la marca), o dentro de `selector` (por ejemplo "html" para toda la página), que usan ese color en el texto, el fondo, un borde visible o el contorno.
  */
-export async function conColorEnPantalla(page: Page, color: string): Promise<string[]> {
-  return page.evaluate((c) => {
-    const salida: string[] = [];
-    const raiz = document.querySelector("main") ?? document.body;
-    for (const e of [raiz, ...raiz.querySelectorAll("*")]) {
-      if (!e.checkVisibility({ visibilityProperty: true, opacityProperty: true })) continue;
-      const s = getComputedStyle(e);
-      const bordes = [
-        [s.borderTopColor, s.borderTopWidth],
-        [s.borderRightColor, s.borderRightWidth],
-        [s.borderBottomColor, s.borderBottomWidth],
-        [s.borderLeftColor, s.borderLeftWidth],
-      ].some(([col, ancho]) => col === c && Number.parseFloat(ancho as string) > 0);
-      const usa =
-        s.color === c ||
-        s.backgroundColor === c ||
-        s.fill === c ||
-        s.stroke === c ||
-        bordes ||
-        (s.outlineColor === c && s.outlineStyle !== "none");
-      if (usa) salida.push(`${e.tagName} ${(e.textContent ?? "").trim().slice(0, 30)}`);
-    }
-    return salida;
-  }, color);
+export async function conColorEnPantalla(
+  page: Page,
+  color: string,
+  selector = "main",
+): Promise<string[]> {
+  return page.evaluate(
+    ({ c, selector }) => {
+      const salida: string[] = [];
+      const raiz = document.querySelector(selector) ?? document.body;
+      for (const e of [raiz, ...raiz.querySelectorAll("*")]) {
+        if (!e.checkVisibility({ visibilityProperty: true, opacityProperty: true })) continue;
+        const s = getComputedStyle(e);
+        const bordes = [
+          [s.borderTopColor, s.borderTopWidth],
+          [s.borderRightColor, s.borderRightWidth],
+          [s.borderBottomColor, s.borderBottomWidth],
+          [s.borderLeftColor, s.borderLeftWidth],
+        ].some(([col, ancho]) => col === c && Number.parseFloat(ancho as string) > 0);
+        const usa =
+          s.color === c ||
+          s.backgroundColor === c ||
+          s.fill === c ||
+          s.stroke === c ||
+          bordes ||
+          (s.outlineColor === c && s.outlineStyle !== "none");
+        if (usa) salida.push(`${e.tagName} ${(e.textContent ?? "").trim().slice(0, 30)}`);
+      }
+      return salida;
+    },
+    { c: color, selector },
+  );
 }
 
 /** Un número entero, sin decimales pegados (para «PPM efectiva 146», no «146,5»). */

@@ -1,0 +1,73 @@
+[
+  {
+    "id": "test-inicial",
+    "titulo": "El huerto en la azotea",
+    "parrafos": [
+      "Cuando la directora anunció que el colegio iba a tener un huerto, nadie entendió dónde lo pondrían. El patio era pequeño, estaba cubierto de cemento y en los recreos no cabía ni una pelota más. Entonces ella señaló hacia arriba, y todos levantaron la vista hacia la azotea, donde solo había tanques de agua y unas sillas viejas.",
+      "Valentina se anotó la primera semana. No sabía nada de plantas, pero le gustaba la idea de tener algo propio que cuidar. El profesor de ciencias, don Ramiro, llegó con bolsas de tierra, cajones de madera y un cuaderno donde anotaba todo: cuánta agua recibía cada cajón, cuántas horas de sol tenía y qué semillas se habían sembrado.",
+      "Los primeros días fueron un desastre. El viento de la tarde volaba las hojas más tiernas y las palomas se comían las semillas antes de que pudieran brotar. Matías, que siempre tenía una opinión sobre todo, dijo que en una azotea jamás crecería nada. Valentina no le respondió, pero esa noche se quedó pensando en el problema.",
+      "Al día siguiente llegó con un rollo de malla que su abuela usaba en el gallinero. Entre todos la estiraron sobre los cajones y la sujetaron con piedras. Don Ramiro propuso además mover los cajones junto al muro más alto, donde el viento pegaba con menos fuerza. Lo anotó en el cuaderno con letras grandes: «Prueba número dos».",
+      "Pasaron tres semanas. Una mañana, Valentina subió antes de la primera clase y vio unas hojitas verdes que asomaban entre la tierra oscura. Eran los rabanitos, los más rápidos en crecer. Bajó corriendo a avisar y, por primera vez, Matías subió sin que nadie se lo pidiera.",
+      "Al final del semestre el huerto tenía lechugas, tomates pequeños, cebollín y una planta de hierbabuena que se había extendido más de lo previsto. Con la primera cosecha prepararon una ensalada para todo el curso. Matías se sirvió dos veces y, entre bocado y bocado, admitió que se había equivocado.",
+      "Don Ramiro guardó el cuaderno en la biblioteca para que el curso siguiente supiera qué había funcionado y qué no. En la última página, Valentina escribió una sola frase: «Casi todo lo que sale mal la primera vez se puede intentar de otra manera»."
+    ],
+    "es_test": true,
+    "preguntas": [
+      {
+        "id": "test-inicial-1",
+        "tipo": "literal",
+        "enunciado": "¿Qué problema tuvieron los primeros días?",
+        "opciones": [
+          "Se acabó el agua de los tanques y no pudieron regar las plantas",
+          "El viento volaba las hojas y las palomas comían las semillas",
+          "La tierra llegó mojada y los cajones de madera se pudrieron",
+          "Don Ramiro perdió el cuaderno con todas sus notas del huerto"
+        ],
+        "correcta": 1
+      },
+      {
+        "id": "test-inicial-2",
+        "tipo": "literal",
+        "enunciado": "¿Qué fue lo primero que creció?",
+        "opciones": ["Las lechugas", "Los tomates pequeños", "Los rabanitos", "La hierbabuena"],
+        "correcta": 2
+      },
+      {
+        "id": "test-inicial-3",
+        "tipo": "inferencia",
+        "enunciado": "¿Por qué Matías subió a la azotea sin que nadie se lo pidiera?",
+        "opciones": [
+          "Porque tenía su clase de ciencias justo en la azotea",
+          "Porque quería quitar la malla que habían puesto",
+          "Porque quería demostrar que nada iba a crecer",
+          "Porque ver que algo había crecido le dio curiosidad"
+        ],
+        "correcta": 3
+      },
+      {
+        "id": "test-inicial-4",
+        "tipo": "inferencia",
+        "enunciado": "¿Qué muestra la frase que Valentina escribió en el cuaderno?",
+        "opciones": [
+          "Que aprendió a no rendirse ante un primer fracaso",
+          "Que prefería no volver a sembrar en la azotea",
+          "Que Matías siempre tuvo razón sobre el huerto",
+          "Que el cuaderno de notas ya no servía para nada"
+        ],
+        "correcta": 0
+      },
+      {
+        "id": "test-inicial-5",
+        "tipo": "idea_principal",
+        "enunciado": "¿De qué trata sobre todo el texto?",
+        "opciones": [
+          "Unos estudiantes que fracasan y abandonan su idea del huerto",
+          "Unos estudiantes que no se rinden hasta que su huerto crece",
+          "Una pelea entre Valentina y Matías por el huerto del colegio",
+          "Un profesor que enseña a cuidar plantas con un cuaderno"
+        ],
+        "correcta": 1
+      }
+    ]
+  }
+]

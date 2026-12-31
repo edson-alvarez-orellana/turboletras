@@ -1,5 +1,9 @@
 // @QA Bolt 007: Bienvenida, Crear perfil y Perfil creado en un navegador real (sin guardar nada).
+// Bolt 017: al recargar se entra a la ruta (/inicio); el apodo se comprueba en la pestaña Perfil.
+// Bolt 018: «¡Perfil creado!» ya no tiene «Continuar»; aquí se usa el enlace «Más tarde», que lleva
+// a la ruta como antes («Ir al punto de partida» abre el test).
 import { expect, type Page, test } from "@playwright/test";
+import { esperarRuta, irAPerfil } from "./ayudas-ruta";
 
 const LEMA = "Lee mejor, jugando.";
 
@@ -167,11 +171,13 @@ test.describe("Crear perfil", () => {
     await expect(page.getByTestId("avatar-creado")).toHaveAttribute("data-avatar", "gato");
     // Ajuste Bolt 009: el perfil ya se guarda; hay «Continuar» y desaparece el aviso de «no se guarda».
     await expect(page.getByText(/Por ahora tu perfil no se guarda/)).toHaveCount(0);
+    // Bolt 018: «Continuar» pasó a ser «Ir al punto de partida» y el enlace «Más tarde».
     await expect(
       page
-        .getByRole("button", { name: "Continuar" })
-        .or(page.getByRole("link", { name: "Continuar" })),
+        .getByRole("button", { name: "Ir al punto de partida" })
+        .or(page.getByRole("link", { name: "Ir al punto de partida" })),
     ).toBeVisible();
+    await expect(page.getByRole("link", { name: "Más tarde" })).toBeVisible();
 
     await crear(page, "Luna");
     await page.getByLabel("Tu apodo").press("Enter");
@@ -237,8 +243,8 @@ test.describe("Perfil creado", () => {
     await page.getByRole("button", { name: "Listo" }).click();
     await expect(page.getByRole("heading", { name: "¡Perfil creado!" })).toBeVisible();
     await page.goto("/");
-    await expect(page).toHaveURL(/\/inicio$/);
-    await expect(page.getByRole("main").getByText("Mateo", { exact: true })).toBeVisible();
+    await esperarRuta(page);
+    await irAPerfil(page, "Mateo");
     expect(await page.evaluate(() => localStorage.length + sessionStorage.length)).toBe(0);
   });
 

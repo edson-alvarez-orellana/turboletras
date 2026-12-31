@@ -144,7 +144,7 @@ lectura-veloz/
 |---|---|
 | Sitio | Un proyecto de **Cloudflare Workers con archivos estáticos** llamado `turboletras`, servido en `https://turboletras.lee-mejor.workers.dev` (D-39; el hosting cambió de Pages a Workers porque el panel de Cloudflare ya no crea Pages por defecto). Configuración en `wrangler.jsonc` |
 | Rama de despliegue | `main`. Cada fusión a `main` se despliega automáticamente a `dev` |
-| Flujo | Rama por Bolt → Pull Request → CI (`npm run check` + `npm audit`) en verde → aprobación de Edson (checkpoint 2) → fusión a `main` → despliegue |
+| Flujo | Rama por lote de Bolts (D-42) → un commit por Bolt → aprobación de Edson del lote completo (checkpoint 2) → Pull Request → CI (`npm run check` + `npm audit`) en verde → fusión a `main` → despliegue |
 | Vistas previas por rama | **Desactivadas** (un solo entorno). Si un Bolt necesita probarse en un celular real antes de fusionar, se activa temporalmente |
 | Prueba antes de fusionar | En el navegador del computador con `npm run preview` y emulación de móvil. La prueba en celular real se hace en `dev` después de fusionar |
 | Reversión | Revertir la fusión en `main` o volver a un despliegue anterior desde el panel de Cloudflare |
@@ -156,7 +156,7 @@ lectura-veloz/
 **Consecuencias que hay que tener presentes**
 
 1. **Los datos de los usuarios viven en este mismo sitio.** IndexedDB pertenece al **origen** (la URL completa). Si el sitio cambia de dirección (por ejemplo, al elegir el nombre definitivo de la app), **los usuarios dejan de ver sus datos** y deben recuperarlos importando su respaldo. Por eso hay que **fijar el nombre antes de invitar al piloto** (pendiente P-01 en [decisiones.md](decisiones.md)).
-2. **Cada fusión llega al piloto.** No hay un entorno intermedio donde fallar sin consecuencias. La barrera es el arnés en CI más el checkpoint 2 de cada Bolt ([ai-dlc.md](ai-dlc.md), sección 6).
+2. **Cada fusión llega al piloto.** No hay un entorno intermedio donde fallar sin consecuencias. La barrera es el arnés en CI más el checkpoint 2 de cada lote ([ai-dlc.md](ai-dlc.md), sección 6).
 3. **Los cambios de esquema de datos son el mayor riesgo.** Ningún Bolt que cambie el esquema se fusiona sin pruebas de migración con archivos de cada versión ya publicada.
 4. **Actualizaciones de la PWA.** Cuando se publique una versión nueva, la app lo avisa al usuario y se actualiza al recargar, sin dejar versiones viejas en caché.
 5. **Si el piloto crece**, se puede añadir un entorno de pruebas separado más adelante; la arquitectura (sitio estático) lo permite sin cambios de código.
@@ -179,7 +179,7 @@ Almacenamiento: **IndexedDB** con **Dexie**. Convenciones: nombres en español, 
 | `xp_total` | entero | |
 | `racha_actual` | entero | |
 | `racha_maxima` | entero | |
-| `ultima_actividad` | fecha local `AAAA-MM-DD` | |
+| `ultima_actividad` | fecha local `AAAA-MM-DD` | último día con una lección completada o una lectura guardada (Bolt 017); la usan los avisos de respaldo |
 | `gracia_usada_semana` | texto | semana ISO en que se usó el día de gracia |
 | `meta_diaria_min` | entero | por defecto 5 |
 | `tamano_letra` | enum | `pequena`, `normal`, `grande`: elige el largo del renglón (40, 32 o 26 caracteres); el dispositivo solo escala la letra (ver [motor-lector.md](motor-lector.md), 2.4) |
@@ -210,13 +210,13 @@ Almacenamiento: **IndexedDB** con **Dexie**. Convenciones: nombres en español, 
 | `ppm` | número | palabras ÷ minutos |
 | `comprension_pct` | número | |
 | `ppm_efectiva` | número | `ppm × comprension_pct / 100` |
-| `modo` | enum | `manual`, `automatico`, `libre` |
+| `modo` | enum | `manual`, `automatico`, `libre` (lectura sin guía, como el test: se mide como manual) |
 | `tamano_salto` | entero | 2, 3 o 4: capacidad de peso visual elegida (ver [motor-lector.md](motor-lector.md), 2.1) |
 | `palabras_por_grupo_media` | número | media **real** de palabras por grupo en esa lectura (puede ser distinta del salto elegido) |
 | `con_guia` | booleano | |
 | `ppm_configurada` | entero | solo en modo automático; **no cuenta como medición** |
 | `es_test` | booleano | `true` en test inicial y final |
-| `fiable` | booleano | `false` si la lectura fue superficial (ver 6.1) |
+| `fiable` | booleano | `false` si la lectura fue demasiado rápida o superficial (ver 6.1) |
 | `creado_en` | fecha-hora | |
 
 **`respuestas`**: `id`, `sesion_id`, `pregunta_id`, `opcion_elegida`, `correcta`.
@@ -234,13 +234,15 @@ Almacenamiento: **IndexedDB** con **Dexie**. Convenciones: nombres en español, 
 
 | Método | Qué hace |
 |---|---|
-| `listarPerfiles()` / `crearPerfil()` / `borrarPerfil()` | Gestión de perfiles. Borrar elimina todos sus datos. |
+| `listarPerfiles()` / `crearPerfil()` / `borrarPerfil()` | Gestión de perfiles. Borrar elimina todos sus datos. `tieneProgreso` (si se ofrece un respaldo antes de borrar) cuenta XP, sesiones y, desde el Bolt 017, lecciones completadas. |
 | `obtenerEstado(perfilId)` | Perfil, progreso y medallas en una sola consulta. |
 | `guardarSesion(perfilId, sesion, respuestas)` | En una sola transacción: guarda la sesión, aplica los servicios (XP, racha, desbloqueo, medallas) y devuelve el resumen para las celebraciones. |
 | `leerParaRespaldo(perfilIds)` | Lee, en una transacción de solo lectura, los perfiles indicados con sus cuatro tablas de datos. El armado del archivo (sección 5.4) y la huella de integridad son funciones puras en `src/respaldo/`. |
 | `marcarRespaldo(perfilIds, cuando)` | Marca `ultimo_respaldo`. Se llama **solo después** de entregar el archivo (5.4, exportar, paso 4); por eso va separado de la lectura. |
 | `analizarRespaldo(texto)` | Lee y valida el archivo **sin escribir nada**; devuelve un informe (perfiles que contiene, conflictos, versión) o un error claro. |
 | `importarRespaldo(respaldo, decisiones)` | En una sola transacción aplica la decisión del usuario para cada perfil (reemplazar o guardar como copia). Si algo falla, no cambia nada. |
+| `guardarLectura(perfilId, sesion, respuestas, leccionId)` / `obtenerPuntoDePartida(perfilId)` | En una sola transacción guarda una lectura con sus respuestas y, si corresponde, completa la lección. También devuelve el test del punto de partida guardado (Bolt 018). Es la primera parte de `guardarSesion`: XP, racha y medallas se suman en el lote C. |
+| `obtenerProgreso(perfilId)` / `completarLeccion(perfilId, leccionId, datos)` | Lee las filas de `progreso_leccion` del perfil y, en una sola transacción, marca una lección como completada: suma un intento, guarda la mayor comprensión y la fecha de la primera vez (Bolt 017). |
 | `reiniciarDatos()` | Borra la base completa y deja una nueva y vacía. Solo desde la pantalla de recuperación y tras una confirmación explícita (D-32). Antes de borrar comprueba que ninguna otra pestaña retenga la base; si alguna lo hace, devuelve `bloqueado` sin borrar nada. |
 
 Al abrir la base, la versión y las tablas se leen primero con la API nativa de IndexedDB. Así una base de una versión más nueva (`version_desconocida`) o con tablas faltantes (`base_danada`) se detecta **antes** de que Dexie la abra, porque Dexie la subiría de versión o completaría las tablas por su cuenta. La app, al arrancar, comprueba una vez la base: en esos dos casos muestra la pantalla de recuperación en cualquier dirección (Bolt 012).
@@ -272,6 +274,7 @@ Al abrir la base, la versión y las tablas se leen primero con la API nativa de 
 ```
 
 **Reglas del formato**
+- **Lote A (2026-12-31):** el formato acepta `null` en `mejor_comprension` y en `ppm`, `ppm_efectiva`, `tamano_salto` y `palabras_por_grupo_media` de una sesión, porque una lección sin preguntas no tiene comprensión y una lectura sin guía no tiene grupos. La versión de formato no cambia: los archivos viejos siguen valiendo. Una copia vieja de la app, todavía en caché, rechaza por formato un archivo nuevo con esos `null`, sin cambiar nada. Se arregla al actualizar la app.
 - `version_formato` cambia solo si cambia la **estructura del archivo**; `version_esquema` es la versión de la base local con la que se generó. Cada vez que cambie el esquema, se escribe una función de migración del archivo hacia el esquema siguiente, y se prueba.
 - La **huella SHA-256** se calcula sobre el contenido (sin el campo `integridad`) con claves en orden fijo. **Detecta archivos dañados o cortados**, no manipulaciones (el usuario puede editar su propio archivo, y eso es aceptable porque no hay ranking).
 - Se guarda **todo el perfil**, incluida la configuración (tema, tamaño de letra, meta diaria), no solo las sesiones.
@@ -312,7 +315,7 @@ Al abrir la base, la versión y las tablas se leen primero con la API nativa de 
 - `PPM efectiva = PPM × comprension_pct / 100`
 - Solo se calculan PPM válidas en **modo manual o libre**. En automático, la velocidad es la configurada y se guarda aparte como `ppm_configurada`.
 - El tiempo no incluye las pausas.
-- Lectura superficial: si `PPM > 600` con `comprension_pct < 60`, la sesión se marca como `fiable = false` y no suma a mejores marcas.
+- Lectura no fiable: si `PPM > 1500` (con cualquier comprensión: no se puede medir bien) o si `PPM > 600` con `comprension_pct < 60` (lectura superficial), la sesión se marca como `fiable = false` y no suma a mejores marcas. La nota que ve el alumno cambia según el caso. El tope de 1500 lo aprobó Edson en el checkpoint 2 del lote A (2026-12-31).
 
 ### 6.2 Progresión
 - Una lección se desbloquea al completar la anterior.

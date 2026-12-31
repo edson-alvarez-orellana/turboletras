@@ -1,4 +1,7 @@
 // @QA Bolt 010, historia 1: guardar un respaldo del perfil o de todos (pantalla, descarga real, compartir).
+// Bolt 017: «Guardar un respaldo» pasó del inicio a la pestaña Perfil; las ayudas abren Perfil primero.
+// Bolt 018: «¡Perfil creado!» ya no tiene «Continuar»; aquí se usa el enlace «Más tarde», que lleva
+// a la ruta como antes («Ir al punto de partida» abre el test).
 import { expect, test } from "@playwright/test";
 import {
   accion,
@@ -31,15 +34,18 @@ import {
   sinCryptoSubtle,
   tituloRespaldo,
 } from "./ayudas-respaldo";
+import { esperarRuta, irAPerfil } from "./ayudas-ruta";
 
 const FORMA_FECHA = /\d{4}-\d{2}-\d{2}/;
 
 test.describe("pantalla Respaldo", () => {
-  test("el inicio ofrece «Guardar un respaldo» y lleva a /respaldo", async ({ page }) => {
+  test("la pestaña Perfil ofrece «Guardar un respaldo» y lleva a /respaldo", async ({ page }) => {
     await simularCompartir(page, "sin");
     await crearConLaInterfaz(page, "Mateo");
-    await accion(page, "Continuar").click();
-    await expect(page).toHaveURL(/\/inicio$/);
+    await accion(page, "Más tarde").click();
+    // Bolt 017: /inicio es la ruta; el botón vive en la pestaña Perfil.
+    await esperarRuta(page);
+    await irAPerfil(page, "Mateo");
     await expect(botonRespaldoInicio(page)).toBeVisible();
     await botonRespaldoInicio(page).click();
     await expect(page).toHaveURL(/\/respaldo$/);
@@ -210,7 +216,7 @@ test.describe("guardar con descarga directa (Chromium real)", () => {
   }) => {
     await simularCompartir(page, "sin");
     await crearConLaInterfaz(page, "Mateo");
-    await accion(page, "Continuar").click();
+    await accion(page, "Más tarde").click();
     await abrirRespaldo(page);
     const { archivo } = await leerDescarga(await guardarYDescargar(page));
     expect(archivo.perfiles).toHaveLength(1);
@@ -230,7 +236,7 @@ test.describe("guardar con descarga directa (Chromium real)", () => {
   }) => {
     await simularCompartir(page, "sin");
     await crearConLaInterfaz(page, "<b>Ñu</b>");
-    await accion(page, "Continuar").click();
+    await accion(page, "Más tarde").click();
     await abrirRespaldo(page);
     const descarga = await guardarYDescargar(page);
     expect(descarga.suggestedFilename()).toMatch(
