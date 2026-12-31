@@ -272,11 +272,16 @@ export async function responderUna(page: Page, textoId: string, i: number, acier
   await boton(page, "Continuar").click();
 }
 
-/** Desde la pregunta 1: responde las cinco del texto según `aciertos`. Termina en el resultado. */
+/**
+ * Desde la pregunta 1: responde las cinco del texto según `aciertos`. Termina en el resultado:
+ * «¡Lección completada!», «Esta vez no llegaste» o, si es la última lección de una unidad aprobada
+ * por primera vez, «¡Terminaste la Unidad N!» (Bolt 022). Qué título toca lo comprueba cada prueba.
+ */
 export async function responder(page: Page, textoId: string, aciertos: boolean[]) {
   for (let i = 0; i < texto(textoId).preguntas.length; i++)
     await responderUna(page, textoId, i, aciertos[i] ?? false);
-  await expect(tituloCompletada(page).or(tituloNoLlegaste(page))).toBeVisible();
+  const finDeUnidad = page.getByRole("heading", { level: 2, name: /^¡Terminaste la Unidad \d+!$/ });
+  await expect(tituloCompletada(page).or(tituloNoLlegaste(page)).or(finDeUnidad)).toBeVisible();
 }
 
 export const aciertosDe = (n: number) => [0, 1, 2, 3, 4].map((i) => i < n);

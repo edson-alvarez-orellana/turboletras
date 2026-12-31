@@ -112,7 +112,7 @@ import {
   vibraciones,
   visibilidadDelTexto,
 } from "./ayudas-renglon-y-papel";
-import { congelarReloj, MARGEN } from "./ayudas-resultados";
+import { conColorEnPantalla, congelarReloj, MARGEN } from "./ayudas-resultados";
 import {
   AVISO_BLOQUEADA,
   avisoBloqueada,
@@ -1131,11 +1131,13 @@ test.describe("diseño, tema oscuro, movimiento reducido, sin conexión y CSP", 
       ),
       "tiempo restante",
     ).toBeGreaterThanOrEqual(4.5);
-    expect(await otrosConColor(page, ROJO_OSCURO), "cuenta").toEqual([]);
+    // En «Dedo y lápiz» se lee en papel: el encabezado se ve y su logo lleva el punto rojo
+    // (permitido fuera del lector, diseno-ui.md 5.6). Se mira la pantalla de la lección (main).
+    expect(await conColorEnPantalla(page, ROJO_OSCURO), "cuenta").toEqual([]);
     await cuentaCompleta(page);
     await anotarLineas(page, "abc");
     await expect(alertaLineas(page)).toBeVisible();
-    expect(await otrosConColor(page, ROJO_OSCURO), "aviso de líneas").toEqual([]);
+    expect(await conColorEnPantalla(page, ROJO_OSCURO), "aviso de líneas").toEqual([]);
     expect(await contraste(alertaLineas(page)), "aviso de líneas").toBeGreaterThanOrEqual(4.5);
     await anotarLineas(page, "15");
     expect(await contraste(main(page).getByText(MISMA_IDEA)), "resultado").toBeGreaterThanOrEqual(

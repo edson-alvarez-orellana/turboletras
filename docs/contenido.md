@@ -17,7 +17,7 @@ Requisitos adicionales de los textos de test y del índice de dificultad: [plan-
 |---|---|---|
 | Misterio | Escrito: «El reloj que no marcaba la hora» | Ampliado a 363 palabras (sección 7); la versión corta queda para «Probar el lector» |
 | Aventura | Escrito: «El mapa del río escondido» | 352 palabras (sección 7) |
-| Ciencia ficción suave | Escrito: «La planta que hablaba en colores» | 356 palabras (sección 7) |
+| Ciencia ficción suave | Escrito: «La planta que hablaba en colores» | 358 palabras (sección 7) |
 
 ## 3. Capítulo de ejemplo (Misterio, capítulo 1)
 

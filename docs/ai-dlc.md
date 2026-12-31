@@ -1,6 +1,6 @@
 # AI-DLC: cómo se desarrolla este proyecto con IA
 
-> Estado: **v1.1** (2026-12-08). Edson confirmó los puntos de la sección 11 y las propuestas de la sección 4; el umbral de la nota mínima queda pendiente (P-08). Define el proceso de trabajo con Claude Code: intención, Unidades de trabajo, Bolts, agentes, skills y arnés de validación. Parte del *blueprint* AI-DLC aportado por Edson, **conciliado con las decisiones ya cerradas** del proyecto (ver sección 11).
+> Estado: **v1.1** (2026-12-08). Edson confirmó los puntos de la sección 11 y las propuestas de la sección 4; el umbral de la nota mínima se fijó el 2026-12-31 (D-43). Define el proceso de trabajo con Claude Code: intención, Unidades de trabajo, Bolts, agentes, skills y arnés de validación. Parte del *blueprint* AI-DLC aportado por Edson, **conciliado con las decisiones ya cerradas** del proyecto (ver sección 11).
 > Las decisiones de producto y arquitectura siguen en [decisiones.md](decisiones.md) y [plan-tecnico.md](plan-tecnico.md). Este documento no las cambia: define **cómo** se construye lo ya decidido.
 > Las marcas **[Decidido]** y **[Propuesta]** indican si Edson ya lo confirmó.
 
@@ -64,7 +64,7 @@ Debe estar completo antes de programar cada parte. Estado actual:
 | A3 | Comportamiento del enlace de entrada | **Hecho** (confirmado) | Ver 4.1 |
 | B1 | Entidades del dominio y contratos | **Parcial** | Modelo en [plan-tecnico.md](plan-tecnico.md), sección 5; faltan los contratos TypeScript, que escribe `@Planner` en el primer Bolt de UT-3 |
 | B2 | Persistencia local, versión de esquema, migración, corrupción, exportar e importar | **Hecho** (confirmado) | IndexedDB, versiones, migraciones, respaldo (5.4) y modo de recuperación (ver 4.2). Se implementa en UT-3 |
-| B3 | Reglas de negocio clave | **Parcial** | Hecho: PPM, XP, racha y día de gracia ([plan-tecnico.md](plan-tecnico.md), sección 6) y la regla de lección completada (4.3). **Falta:** el valor del umbral de nota mínima (P-08) |
+| B3 | Reglas de negocio clave | **Hecho** | PPM, XP, racha y día de gracia ([plan-tecnico.md](plan-tecnico.md), sección 6), la regla de lección completada (4.3) y su nota mínima (D-43) |
 | C1 | Unidades de trabajo desacopladas | **Propuesta** | Sección 5 |
 | C2 | Historias con criterios de aceptación | **Pendiente** | Se escriben por Bolt en `docs/bolts/` |
 | C3 | Bolts cortos | **Pendiente** | Se planifican por UT al empezarla |
@@ -91,13 +91,13 @@ Motivo: el curso es lineal y se desbloquea lección a lección, así que un enla
 - **Cuota llena:** aviso y sugerencia de exportar y borrar perfiles que no se usan.
 - Todo acceso pasa por `RepositorioProgreso`, que **nunca lanza errores sin controlar** hacia las pantallas.
 
-### 4.3 Lección completada [Decidido; umbral pendiente]
+### 4.3 Lección completada [Decidido; umbral fijado en D-43]
 
 Una lección se marca **completada** cuando el usuario terminó el ejercicio de lectura, respondió el mini test **y alcanzó la nota mínima de comprensión**. Si no la alcanza, **debe repetir la lección** con otro texto de la misma unidad antes de desbloquear la siguiente.
 
-- **Valor de la nota mínima:** pendiente (P-08). Hasta definirlo, el código lo toma de **una sola constante configurable**, para cambiarlo sin tocar la lógica.
+- **Valor de la nota mínima (D-43):** **3 de 5 (60 %)** y con una **lectura fiable**; está en una sola constante configurable (`NOTA_MINIMA_PCT`), para cambiarlo sin tocar la lógica. Las lecciones sin preguntas sobre un texto (hábitos, meta, «Encuentra tu renglón», «Dedo y lápiz») no tienen nota mínima.
 - **Repetir no es un castigo:** no resta XP ni hay vidas ni corazones; cada intento usa un texto distinto para no memorizar las respuestas.
-- Hay que decidir (P-08) cuántos intentos fallidos se permiten antes de ofrecer una ayuda o un texto más fácil, para que nadie quede atascado.
+- **Intentos (D-43):** sin límite y siempre con otro texto; desde el **segundo fallo** aparece una ayuda («Lee un poco más despacio…»). Un texto más fácil queda para cuando haya contenido graduado.
 - Esto es distinto del 80 % que se exige al cerrar una unidad para **avanzar de fase de guía** (ver [producto.md](producto.md), sección 3).
 ## 5. Unidades de trabajo (UT)
 

@@ -362,6 +362,8 @@ test.describe("Historia 1: la lectura y el mini test", () => {
   test("al fallar, otra historia: Misterio, Aventura y Ciencia ficción; la ayuda desde el segundo fallo; el cuarto intento vuelve a Misterio y aprobado termina la unidad", async ({
     page,
   }) => {
+    // Cuatro lecturas completas del capítulo (cientos de toques): no entra en los 30 s por defecto.
+    test.slow();
     await prepararCapitulo(page, { cambios: { genero_preferido: "misterio" }, textoId: M });
 
     // Intento 1: Misterio, 2 de 5.
@@ -730,6 +732,8 @@ test.describe("falla al guardar y modo temporal", () => {
     page,
     context,
   }) => {
+    // Unidad 0, tres lecciones de la Unidad 1 y dos lecturas del capítulo: no entra en 30 s.
+    test.slow();
     const errores: string[] = [];
     page.on("pageerror", (e) => errores.push(e.message));
     await simularSinGuardar(page, "sin_api");

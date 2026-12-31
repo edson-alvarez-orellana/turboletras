@@ -225,7 +225,8 @@ Almacenamiento: **IndexedDB** con **Dexie**. Convenciones: nombres en español, 
 
 ### 5.2 Contenido (estático, dentro de la app)
 
-- **Unidades y lecciones:** estructura del curso, con el tipo de ejercicio y la configuración del lector de cada lección.
+- **Unidades y lecciones:** estructura del curso en `src/contenido/curso.json` (fuente única, la lee también el validador), con el tipo de cada lección y, en las que leen, la lista de textos en orden de intento (Bolt 020).
+- **Textos implementados** (`src/contenido/textos.json`, Bolts 018 a 022): `id`, `titulo`, `uso` (`test`, `practica` o `capitulo`; el validador fija el largo de cada uso), `genero` (solo en capítulos), `es_test`, `parrafos` y 5 `preguntas` de 4 opciones. Los campos de abajo son el diseño completo; se suman cuando hagan falta.
 - **Textos:** `id`, `genero`, `capitulo`, `titulo`, `contenido` (con párrafos), `num_palabras` (verificado por script), `unidad`, `es_test`, `grupo_equivalencia`, `indice_dificultad` (ver sección 8).
 - **Preguntas:** `id`, `texto_id`, `orden`, `enunciado`, `opciones` (3 o 4), `respuesta_correcta`, `tipo` (`literal`, `inferencia`, `critica`, `vocabulario`, `idea_principal`). Cada lección declara además su **tipo de ejercicio** (juego); ver [juegos-y-ejercicios.md](juegos-y-ejercicios.md), sección 4, que también anticipa las tablas `resultados_juego` y `repasos` (se definen en el Bolt que las necesite y el respaldo debe incluirlas).
 - **Medallas:** `id`, `clave`, `nombre`, `descripcion`, y la función que decide si se cumple.

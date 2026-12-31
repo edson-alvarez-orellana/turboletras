@@ -38,6 +38,7 @@ import {
   ROJO_OSCURO,
   renglonesLegibles,
   segundoPlano,
+  textoLector,
   tocarSiSeVe,
 } from "./ayudas-lectura";
 import {
@@ -421,8 +422,13 @@ test.describe("Historia 1: la lectura con el punto rojo", () => {
     await page.clock.runFor(65_000);
     const despues = await page.locator("body").innerText();
     expect(despues).toBe(antes);
-    expect(despues).not.toMatch(/\b\d{1,2}:\d{2}\b/);
-    expect(despues).not.toMatch(/segundos|PPM|palabras por minuto/i);
+    // Tiempos y velocidades se buscan en la interfaz, no en el texto que se lee (practica-1 dice
+    // «contar los segundos»).
+    const lectura = await textoLector(page).innerText();
+    expect(despues).toContain(lectura);
+    const interfaz = despues.replace(lectura, "");
+    expect(interfaz).not.toMatch(/\b\d{1,2}:\d{2}\b/);
+    expect(interfaz).not.toMatch(/segundos|PPM|palabras por minuto/i);
     await expect(page.getByRole("timer")).toHaveCount(0);
   });
 

@@ -184,7 +184,13 @@ export async function sembrarProgreso(page: Page, perfilId: string, filas: FilaP
           perfil_id: perfilId,
           leccion_id: f.leccion_id,
           estado,
-          mejor_comprension: f.mejor_comprension ?? (estado === "completada" ? 80 : null),
+          // Un null explícito se respeta (lecciones sin comprensión, como las de la Unidad 1).
+          mejor_comprension:
+            f.mejor_comprension === undefined
+              ? estado === "completada"
+                ? 80
+                : null
+              : f.mejor_comprension,
           intentos: f.intentos ?? 1,
           completada_en:
             f.completada_en ?? (estado === "completada" ? "2026-12-31T10:00:00.000Z" : null),
