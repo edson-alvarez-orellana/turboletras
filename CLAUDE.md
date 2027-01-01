@@ -23,7 +23,7 @@ PWA estática en **React + Vite + TypeScript**, con datos **locales en el dispos
 - Vocabulario: "Unidad" es del curso; "UT" (unidad de trabajo) es de desarrollo.
 - **Idioma:** español latinoamericano (Sudamérica, referencia Bolivia), tuteando y sin peninsularismos. Código en español sin tildes ni eñes, salvo convenciones de librerías (`useX`), scripts npm y archivos de configuración.
 - `@QA` escribe las pruebas de los criterios **antes** de que `@Builder` implemente.
-- Una lección solo se completa con una **nota mínima de comprensión**; si no se alcanza, se repite con otro texto. El umbral es una constante configurable (valor pendiente, P-08).
+- Una lección solo se completa con una **nota mínima de comprensión**; si no se alcanza, se repite con otro texto. El umbral es una constante configurable: 3 de 5 con lectura fiable (D-43).
 - El enlace de entrada **no usa parámetros**; si IndexedDB falla, hay un modo de recuperación que **nunca borra datos automáticamente**.
 
 ## Modos de trabajo y comandos

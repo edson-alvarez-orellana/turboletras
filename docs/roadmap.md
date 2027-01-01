@@ -127,7 +127,7 @@ Unidades 4 a 8 y reto final, más los juegos diferidos (J-L.3, J-L.5, J-L.6 y J-
 | ~~P-02 Mascota, paleta y lema~~ | **Decididos en la fase 1** (D-37) | — |
 | Pantallas y flujo | **Fase 2** | Fase 3 |
 | P-09 Agrupación, punto y renglones | Antes de la fase 5 | Fase 5 |
-| P-08 Nota mínima de comprensión | Antes de la fase 6 | Fase 6 |
+| ~~P-08 Nota mínima de comprensión~~ (resuelto, D-43) | Plan del lote B | Fase 6 |
 | P-10 (restos) y P-04 | Antes y durante la fase 6 | Fase 6 |
 | P-03 Aviso de privacidad | Fase 9 | Piloto |
 | P-05 ¿Fusionar progresos? | Después del piloto | Fase 10 |
@@ -139,7 +139,7 @@ Desde la fase 6 los Bolts se agrupan en lotes (D-42, [ai-dlc.md](ai-dlc.md), sec
 | Lote | Fase | Qué incluye | Bolts | Al terminar, Edson revisa |
 |---|---|---|---|---|
 | **A** | 6, Unidad 0 | Ruta del curso con progreso guardado, test de lectura sin guía (J-0.1), hábitos (J-0.2) y meta (J-0.3) | 3: [017](bolts/017-ruta-y-progreso.md), [018](bolts/018-test-de-lectura.md), [019](bolts/019-habitos-y-meta.md) | Que se empieza el curso y se mide el punto de partida; además, la prueba de la fase 5 en celular y tablet |
-| **B** | 6, Unidad 1 | Juegos de la guía visual (J-1.1 a J-1.4), mini test y nota mínima (P-08) | unos 3 | Que se completa la Unidad 1 sin conexión |
+| **B** | 6, Unidad 1 | Juegos de la guía visual (J-1.1 a J-1.4), mini test, nota mínima (P-08) y capítulos 1 de los tres géneros | 3: [020](bolts/020-luciernaga-y-nota-minima.md), [021](bolts/021-renglon-y-papel.md), [022](bolts/022-capitulo-guiado.md) | Que se completa la Unidad 1 sin conexión |
 | **C** | 7 | XP, racha, meta diaria, medallas, mascota animada y perfil con evolución | unos 4 | Que "se ve como un juego" |
 | **D** | 8 | Unidades 2 y 3 con sus juegos | 6 a 7 | Los juegos nuevos |
 | **E** | 9 | Accesibilidad, privacidad, pruebas en equipos reales y piloto | unos 3 | La lista del piloto |

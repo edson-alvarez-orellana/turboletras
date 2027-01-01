@@ -61,9 +61,14 @@ describe("lectura del test en el modo temporal", () => {
 
     const prog = await r.obtenerProgreso(id);
     if (!prog.ok) throw new Error(prog.error);
+    // Bolt 020: después vienen las 4 lecciones de la Unidad 1, bloqueadas.
     expect(estadoDeLaRuta(CURSO, prog.valor).map((x) => x.estado)).toEqual([
       "hecha",
       "actual",
+      "bloqueada",
+      "bloqueada",
+      "bloqueada",
+      "bloqueada",
       "bloqueada",
     ]);
 
@@ -73,6 +78,54 @@ describe("lectura del test en el modo temporal", () => {
     expect(leidos.valor[0]?.sesiones).toEqual([res.valor]);
     expect(leidos.valor[0]?.respuestas).toHaveLength(5);
     expect(leidos.valor[0]?.respuestas.every((x) => x.sesion_id === res.valor.id)).toBe(true);
+  });
+
+  it("Bolt 020: una lección no aprobada queda en curso en la memoria; aprobarla después la completa", async () => {
+    const r = await temporal();
+    const creado = await r.crearPerfil({ apodo: "Ana", avatar: "zorro" });
+    if (!creado.ok) throw new Error(creado.error);
+    const id = creado.valor.id;
+    const sesion = {
+      ...SESION,
+      texto_id: "practica-1",
+      leccion_id: "u1-l1",
+      palabras: 250,
+      tiempo_ms: 75_000,
+      ppm: 200,
+      comprension_pct: 40,
+      ppm_efectiva: 80,
+      modo: "manual" as const,
+      tamano_salto: 2,
+      palabras_por_grupo_media: 1.8,
+      con_guia: true,
+      es_test: false,
+    };
+    const fallo = await r.guardarLectura(id, sesion, RESPUESTAS, { id: "u1-l1", aprobada: false });
+    expect(fallo.ok).toBe(true);
+    const tras = async () => {
+      const p = await r.obtenerProgreso(id);
+      if (!p.ok) throw new Error(p.error);
+      return p.valor.find((x) => x.leccion_id === "u1-l1");
+    };
+    expect(await tras()).toMatchObject({
+      estado: "en_curso",
+      intentos: 1,
+      mejor_comprension: 40,
+      completada_en: null,
+    });
+    const bien = await r.guardarLectura(
+      id,
+      { ...sesion, comprension_pct: 80, creado_en: "2027-01-04T15:00:00.000Z" },
+      RESPUESTAS,
+      { id: "u1-l1", aprobada: true },
+    );
+    expect(bien.ok).toBe(true);
+    expect(await tras()).toMatchObject({
+      estado: "completada",
+      intentos: 2,
+      mejor_comprension: 80,
+      completada_en: "2027-01-04T15:00:00.000Z",
+    });
   });
 
   it("perfil inexistente: perfil_inexistente también en la memoria", async () => {
@@ -90,6 +143,44 @@ describe("lectura del test en el modo temporal", () => {
     await a.guardarLectura(creado.valor.id, SESION, RESPUESTAS, "u0-l1");
     const b = await temporal();
     const res = await b.obtenerPuntoDePartida(creado.valor.id);
+    if (res.ok) expect(res.valor).toBeNull();
+    else expect(res.error).toBe("perfil_inexistente");
+  });
+  it("checkpoint 2 del lote B: obtenerUltimaLectura funciona en la memoria y cada memoria empieza vacía", async () => {
+    const r = await temporal();
+    const creado = await r.crearPerfil({ apodo: "Ana", avatar: "zorro" });
+    if (!creado.ok) throw new Error(creado.error);
+    const id = creado.valor.id;
+    expect(await r.obtenerUltimaLectura(id, "u1-l4")).toEqual({ ok: true, valor: null });
+    const capitulo = {
+      ...SESION,
+      texto_id: "cap1-misterio",
+      leccion_id: "u1-l4",
+      comprension_pct: 40,
+      modo: "manual" as const,
+      tamano_salto: 2,
+      con_guia: true,
+      es_test: false,
+    };
+    const viejo = await r.guardarLectura(
+      id,
+      { ...capitulo, creado_en: "2027-01-05T15:00:00.000Z" },
+      RESPUESTAS,
+      { id: "u1-l4", aprobada: false },
+    );
+    if (!viejo.ok) throw new Error(viejo.error);
+    // Guardada después, pero con fecha anterior: no es la más reciente.
+    await r.guardarLectura(
+      id,
+      { ...capitulo, texto_id: "cap1-aventura", creado_en: "2027-01-04T15:00:00.000Z" },
+      RESPUESTAS,
+      { id: "u1-l4", aprobada: false },
+    );
+    await r.guardarLectura(id, SESION, RESPUESTAS, "u0-l1");
+    expect(await r.obtenerUltimaLectura(id, "u1-l4")).toEqual({ ok: true, valor: viejo.valor });
+
+    const otra = await temporal();
+    const res = await otra.obtenerUltimaLectura(id, "u1-l4");
     if (res.ok) expect(res.valor).toBeNull();
     else expect(res.error).toBe("perfil_inexistente");
   });

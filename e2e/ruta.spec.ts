@@ -21,6 +21,9 @@
 //   pantalla en blanco.
 // Bolt 018: «¡Perfil creado!» ya no tiene «Continuar»; aquí se usa el enlace «Más tarde», que lleva
 // a la ruta como antes («Ir al punto de partida» abre el test).
+// Bolt 020: la Unidad 1 ya tiene sus 4 lecciones (bloqueadas mientras la Unidad 0 no esté completa)
+// y la franja «Llega pronto» es la de la Unidad 2. Las listas de nodos de la Unidad 0 de este archivo
+// se completan con los de la Unidad 1 (`conUnidad1`). Luciérnaga se prueba en e2e/luciernaga.spec.ts.
 import { type Browser, expect, type Locator, type Page, test } from "@playwright/test";
 import { esperarExplicacionDetective, esperarMeta, salirDelDetective } from "./ayudas-habitos";
 import {
@@ -53,16 +56,19 @@ import {
 import {
   AVISO_BLOQUEADA,
   avisoBloqueada,
+  conUnidad1,
   enlacePerfil,
   enlaceRuta,
   enPreparacion,
   esperarRuta,
-  FRANJA_UNIDAD_1,
-  franjaUnidad1,
+  FRANJA_UNIDAD_1_VIEJA,
+  FRANJA_UNIDAD_2,
+  franjaUnidad2,
   idSembrado,
   irAPerfil,
   irARuta,
   LECCIONES_U0,
+  LECCIONES_U1,
   leerProgreso,
   navPrincipal,
   nodo,
@@ -73,6 +79,7 @@ import {
   TITULO_RUTA,
   tituloPerfil,
   tituloRuta,
+  tituloUnidad1,
   volverALaRuta,
 } from "./ayudas-ruta";
 import {
@@ -115,7 +122,7 @@ async function anaConProgreso(page: Page, lecciones: string[] = []) {
 }
 
 async function esperarNodos(page: Page, esperado: string[]) {
-  await expect.poll(() => nodosEnOrden(page)).toEqual(esperado);
+  await expect.poll(() => nodosEnOrden(page)).toEqual(conUnidad1(esperado));
 }
 
 /** Lo que hace distinto a un nodo SIN contar colores: iconos, dibujos, textos y pseudo-elementos. */
@@ -191,7 +198,7 @@ async function noTapado(l: Locator) {
 }
 
 test.describe("Historia 1: ver mi ruta", () => {
-  test("sin progreso: título, tres nodos en orden (actual y dos bloqueados) y la franja de la Unidad 1", async ({
+  test("sin progreso: título, los nodos en orden (el test actual y todo lo demás bloqueado), la Unidad 1 y la franja de la Unidad 2", async ({
     page,
     baseURL,
   }) => {
@@ -201,17 +208,29 @@ test.describe("Historia 1: ver mi ruta", () => {
     await focoEnTitulo(page);
     await expect(tituloRuta(page)).toBeFocused();
     await esperarNodos(page, SIN_PROGRESO);
-    await expect(franjaUnidad1(page)).toBeVisible();
-    // La Unidad 1 no tiene nodos (ni falsos ni bloqueados).
-    expect(await nodosEnOrden(page)).toHaveLength(3);
-    // La franja va después de los nodos de la Unidad 0.
-    const despues = await nodo(page, "Mi meta", "bloqueada").evaluate((n) => {
-      const f = [...document.querySelectorAll("body *")].find(
-        (e) => e.textContent?.trim() === "Unidad 1: Guía visual. Llega pronto",
-      );
-      return !!f && !!(n.compareDocumentPosition(f) & Node.DOCUMENT_POSITION_FOLLOWING);
-    });
-    expect(despues).toBe(true);
+    // Bolt 020: la Unidad 1 tiene su título y sus 4 nodos, todos bloqueados; la franja es la de la
+    // Unidad 2 y la vieja de la Unidad 1 ya no está.
+    await expect(tituloUnidad1(page)).toBeVisible();
+    expect(await nodosEnOrden(page)).toHaveLength(LECCIONES_U0.length + LECCIONES_U1.length);
+    await expect(franjaUnidad2(page)).toBeVisible();
+    await expect(page.getByText(FRANJA_UNIDAD_1_VIEJA)).toHaveCount(0);
+    // El título de la Unidad 1 va después de «Mi meta» y la franja después del último nodo.
+    const orden = await nodo(page, "Mi meta", "bloqueada").evaluate(
+      (n, textos) => {
+        const buscar = (t: string) =>
+          [...document.querySelectorAll("body *")].find((e) => e.textContent?.trim() === t);
+        const u1 = buscar(textos.u1);
+        const f = buscar(textos.franja);
+        const ultimo = [...document.querySelectorAll("button, a")].find(
+          (e) => e.getAttribute("aria-label") === "Capítulo guiado, bloqueada",
+        );
+        const sigue = (a?: Element, b?: Element) =>
+          !!a && !!b && !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
+        return { u1: sigue(n, u1), franja: sigue(ultimo, f) };
+      },
+      { u1: "Unidad 1: Guía visual", franja: FRANJA_UNIDAD_2 },
+    );
+    expect(orden).toEqual({ u1: true, franja: true });
     expect(v.errores).toEqual([]);
     expect(v.ajenas).toEqual([]);
   });
@@ -309,7 +328,9 @@ test.describe("Historia 1: ver mi ruta", () => {
     await esperarNodos(page, PRIMERA_HECHA);
   });
 
-  test("con todo hecho no hay nodo actual y cualquiera se abre", async ({ page }) => {
+  test("con la Unidad 0 hecha, Luciérnaga es la actual y cualquiera de la Unidad 0 se abre", async ({
+    page,
+  }) => {
     await anaConProgreso(page, ["u0-l1", "u0-l2", "u0-l3"]);
     await esperarNodos(page, TODO_HECHO);
     await nodo(page, "Mi meta", "hecha").click();
@@ -408,8 +429,8 @@ test.describe("Historia 1: diseño y accesibilidad", () => {
         chicos: [],
         fuera: [],
       });
-      expect(await noTapado(franjaUnidad1(page)), "la franja no queda bajo la barra").toBe(true);
-      for (const l of LECCIONES_U0)
+      expect(await noTapado(franjaUnidad2(page)), "la franja no queda bajo la barra").toBe(true);
+      for (const l of [...LECCIONES_U0, ...LECCIONES_U1])
         expect(await noTapado(nodoCualquiera(page, l.titulo)), l.titulo).toBe(true);
 
       await nodo(page, "Detective de hábitos", "actual").click();
@@ -511,7 +532,7 @@ test.describe("Historia 1: diseño y accesibilidad", () => {
     await expect(avisoBloqueada(page)).toBeVisible();
     const piezas = {
       titulo: tituloRuta(page),
-      franja: franjaUnidad1(page),
+      franja: franjaUnidad2(page),
       ruta: enlaceRuta(page),
       perfil: enlacePerfil(page),
       aviso: page.getByText(AVISO_BLOQUEADA),
@@ -760,7 +781,7 @@ test.describe("Historia 2: modo temporal, sin conexión y CSP", () => {
       await accion(page, "Más tarde").click();
       await esperarRuta(page);
       await esperarNodos(page, SIN_PROGRESO);
-      await expect(page.getByText(FRANJA_UNIDAD_1, { exact: true })).toBeVisible();
+      await expect(page.getByText(FRANJA_UNIDAD_2, { exact: true })).toBeVisible();
       await nodo(page, "Mi meta", "bloqueada").click();
       await expect(avisoBloqueada(page)).toBeVisible();
       await nodo(page, "Test de lectura", "actual").click();

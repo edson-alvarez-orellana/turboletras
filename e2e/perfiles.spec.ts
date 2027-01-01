@@ -3,6 +3,7 @@
 // Bolt 017: «entrar a inicio» ahora es llegar a la ruta (/inicio); el apodo, el avatar
 // (avatar-inicio, mismo testid) y «Cambiar de perfil» están en la pestaña Perfil (/perfil). El aviso
 // «el curso llega pronto» pasó a la franja «Unidad 1: Guía visual. Llega pronto» de la ruta.
+// Bolt 020: la franja pasa a ser la de la Unidad 2 («Unidad 2: Adiós a las regresiones. Llega pronto»).
 // Bolt 018: «¡Perfil creado!» ya no tiene «Continuar»; aquí se usa el enlace «Más tarde», que lleva
 // a la ruta como antes («Ir al punto de partida» abre el test).
 import { expect, type Page, test } from "@playwright/test";
@@ -16,7 +17,7 @@ import {
   sembrarPerfiles,
   tarjeta,
 } from "./ayudas-perfiles";
-import { asegurarPerfil, esperarRuta, franjaUnidad1, irAPerfil } from "./ayudas-ruta";
+import { asegurarPerfil, esperarRuta, franjaUnidad2, irAPerfil } from "./ayudas-ruta";
 
 function vigilarErrores(page: Page) {
   const errores: string[] = [];
@@ -59,7 +60,7 @@ test.describe("Historia 1: crear un perfil que se conserva", () => {
     await accion(page, "Más tarde").click();
 
     await expect(page).toHaveURL(/\/inicio$/);
-    await expect(franjaUnidad1(page)).toBeVisible();
+    await expect(franjaUnidad2(page)).toBeVisible();
     await inicioVisible(page, "Mateo");
     await expect(page.getByTestId("avatar-inicio")).toHaveAttribute("data-avatar", "gato");
     await expect(accion(page, "Cambiar de perfil")).toBeVisible();

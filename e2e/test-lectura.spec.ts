@@ -54,6 +54,7 @@ import {
   NOTA_SUPERFICIAL,
 } from "./ayudas-resultados";
 import {
+  conUnidad1,
   esperarRuta,
   idSembrado,
   irAPerfil,
@@ -127,8 +128,9 @@ const CUATRO_DE_CINCO = [true, true, true, false, true];
 const TECNICO =
   /undefined|null|NaN|Infinity|Error:|DOMException|QuotaExceeded|IndexedDB|IDB|Dexie|cuota_llena|\[object/;
 
+/** Los nodos de la ruta; las listas de la Unidad 0 se completan con la Unidad 1 (Bolt 020). */
 async function esperarNodos(page: Page, esperado: string[]) {
-  await expect.poll(() => nodosEnOrden(page)).toEqual(esperado);
+  await expect.poll(() => nodosEnOrden(page)).toEqual(conUnidad1(esperado));
 }
 
 /** Siembra a Mateo, entra y abre la explicación del test desde la ruta (reloj ya instalado o no). */
@@ -1047,6 +1049,42 @@ test.describe("modo temporal, sin conexión, CSP y sin rojo", () => {
       expect(await conColorEnPantalla(page, rojo), "punto de partida").toEqual([]);
     });
   }
+
+  test("Bolt 020: al cambiar el ancho de la ventana durante la lectura (390 → 320, girar y volver), la letra se reajusta y ningún renglón se desborda", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 800 });
+    await page.clock.install();
+    await mateoEnElTest(page);
+    await congelarReloj(page);
+    await empezarTest(page);
+    await esperarTestListo(page);
+    const antes = await leer(page);
+    expect(antes.desbordados).toEqual([]);
+    for (const [ancho, alto] of [
+      [320, 800],
+      [800, 390], // teléfono girado
+      [320, 640],
+      [390, 800],
+    ] as const) {
+      await page.setViewportSize({ width: ancho, height: alto });
+      await esperarTestListo(page);
+      // El ResizeObserver vuelve a calcular la letra: se espera a que no quede ningún desborde.
+      await expect
+        .poll(async () => (await leer(page)).desbordados, { message: `${ancho}x${alto}` })
+        .toEqual([]);
+      const l = await leer(page);
+      expect(l.partidos, `${ancho}x${alto}`).toEqual([]);
+      expect(l.scrollHorizontal, `${ancho}x${alto}`).toBe(false);
+      // Los renglones son fijos: el mismo texto en los mismos renglones.
+      expect(l.renglones, `${ancho}x${alto}`).toEqual(antes.renglones);
+    }
+    // Y el test sigue: el tiempo y los resultados no se ven afectados.
+    await page.clock.runFor(74_000);
+    await botonTermine(page).click();
+    await responderTest(page, CUATRO_DE_CINCO);
+    await verNumeros(page, 74_000, 4);
+  });
 
   for (const ancho of [320, 390]) {
     test(`a ${ancho} px: lectura sin desbordes y resultados sin scroll horizontal, con zonas táctiles de 44 px`, async ({

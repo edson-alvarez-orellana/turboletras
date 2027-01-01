@@ -1,4 +1,5 @@
-// Valida los textos del curso (src/contenido/textos.json): largo, párrafos y preguntas.
+// Valida los textos del curso (src/contenido/textos.json): uso, largo, párrafos y preguntas; el
+// cuestionario de hábitos, y que los textos de cada lección de src/contenido/curso.json existan.
 // Sin argumentos revisa el contenido real; con la ruta de un JSON revisa ese archivo (lo usan las
 // pruebas para comprobar que rechaza textos inválidos). Informa todos los problemas, no solo el primero.
 import { readFileSync } from "node:fs";
@@ -58,7 +59,11 @@ function validarHabitos(c) {
   if (!errores.length)
     console.log(`habitos: ${c.preguntas.length} preguntas, ${c.habitos.length} hábitos. Bien.`);
 }
+/** Palabras permitidas según el uso del texto (Bolt 020). */
+const LARGOS = { test: [330, 420], practica: [200, 300], capitulo: [300, 600] };
+const GENEROS = ["misterio", "aventura", "ciencia_ficcion"];
 let textos = [];
+let curso = null;
 if (process.argv[2]) {
   const d = leer(process.argv[2]);
   if (Array.isArray(d)) textos = d;
@@ -69,6 +74,7 @@ if (process.argv[2]) {
   }
 } else {
   textos = leer(join(process.cwd(), "src", "contenido", "textos.json"));
+  curso = leer(join(process.cwd(), "src", "contenido", "curso.json"));
   validarHabitos(leer(join(process.cwd(), "src", "contenido", "habitos.json")));
 }
 for (const t of textos) {
@@ -81,13 +87,21 @@ for (const t of textos) {
   if (ps.length < 2) mal("necesita al menos 2 párrafos");
   if (ps.some((p) => p.trim() === "")) mal("hay un párrafo vacío");
   const preguntas = Array.isArray(t?.preguntas) ? t.preguntas : [];
-  if (t?.es_test) {
-    if (n < 300 || n > 600) mal(`tiene ${n} palabras (debe tener entre 300 y 600)`);
-    if (preguntas.length !== 5) mal(`tiene ${preguntas.length} preguntas (deben ser 5)`);
-    const c = (tipo) => preguntas.filter((p) => p?.tipo === tipo).length;
-    if (c("literal") !== 2 || c("inferencia") !== 2 || c("idea_principal") !== 1)
-      mal("los tipos de pregunta deben ser 2 literal, 2 inferencia y 1 idea_principal");
+  const largo = LARGOS[t?.uso];
+  if (!largo) mal(`uso inválido: ${t?.uso} (debe ser test, practica o capitulo)`);
+  else {
+    if (n < largo[0] || n > largo[1])
+      mal(`tiene ${n} palabras (un texto de ${t.uso} debe tener entre ${largo[0]} y ${largo[1]})`);
+    if ((t.uso === "test") !== (t?.es_test === true))
+      mal("es_test debe ser verdadero solo en los textos de uso test");
+    if (t.uso === "capitulo" && !GENEROS.includes(t?.genero))
+      mal(`un capítulo necesita un género válido (${GENEROS.join(", ")})`);
+    if (t.uso !== "capitulo" && t?.genero !== null) mal("solo los capítulos tienen género");
   }
+  if (preguntas.length !== 5) mal(`tiene ${preguntas.length} preguntas (deben ser 5)`);
+  const c = (tipo) => preguntas.filter((p) => p?.tipo === tipo).length;
+  if (c("literal") !== 2 || c("inferencia") !== 2 || c("idea_principal") !== 1)
+    mal("los tipos de pregunta deben ser 2 literal, 2 inferencia y 1 idea_principal");
   const ids = new Set();
   for (const p of preguntas) {
     const pid = p?.id ?? "?";
@@ -106,6 +120,28 @@ for (const t of textos) {
     console.log(
       `${id}: ${n} palabras, ${ps.length} párrafos, ${preguntas.length} preguntas. Bien.`,
     );
+}
+if (curso) {
+  const antes = errores.length;
+  // Cada género tiene su historia (Bolt 022): al menos un capítulo por género.
+  for (const g of GENEROS)
+    if (!textos.some((t) => t?.uso === "capitulo" && t?.genero === g))
+      errores.push(`capitulos: falta un capítulo de ${g}`);
+  const porId = new Map(textos.map((t) => [t?.id, t]));
+  const vistas = new Set();
+  for (const u of Array.isArray(curso) ? curso : []) {
+    for (const l of Array.isArray(u?.lecciones) ? u.lecciones : []) {
+      if (vistas.has(l?.id)) errores.push(`${l?.id}: lección repetida en curso.json`);
+      vistas.add(l?.id);
+      for (const tid of Array.isArray(l?.textos) ? l.textos : []) {
+        const t = porId.get(tid);
+        if (!t) errores.push(`${l.id}: el texto ${tid} no existe en textos.json`);
+        else if (t.uso === "test")
+          errores.push(`${l.id}: un texto de test no se usa como práctica`);
+      }
+    }
+  }
+  if (errores.length === antes) console.log(`curso: ${vistas.size} lecciones. Bien.`);
 }
 if (errores.length) {
   for (const e of errores) console.error(e);

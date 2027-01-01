@@ -42,3 +42,34 @@ export function tiemposDelTexto(grupos: Grupo[], renglones: Renglon[], ppm: numb
   const total = (palabras / ppm) * 60_000;
   return crudos.map((c) => (c / suma) * total);
 }
+
+/** Qué tan parejo fue el ritmo al tocar «Siguiente» (Luciérnaga, J-1.1; Bolt 020). */
+export type Regularidad = "parejo" | "algo_irregular" | "irregular";
+/** Umbrales iniciales del coeficiente de variación; se calibran con el piloto. */
+export const REGULARIDAD_PAREJO = 0.35;
+export const REGULARIDAD_ALGO = 0.6;
+export const MINIMO_INTERVALOS = 10;
+
+/**
+ * `intervalosMs[i]` es el tiempo que el punto estuvo en el grupo i, y `pesos[i]` su peso visual. Se
+ * ignora el primero (arrancar no es ritmo) y todo intervalo que no sea un número positivo (una pausa
+ * se marca con NaN) o cuyo peso no sea positivo. Cada intervalo se divide por su peso, porque un
+ * grupo largo pide más tiempo; la dispersión de esos valores (coeficiente de variación, con la
+ * desviación estándar poblacional) dice qué tan parejo fue el ritmo. Con pocos datos, null.
+ */
+export function regularidadDelRitmo(intervalosMs: number[], pesos: number[]): Regularidad | null {
+  const valores: number[] = [];
+  for (let i = 1; i < intervalosMs.length; i++) {
+    const t = intervalosMs[i] as number;
+    const p = pesos[i];
+    if (!Number.isFinite(t) || t <= 0 || p === undefined || !Number.isFinite(p) || p <= 0) continue;
+    valores.push(t / p);
+  }
+  if (valores.length < MINIMO_INTERVALOS) return null;
+  const media = valores.reduce((s, v) => s + v, 0) / valores.length;
+  const varianza = valores.reduce((s, v) => s + (v - media) ** 2, 0) / valores.length;
+  const cv = Math.sqrt(varianza) / media;
+  if (cv <= REGULARIDAD_PAREJO) return "parejo";
+  if (cv <= REGULARIDAD_ALGO) return "algo_irregular";
+  return "irregular";
+}

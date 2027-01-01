@@ -39,7 +39,7 @@ El fundamento teórico de cada unidad está en [teoria-lectura-veloz.md](teoria-
 
 - Las lecciones se desbloquean una a una.
 - Avanzar de fase de guía depende del **desempeño** (comprensión de 80 % o más en la unidad), no solo de completar lecciones.
-- Una lección se completa al terminar la lectura, responder el mini test **y alcanzar una nota mínima de comprensión**; si no se alcanza, se **repite con otro texto**, sin quitar XP ni vidas. El valor de la nota mínima está pendiente (P-08 en [decisiones.md](decisiones.md)).
+- Una lección se completa al terminar la lectura, responder el mini test **y alcanzar una nota mínima de comprensión**; si no se alcanza, se **repite con otro texto**, sin quitar XP ni vidas. La nota mínima es **3 de 5 (60 %)** con una lectura fiable; desde el segundo fallo se muestra una ayuda (D-43 en [decisiones.md](decisiones.md)).
 
 ## 5. Lecciones especiales
 

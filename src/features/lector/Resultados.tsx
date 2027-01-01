@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { type ReactNode, useEffect, useRef } from "react";
 import { Boton, EnlaceBoton } from "../../diseno/Boton";
 import { formatoTiempo } from "../../motor/medidas";
 import { notaNoFiable, type ResultadoLectura } from "../../motor/resultado";
@@ -6,16 +6,23 @@ import estilos from "./Evaluacion.module.css";
 
 /**
  * Resultados de la lectura (diseno-ui.md, 5.7). La velocidad nunca aparece sin la comprensión al
- * lado; en automático no hay velocidad medida, solo la configurada (plan-tecnico.md, 6.1).
+ * lado; en automático no hay velocidad medida, solo la configurada (plan-tecnico.md, 6.1). Las
+ * lecciones (Bolt 020) cambian el título, suman líneas debajo de las cifras y ponen sus botones.
  */
 export function Resultados({
   resultado: r,
   alLeerOtraVez,
   alContinuar,
+  titulo: textoTitulo = "Tus resultados",
+  extra,
+  acciones,
 }: {
   resultado: ResultadoLectura;
   alLeerOtraVez?: () => void;
   alContinuar?: () => void;
+  titulo?: string;
+  extra?: ReactNode;
+  acciones?: ReactNode;
 }) {
   const titulo = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
@@ -25,7 +32,7 @@ export function Resultados({
   return (
     <section className={estilos.resultados}>
       <h2 ref={titulo} tabIndex={-1}>
-        Tus resultados
+        {textoTitulo}
       </h2>
       <dl className={estilos.cifras}>
         <div className={estilos.cifra}>
@@ -49,7 +56,10 @@ export function Resultados({
         <li>Tiempo {formatoTiempo(r.tiempoMs)}</li>
       </ul>
       {!r.fiable && <p className={estilos.nota}>{notaNoFiable(r.ppm)}</p>}
-      {alContinuar ? (
+      {extra}
+      {acciones ? (
+        acciones
+      ) : alContinuar ? (
         <Boton onClick={alContinuar}>Continuar</Boton>
       ) : (
         <>

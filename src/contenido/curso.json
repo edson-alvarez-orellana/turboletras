@@ -1,0 +1,57 @@
+[
+  {
+    "numero": 0,
+    "titulo": "Punto de partida",
+    "lecciones": [
+      {
+        "id": "u0-l1",
+        "titulo": "Test de lectura",
+        "tipo": "test_lectura"
+      },
+      {
+        "id": "u0-l2",
+        "titulo": "Detective de hábitos",
+        "tipo": "cuestionario_habitos"
+      },
+      {
+        "id": "u0-l3",
+        "titulo": "Mi meta",
+        "tipo": "mi_meta"
+      }
+    ]
+  },
+  {
+    "numero": 1,
+    "titulo": "Guía visual",
+    "lecciones": [
+      {
+        "id": "u1-l1",
+        "titulo": "Luciérnaga",
+        "tipo": "lectura_guiada",
+        "textos": ["practica-1", "practica-2", "practica-3"]
+      },
+      {
+        "id": "u1-l2",
+        "titulo": "Encuentra tu renglón",
+        "tipo": "encuentra_renglon",
+        "textos": ["practica-1", "practica-2", "practica-3"]
+      },
+      {
+        "id": "u1-l3",
+        "titulo": "Dedo y lápiz",
+        "tipo": "dedo_y_lapiz"
+      },
+      {
+        "id": "u1-l4",
+        "titulo": "Capítulo guiado",
+        "tipo": "lectura_guiada",
+        "textos": ["cap1-misterio", "cap1-aventura", "cap1-ciencia-ficcion"]
+      }
+    ]
+  },
+  {
+    "numero": 2,
+    "titulo": "Adiós a las regresiones",
+    "lecciones": []
+  }
+]

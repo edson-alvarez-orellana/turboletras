@@ -48,9 +48,14 @@ describe("progreso en el modo temporal", () => {
     });
     const leido = await r.obtenerProgreso(id);
     if (!leido.ok) throw new Error(leido.error);
+    // Bolt 020: después vienen las 4 lecciones de la Unidad 1, bloqueadas.
     expect(estadoDeLaRuta(CURSO, leido.valor).map((n) => n.estado)).toEqual([
       "hecha",
       "actual",
+      "bloqueada",
+      "bloqueada",
+      "bloqueada",
+      "bloqueada",
       "bloqueada",
     ]);
   });

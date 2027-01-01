@@ -17,7 +17,7 @@ Desde el Bolt 017 se trabaja **por lotes** (D-42, [../ai-dlc.md](../ai-dlc.md), 
 | Lote | Fase | Bolts | Rama | Estado |
 |---|---|---|---|---|
 | A | 6, Unidad 0 (punto de partida) | [017](017-ruta-y-progreso.md), [018](018-test-de-lectura.md), [019](019-habitos-y-meta.md) | `lote/A-unidad-0` | Cerrado y publicado (2026-12-31, PR #13) |
-| B | 6, Unidad 1 (guía visual) | por planificar | | |
+| B | 6, Unidad 1 (guía visual) | [020](020-luciernaga-y-nota-minima.md), [021](021-renglon-y-papel.md), [022](022-capitulo-guiado.md) | `lote/B-unidad-1` | Aprobado por Edson (2027-01-01); por publicar |
 | C | 7 (gamificación) | por planificar | | |
 | D | 8 (unidades 2 y 3) | por planificar | | |
 | E | 9 (pulido y piloto) | por planificar | | |
@@ -49,3 +49,6 @@ Desde el Bolt 017 se trabaja **por lotes** (D-42, [../ai-dlc.md](../ai-dlc.md), 
 | [017](017-ruta-y-progreso.md) | Lote A: ruta del curso con la Unidad 0 y progreso guardado; «Tu perfil» pasa a la pestaña Perfil (fase 6) | UT-4 | 2 | Cerrado (2026-12-31) |
 | [018](018-test-de-lectura.md) | Lote A: test de lectura del punto de partida sin guía (J-0.1), con resultados y la primera lectura guardada (fase 6) | UT-4 | 2 | Cerrado (2026-12-31) |
 | [019](019-habitos-y-meta.md) | Lote A: Detective de hábitos (J-0.2) y Mi meta (J-0.3) (fase 6) | UT-4 | 2 | Cerrado (2026-12-31) |
+| [020](020-luciernaga-y-nota-minima.md) | Lote B: Luciérnaga (J-1.1), la nota mínima (P-08) y un solo lector para test, prueba y lecciones (fase 6) | UT-4 | 3 | Terminado (lote B) |
+| [021](021-renglon-y-papel.md) | Lote B: Encuentra tu renglón (J-1.2) y Dedo y lápiz (J-1.3) (fase 6) | UT-4 | 2 | Terminado (lote B) |
+| [022](022-capitulo-guiado.md) | Lote B: Capítulo guiado (J-1.4), capítulos 1 de los tres géneros y cierre de la Unidad 1 (fase 6) | UT-4 | 2 | Terminado (lote B) |

@@ -47,7 +47,7 @@
 |---|---|---|---|---|---|---|
 | J-1.1 | **Luciérnaga** | Lectura guiada manual con el punto rojo, grupos de **salto 2**; tocas "Siguiente" al ritmo que sientes | Guía visual y ritmo [Teoría]; saltos oculares y puntos de fijación [ILVEM] | **Regularidad del ritmo** (qué tan parejos son tus toques) y comprensión | Limitada a moderada | Sí |
 | J-1.2 | **Encuentra tu renglón** | Lees un renglón guiado; al llegar al final eliges, entre 3 opciones, **cuál es la primera palabra del renglón siguiente** | Barrido de retorno sin perder el sitio [Propia] | Aciertos y tiempo de reacción | Sin transferencia demostrada (se usa como calentamiento) | Sí |
-| J-1.3 | **Dedo y lápiz** | Lección guiada con un **libro en papel**: 2 minutos con el dedo bajo la línea; registras cuántas páginas o líneas leíste | Transferencia al papel [Teoría] | Autorregistro | Limitada | Sí |
+| J-1.3 | **Dedo y lápiz** | Lección guiada con un **libro en papel**: 2 minutos con el dedo bajo la línea; registras cuántas líneas leíste (Bolt 021: líneas, no páginas) | Transferencia al papel [Teoría] | Autorregistro | Limitada | Sí |
 | J-1.4 | **Capítulo guiado** | Lees un capítulo corto de tu historia con el punto rojo y respondes el mini test | Núcleo del curso [Teoría] | PPM (manual), comprensión | Moderada | Sí |
 
 ### Unidad 2: Adiós a las regresiones

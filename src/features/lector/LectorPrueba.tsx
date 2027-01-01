@@ -20,19 +20,18 @@ import {
   pausar,
   tiempoActivo,
 } from "../../motor/cronometro";
-import { desplazamientoParaVer } from "../../motor/desplazamiento";
-import { tamanoDeLetra } from "../../motor/escala";
 import { formatoTiempo } from "../../motor/medidas";
-import { posicionDelPunto } from "../../motor/punto";
 import { componerRenglones } from "../../motor/renglones";
 import { calcularResultado, type ModoLectura, type ResultadoLectura } from "../../motor/resultado";
 import { PASO_PPM, PPM_INICIAL, PPM_MAXIMA, PPM_MINIMA, tiemposDelTexto } from "../../motor/ritmo";
-import type { Caja, PreferenciaLetra, Salto } from "../../motor/tipos";
+import type { PreferenciaLetra, Salto } from "../../motor/tipos";
 import estilos from "./LectorPrueba.module.css";
 import { Preguntas } from "./Preguntas";
 import { PREGUNTAS_DE_PRUEBA } from "./preguntasDePrueba";
 import { Resultados } from "./Resultados";
 import { TEXTO_DE_PRUEBA, TITULO_DE_PRUEBA } from "./textoDePrueba";
+import { useEscalado } from "./useEscalado";
+import { usePuntoGuia } from "./usePuntoGuia";
 
 const SALTOS: Salto[] = [2, 3, 4];
 const LETRAS: { valor: PreferenciaLetra; nombre: string }[] = [
@@ -40,8 +39,6 @@ const LETRAS: { valor: PreferenciaLetra; nombre: string }[] = [
   { valor: "normal", nombre: "Normal" },
   { valor: "grande", nombre: "Grande" },
 ];
-/** Se deja un pequeño margen para que el redondeo del navegador nunca desborde el renglón. */
-const MARGEN = 0.98;
 /** En esta pantalla se puede retroceder; en la Unidad 2 se bloqueará. */
 const RETROCESO = { retrocesoPermitido: true };
 
@@ -50,16 +47,6 @@ const MODOS_LECTURA: { valor: ModoLectura; nombre: string }[] = [
   { valor: "manual", nombre: "Manual" },
   { valor: "automatico", nombre: "Automático" },
 ];
-
-const caja = (r: DOMRect): Caja => ({
-  izquierda: r.left,
-  derecha: r.right,
-  arriba: r.top,
-  abajo: r.bottom,
-});
-
-const sinMovimiento = () =>
-  typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /** Espacio o flecha pulsados sobre un control que ya los usa (botón, campo, enlace). */
 const esControl = (e: EventTarget | null) =>
@@ -77,7 +64,6 @@ export function LectorPrueba() {
   const { activo } = useDatos();
   // Empieza con el tamaño del perfil (Mi meta); cambiarlo aquí vale solo para esta lectura.
   const [letra, setLetra] = useState<PreferenciaLetra>(activo?.tamano_letra ?? "normal");
-  const [tamano, setTamano] = useState(20);
   const [modo, setModo] = useState<Modo>("vista");
   const [avance, setAvance] = useState<EstadoAvance>(() => iniciarAvance(0));
   const [pausado, setPausado] = useState(false);
@@ -116,88 +102,15 @@ export function LectorPrueba() {
   const tiempos = useMemo(() => tiemposDelTexto(grupos, renglones, ppm), [grupos, renglones, ppm]);
   const palabras = useMemo(() => grupos.reduce((s, g) => s + g.palabras.length, 0), [grupos]);
 
-  /** Mide el renglón más ancho con la letra actual y escala para que llene el ancho. */
-  const escalar = useCallback(() => {
-    const c = contenedor.current;
-    if (!c || c.clientWidth === 0) return;
-    const actual = Number.parseFloat(getComputedStyle(c).fontSize);
-    let mayor = 0;
-    for (const r of c.querySelectorAll('[data-testid="renglon"]')) {
-      const rango = document.createRange();
-      rango.selectNodeContents(r);
-      mayor = Math.max(mayor, rango.getBoundingClientRect().width);
-    }
-    const nuevo = tamanoDeLetra({
-      anchoMedido: mayor,
-      tamanoMedido: actual,
-      anchoDisponible: c.clientWidth * MARGEN,
-    });
-    const redondeado = Math.floor(nuevo * 10) / 10;
-    // Una diferencia de una décima no cambia nada a la vista y evita oscilar entre dos tamaños.
-    setTamano((t) => (Math.abs(t - redondeado) <= 0.15 ? t : redondeado));
-  }, []);
-
-  // Se mide con Literata ya cargada (se pide explícitamente: `ready` solo espera lo ya pedido),
-  // y otra vez cada vez que cambia la composición.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: la composición es el motivo para volver a medir
-  useEffect(() => {
-    let vigente = true;
-    const medir = () => {
-      if (vigente) escalar();
-    };
-    document.fonts
-      .load('1em "Literata"')
-      .then(() => document.fonts.ready)
-      .then(medir, medir);
-    return () => {
-      vigente = false;
-    };
-  }, [porParrafo, escalar]);
-
-  // Girar o redimensionar solo reescala la letra: los renglones no cambian.
-  useEffect(() => {
-    const c = contenedor.current;
-    if (!c || typeof ResizeObserver === "undefined") return;
-    // Solo importa el ancho: el alto cambia con la propia letra y no debe volver a escalar.
-    let ultimoAncho = -1;
-    const observador = new ResizeObserver(([entrada]) => {
-      const ancho = entrada?.contentRect.width ?? 0;
-      if (Math.abs(ancho - ultimoAncho) < 0.5) return;
-      ultimoAncho = ancho;
-      escalar();
-    });
-    observador.observe(c);
-    return () => observador.disconnect();
-  }, [escalar]);
-
-  /** Pone el punto bajo el centro del grupo actual (motor-lector.md, 2.3). */
-  const colocarPunto = useCallback(() => {
-    const c = contenedor.current;
-    const p = puntoRef.current;
-    const g = c?.querySelector<HTMLElement>('[data-actual="true"]');
-    if (!c || !p || !g) return;
-    const { x, y } = posicionDelPunto(
-      caja(g.getBoundingClientRect()),
-      caja(c.getBoundingClientRect()),
-    );
-    // El contenedor puede tener desplazamiento lateral (red de seguridad de la letra pequeña).
-    const left = x + c.scrollLeft - p.offsetWidth / 2;
-    p.style.transform = `translate(${left}px, ${y + c.scrollTop}px)`;
-  }, []);
-
-  /** Desplaza la ventana para que el renglón actual quede en la franja cómoda. */
-  const desplazar = useCallback(() => {
-    const g = contenedor.current?.querySelector<HTMLElement>('[data-actual="true"]');
-    const r = (g?.closest('[data-testid="renglon"]') ?? g)?.getBoundingClientRect();
-    if (!r) return;
-    const nuevo = desplazamientoParaVer({
-      arribaRenglon: r.top + scrollY,
-      abajoRenglon: r.bottom + scrollY,
-      altoVisible: innerHeight,
-      desplazamientoActual: scrollY,
-    });
-    if (nuevo !== null) scrollTo({ top: nuevo, behavior: sinMovimiento() ? "instant" : "smooth" });
-  }, []);
+  const tamano = useEscalado(contenedor, porParrafo);
+  usePuntoGuia({
+    contenedor,
+    punto: puntoRef,
+    leyendo,
+    pausado,
+    indice: avance.indice,
+    tamano,
+  });
 
   // Mientras se lee, la pantalla queda calmada: sin el encabezado de la app (diseno-ui.md, 5.6).
   // Antes de medir y desplazar, para calcular ya sin el encabezado.
@@ -208,33 +121,6 @@ export function LectorPrueba() {
       delete document.documentElement.dataset.modoLectura;
     };
   }, [leyendo]);
-
-  // Cada vez que cambia el grupo, la letra o se sale de la pausa: punto y desplazamiento.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: el grupo, la letra y la pausa son los motivos
-  useLayoutEffect(() => {
-    if (!leyendo || pausado) return;
-    colocarPunto();
-    desplazar();
-  }, [leyendo, pausado, avance.indice, tamano, colocarPunto, desplazar]);
-
-  // Si el texto cambia de tamaño (giro, ventana, la letra termina de cargar), el punto se reubica.
-  useEffect(() => {
-    const c = contenedor.current;
-    if (!leyendo || !c) return;
-    const reubicar = () => {
-      colocarPunto();
-      desplazar();
-    };
-    const observador = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(reubicar);
-    observador?.observe(c);
-    document.fonts.addEventListener("loadingdone", reubicar);
-    addEventListener("resize", reubicar);
-    return () => {
-      observador?.disconnect();
-      document.fonts.removeEventListener("loadingdone", reubicar);
-      removeEventListener("resize", reubicar);
-    };
-  }, [leyendo, colocarPunto, desplazar]);
 
   /**
    * El estado del avance se lleva también en una referencia: varios toques en la misma tarea del

@@ -18,6 +18,14 @@
 // - El respaldo lleva la sesión y sus respuestas, y al importarlo en una base limpia vuelven igual,
 //   también con los campos null del test sin guía (tamano_salto, palabras_por_grupo_media,
 //   ppm_configurada) y con ppm null (tiempo cero).
+//
+// Bolt 020 (docs/bolts/020-luciernaga-y-nota-minima.md, sección 4): el último argumento pasa a ser
+// `leccion: string | { id: string; aprobada: boolean } | null`. Un string equivale a
+// { id, aprobada: true } (el test de lectura sigue igual). Con aprobada: false, en la MISMA
+// transacción: si la lección no está completada queda «en_curso», con intentos + 1, la mayor
+// comprensión y completada_en null; si ya estaba completada sigue completada (con intentos + 1 y la
+// mayor comprensión, sin cambiar completada_en). En los dos casos se anota la actividad del día.
+// La ruta incluye ahora la Unidad 1 (4 lecciones, bloqueadas hasta terminar la Unidad 0).
 import "fake-indexeddb/auto";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { CURSO } from "../contenido/curso";
@@ -33,6 +41,12 @@ type Repo = RepositorioProgreso & { cerrar(): void };
 type Fila = Record<string, unknown>;
 type SesionNueva = Omit<Sesion, "id" | "perfil_id">;
 type RespuestaNueva = Omit<Respuesta, "id" | "sesion_id">;
+type LeccionGuardada = string | { id: string; aprobada: boolean } | null;
+/** Las 4 lecciones de la Unidad 1, bloqueadas (mientras la Unidad 0 no está completa). */
+const U1_BLOQUEADA = ["u1-l1", "u1-l2", "u1-l3", "u1-l4"].map((leccionId) => ({
+  leccionId,
+  estado: "bloqueada" as const,
+}));
 
 const T1 = "2027-01-03T15:00:00.000Z";
 const T2 = "2027-01-04T15:00:00.000Z";
@@ -203,6 +217,7 @@ describe("guardarLectura: lo que guarda", () => {
       { leccionId: "u0-l1", estado: "hecha" },
       { leccionId: "u0-l2", estado: "actual" },
       { leccionId: "u0-l3", estado: "bloqueada" },
+      ...U1_BLOQUEADA,
     ]);
   });
 
@@ -536,7 +551,609 @@ describe("la lectura, borrar perfil y respaldo", () => {
         "hecha",
         "actual",
         "bloqueada",
+        ...U1_BLOQUEADA.map((x) => x.estado),
       ]);
     });
   }
+});
+
+// ---------- Bolt 020: la nota mínima al guardar (leccion con aprobada) ----------
+
+/** La sesión de Luciérnaga tal como la arma la lección (manual, con guía, salto 2). */
+function sesionDeLuciernaga(cambios: Partial<SesionNueva> = {}): SesionNueva {
+  return {
+    texto_id: "practica-1",
+    leccion_id: "u1-l1",
+    palabras: 250,
+    tiempo_ms: 75_000,
+    ppm: 200,
+    comprension_pct: 40,
+    ppm_efectiva: 80,
+    modo: "manual",
+    tamano_salto: 2,
+    palabras_por_grupo_media: 1.8,
+    con_guia: true,
+    ppm_configurada: null,
+    es_test: false,
+    fiable: true,
+    creado_en: T1,
+    ...cambios,
+  };
+}
+const RESPUESTAS_PRACTICA: RespuestaNueva[] = [1, 2, 3, 4, 5].map((i) => ({
+  pregunta_id: `practica-1-${i}`,
+  opcion_elegida: 0,
+  correcta: i <= 2,
+}));
+
+async function guardarLeccion(
+  r: Repo,
+  perfilId: string,
+  leccion: LeccionGuardada,
+  sesion: SesionNueva = sesionDeLuciernaga(),
+): Promise<Sesion> {
+  const res = await r.guardarLectura(perfilId, sesion, RESPUESTAS_PRACTICA, leccion);
+  if (!res.ok) throw new Error(`no se pudo guardar: ${res.error}`);
+  return res.valor;
+}
+async function filaDe(r: Repo, perfilId: string, leccionId: string) {
+  const prog = await r.obtenerProgreso(perfilId);
+  if (!prog.ok) throw new Error(prog.error);
+  return prog.valor.find((p) => p.leccion_id === leccionId);
+}
+
+describe("guardarLectura con la lección aprobada o no (Bolt 020)", () => {
+  it("aprobada: false sin fila previa: sesión, respuestas y la lección «en_curso» con 1 intento", async () => {
+    const nombre = nombreUnico();
+    const r = repo(nombre);
+    const ana = await crear(r, "Ana");
+    const s = await guardarLeccion(r, ana.id, { id: "u1-l1", aprobada: false });
+    expect(s).toMatchObject({
+      leccion_id: "u1-l1",
+      con_guia: true,
+      modo: "manual",
+      tamano_salto: 2,
+    });
+    const t = await tablas(nombre);
+    expect(t.sesiones).toEqual([s]);
+    expect(t.respuestas).toHaveLength(5);
+    expect(t.respuestas.every((x) => x.sesion_id === s.id)).toBe(true);
+    expect(await filaDe(r, ana.id, "u1-l1")).toEqual({
+      perfil_id: ana.id,
+      leccion_id: "u1-l1",
+      estado: "en_curso",
+      mejor_comprension: 40,
+      intentos: 1,
+      completada_en: null,
+    });
+  });
+
+  it("dos fallos seguidos: sigue «en_curso», 2 intentos y la mayor comprensión", async () => {
+    const r = repo(nombreUnico());
+    const ana = await crear(r, "Ana");
+    await guardarLeccion(
+      r,
+      ana.id,
+      { id: "u1-l1", aprobada: false },
+      sesionDeLuciernaga({ comprension_pct: 40 }),
+    );
+    await guardarLeccion(
+      r,
+      ana.id,
+      { id: "u1-l1", aprobada: false },
+      sesionDeLuciernaga({ comprension_pct: 20, texto_id: "practica-2", creado_en: T2 }),
+    );
+    expect(await filaDe(r, ana.id, "u1-l1")).toMatchObject({
+      estado: "en_curso",
+      intentos: 2,
+      mejor_comprension: 40,
+      completada_en: null,
+    });
+  });
+
+  it("un fallo no fiable con 100 % de comprensión: en_curso, y guarda la mayor (100)", async () => {
+    const r = repo(nombreUnico());
+    const ana = await crear(r, "Ana");
+    await guardarLeccion(
+      r,
+      ana.id,
+      { id: "u1-l1", aprobada: false },
+      sesionDeLuciernaga({ comprension_pct: 100, ppm: 3000, ppm_efectiva: 3000, fiable: false }),
+    );
+    expect(await filaDe(r, ana.id, "u1-l1")).toMatchObject({
+      estado: "en_curso",
+      intentos: 1,
+      mejor_comprension: 100,
+      completada_en: null,
+    });
+  });
+
+  it("fallar y después aprobar: completada, con todos los intentos, la mayor comprensión y la fecha del aprobado", async () => {
+    const r = repo(nombreUnico());
+    const ana = await crear(r, "Ana");
+    await guardarLeccion(r, ana.id, { id: "u1-l1", aprobada: false });
+    await guardarLeccion(
+      r,
+      ana.id,
+      { id: "u1-l1", aprobada: true },
+      sesionDeLuciernaga({ comprension_pct: 80, texto_id: "practica-2", creado_en: T2 }),
+    );
+    expect(await filaDe(r, ana.id, "u1-l1")).toEqual({
+      perfil_id: ana.id,
+      leccion_id: "u1-l1",
+      estado: "completada",
+      mejor_comprension: 80,
+      intentos: 2,
+      completada_en: T2,
+    });
+  });
+
+  it("aprobada: true sin fila previa: completada como con el string (1 intento y la fecha de la sesión)", async () => {
+    const r = repo(nombreUnico());
+    const ana = await crear(r, "Ana");
+    await guardarLeccion(
+      r,
+      ana.id,
+      { id: "u1-l1", aprobada: true },
+      sesionDeLuciernaga({ comprension_pct: 60 }),
+    );
+    expect(await filaDe(r, ana.id, "u1-l1")).toEqual({
+      perfil_id: ana.id,
+      leccion_id: "u1-l1",
+      estado: "completada",
+      mejor_comprension: 60,
+      intentos: 1,
+      completada_en: T1,
+    });
+  });
+
+  it("un string equivale a { id, aprobada: true }: dejan la misma fila", async () => {
+    const a = repo(nombreUnico());
+    const b = repo(nombreUnico());
+    const ana = await crear(a, "Ana");
+    const beto = await crear(b, "Ana");
+    await guardarLeccion(a, ana.id, "u1-l1", sesionDeLuciernaga({ comprension_pct: 60 }));
+    await guardarLeccion(
+      b,
+      beto.id,
+      { id: "u1-l1", aprobada: true },
+      sesionDeLuciernaga({ comprension_pct: 60 }),
+    );
+    const fa = await filaDe(a, ana.id, "u1-l1");
+    const fb = await filaDe(b, beto.id, "u1-l1");
+    expect({ ...fa, perfil_id: "x" }).toEqual({ ...fb, perfil_id: "x" });
+  });
+
+  it("una lección ya completada que se repite y no aprueba sigue completada (intentos + 1, la mayor, misma fecha)", async () => {
+    const r = repo(nombreUnico());
+    const ana = await crear(r, "Ana");
+    await guardarLeccion(
+      r,
+      ana.id,
+      { id: "u1-l1", aprobada: true },
+      sesionDeLuciernaga({ comprension_pct: 80 }),
+    );
+    await guardarLeccion(
+      r,
+      ana.id,
+      { id: "u1-l1", aprobada: false },
+      sesionDeLuciernaga({ comprension_pct: 20, creado_en: T2 }),
+    );
+    expect(await filaDe(r, ana.id, "u1-l1")).toEqual({
+      perfil_id: ana.id,
+      leccion_id: "u1-l1",
+      estado: "completada",
+      mejor_comprension: 80,
+      intentos: 2,
+      completada_en: T1,
+    });
+  });
+
+  it("completada y luego un fallo con MÁS comprensión (no fiable): sigue completada y sube la mejor", async () => {
+    const r = repo(nombreUnico());
+    const ana = await crear(r, "Ana");
+    await guardarLeccion(
+      r,
+      ana.id,
+      { id: "u1-l1", aprobada: true },
+      sesionDeLuciernaga({ comprension_pct: 60 }),
+    );
+    await guardarLeccion(
+      r,
+      ana.id,
+      { id: "u1-l1", aprobada: false },
+      sesionDeLuciernaga({ comprension_pct: 100, fiable: false, creado_en: T2 }),
+    );
+    expect(await filaDe(r, ana.id, "u1-l1")).toMatchObject({
+      estado: "completada",
+      mejor_comprension: 100,
+      intentos: 2,
+      completada_en: T1,
+    });
+  });
+
+  it("la ruta: con la Unidad 0 hecha, un fallo deja Luciérnaga como actual; aprobar abre la siguiente", async () => {
+    const r = repo(nombreUnico());
+    const ana = await crear(r, "Ana");
+    for (const id of ["u0-l1", "u0-l2", "u0-l3"]) {
+      const c = await r.completarLeccion(ana.id, id, { comprension: null, cuando: T1 });
+      if (!c.ok) throw new Error(c.error);
+    }
+    await guardarLeccion(r, ana.id, { id: "u1-l1", aprobada: false });
+    const tras = async () => {
+      const p = await r.obtenerProgreso(ana.id);
+      if (!p.ok) throw new Error(p.error);
+      return estadoDeLaRuta(CURSO, p.valor)
+        .slice(3)
+        .map((n) => `${n.leccionId}:${n.estado}`);
+    };
+    expect(await tras()).toEqual([
+      "u1-l1:actual",
+      "u1-l2:bloqueada",
+      "u1-l3:bloqueada",
+      "u1-l4:bloqueada",
+    ]);
+    await guardarLeccion(
+      r,
+      ana.id,
+      { id: "u1-l1", aprobada: true },
+      sesionDeLuciernaga({ comprension_pct: 80, creado_en: T2 }),
+    );
+    expect(await tras()).toEqual([
+      "u1-l1:hecha",
+      "u1-l2:actual",
+      "u1-l3:bloqueada",
+      "u1-l4:bloqueada",
+    ]);
+  });
+
+  it("anota la actividad del día también cuando no aprueba, sin tocar XP ni racha", async () => {
+    const nombre = nombreUnico();
+    const r = repo(nombre);
+    const ana = await crear(r, "Ana");
+    await guardarLeccion(
+      r,
+      ana.id,
+      { id: "u1-l1", aprobada: false },
+      sesionDeLuciernaga({ creado_en: T2 }),
+    );
+    expect(await base(nombre).table("perfiles").get(ana.id)).toMatchObject({
+      ultima_actividad: diaLocal(T2),
+      xp_total: 0,
+      racha_actual: 0,
+      racha_maxima: 0,
+    });
+  });
+
+  it("con leccion null no toca el progreso, aunque haya una fila en curso", async () => {
+    const nombre = nombreUnico();
+    const r = repo(nombre);
+    const ana = await crear(r, "Ana");
+    await guardarLeccion(r, ana.id, { id: "u1-l1", aprobada: false });
+    const antes = (await tablas(nombre)).progreso;
+    await guardarLeccion(r, ana.id, null, sesionDeLuciernaga({ leccion_id: null, creado_en: T2 }));
+    const t = await tablas(nombre);
+    expect(t.progreso).toEqual(antes);
+    expect(t.sesiones).toHaveLength(2);
+  });
+
+  it("no toca las filas de otras lecciones ni de otros perfiles", async () => {
+    const nombre = nombreUnico();
+    const r = repo(nombre);
+    const ana = await crear(r, "Ana");
+    const beto = await crear(r, "Beto");
+    await guardarLeccion(
+      r,
+      beto.id,
+      { id: "u1-l1", aprobada: true },
+      sesionDeLuciernaga({ comprension_pct: 80 }),
+    );
+    await guardar(r, ana.id); // el test de Ana, completado
+    const antes = await tablas(nombre);
+    await guardarLeccion(r, ana.id, { id: "u1-l1", aprobada: false });
+    const t = await tablas(nombre);
+    const sin = (xs: Fila[], perfil: string, leccion: string) =>
+      xs.filter((x) => !(x.perfil_id === perfil && x.leccion_id === leccion));
+    expect(sin(t.progreso, ana.id, "u1-l1")).toEqual(sin(antes.progreso, ana.id, "u1-l1"));
+  });
+
+  it("dos fallos guardados a la vez (dos pestañas): los dos cuentan (2 intentos)", async () => {
+    const nombre = nombreUnico();
+    const r = repo(nombre);
+    const otra = repo(nombre);
+    const ana = await crear(r, "Ana");
+    const [a, b] = await Promise.all([
+      r.guardarLectura(ana.id, sesionDeLuciernaga(), RESPUESTAS_PRACTICA, {
+        id: "u1-l1",
+        aprobada: false,
+      }),
+      otra.guardarLectura(ana.id, sesionDeLuciernaga({ creado_en: T2 }), RESPUESTAS_PRACTICA, {
+        id: "u1-l1",
+        aprobada: false,
+      }),
+    ]);
+    expect(a.ok && b.ok).toBe(true);
+    const t = await tablas(nombre);
+    expect(t.sesiones).toHaveLength(2);
+    expect(t.respuestas).toHaveLength(10);
+    expect(t.progreso[0]).toMatchObject({ estado: "en_curso", intentos: 2 });
+  });
+
+  it("un fallo y un aprobado a la vez: queda completada (nunca vuelve a en_curso)", async () => {
+    const nombre = nombreUnico();
+    const r = repo(nombre);
+    const otra = repo(nombre);
+    const ana = await crear(r, "Ana");
+    await Promise.all([
+      r.guardarLectura(ana.id, sesionDeLuciernaga({ comprension_pct: 80 }), RESPUESTAS_PRACTICA, {
+        id: "u1-l1",
+        aprobada: true,
+      }),
+      otra.guardarLectura(ana.id, sesionDeLuciernaga({ creado_en: T2 }), RESPUESTAS_PRACTICA, {
+        id: "u1-l1",
+        aprobada: false,
+      }),
+    ]);
+    expect((await tablas(nombre)).progreso[0]).toMatchObject({ estado: "completada", intentos: 2 });
+  });
+
+  it("perfil que no existe con aprobada: false: perfil_inexistente y no escribe nada", async () => {
+    const nombre = nombreUnico();
+    const r = repo(nombre);
+    await crear(r, "Ana");
+    const res = await r.guardarLectura("no-existe", sesionDeLuciernaga(), RESPUESTAS_PRACTICA, {
+      id: "u1-l1",
+      aprobada: false,
+    });
+    expect(res).toEqual({ ok: false, error: "perfil_inexistente" });
+    const t = await tablas(nombre);
+    expect([t.sesiones, t.respuestas, t.progreso]).toEqual([[], [], []]);
+  });
+
+  for (const tabla of ["respuestas", "progreso_leccion", "sesiones", "perfiles"]) {
+    it(`aprobada: false y falla la escritura en ${tabla}: cuota_llena y no queda nada a medias (UNA transacción)`, async () => {
+      const nombre = nombreUnico();
+      const r = repo(nombre);
+      const ana = await crear(r, "Ana");
+      romperEscrituras(nombre, tabla);
+      const res = await r.guardarLectura(ana.id, sesionDeLuciernaga(), RESPUESTAS_PRACTICA, {
+        id: "u1-l1",
+        aprobada: false,
+      });
+      expect(res).toEqual({ ok: false, error: "cuota_llena" });
+      vi.restoreAllMocks();
+      const t = await tablas(nombre);
+      expect([t.sesiones, t.respuestas, t.progreso]).toEqual([[], [], []]);
+      expect(t.perfiles[0]).toMatchObject({ ultima_actividad: null });
+    });
+  }
+
+  it("falla al escribir con la lección ya completada: no se pierde lo que había", async () => {
+    const nombre = nombreUnico();
+    const r = repo(nombre);
+    const ana = await crear(r, "Ana");
+    await guardarLeccion(
+      r,
+      ana.id,
+      { id: "u1-l1", aprobada: true },
+      sesionDeLuciernaga({ comprension_pct: 80 }),
+    );
+    const antes = await tablas(nombre);
+    romperEscrituras(nombre, "respuestas");
+    const res = await r.guardarLectura(
+      ana.id,
+      sesionDeLuciernaga({ creado_en: T2 }),
+      RESPUESTAS_PRACTICA,
+      {
+        id: "u1-l1",
+        aprobada: false,
+      },
+    );
+    expect(res.ok).toBe(false);
+    vi.restoreAllMocks();
+    expect(await tablas(nombre)).toEqual(antes);
+  });
+
+  it("respaldo: una lección en curso viaja en el archivo y vuelve igual al importarla", async () => {
+    const origen = nombreUnico();
+    const ro = repo(origen);
+    const ana = await crear(ro, "Ana");
+    await guardarLeccion(ro, ana.id, { id: "u1-l1", aprobada: false });
+    await guardarLeccion(
+      ro,
+      ana.id,
+      { id: "u1-l1", aprobada: false },
+      sesionDeLuciernaga({ creado_en: T2 }),
+    );
+    const progresoOrigen = (await tablas(origen)).progreso;
+    const leidos = await ro.leerParaRespaldo([ana.id]);
+    if (!leidos.ok) throw new Error(leidos.error);
+    const texto = JSON.stringify(
+      await armarRespaldo(leidos.valor, new Date("2027-01-05T00:00:00.000Z"), "0.1.0"),
+    );
+    const analisis = await analizarRespaldo(texto, { perfiles: [], ultimaSesionPorPerfil: {} });
+    expect(analisis.ok, analisis.ok ? "" : `el archivo propio no pasó: ${analisis.error}`).toBe(
+      true,
+    );
+    if (!analisis.ok) return;
+    const rd = repo(nombreUnico());
+    expect((await rd.importarRespaldo(analisis.informe, { [ana.id]: "importar" })).ok).toBe(true);
+    const prog = await rd.obtenerProgreso(ana.id);
+    if (!prog.ok) throw new Error(prog.error);
+    expect(prog.valor).toEqual(progresoOrigen);
+    expect(prog.valor[0]).toMatchObject({ estado: "en_curso", intentos: 2, completada_en: null });
+  });
+});
+
+// ---------- Checkpoint 2 del lote B: obtenerUltimaLectura ----------
+// obtenerUltimaLectura(perfilId, leccionId) -> Promise<Resultado<Sesion | null>>: la sesión más
+// reciente (por creado_en) de esa lección de ese perfil, o null. Solo lectura. La usa «Capítulo
+// guiado» para no repetir el capítulo recién fallado cuando cambia el género en «Mi meta».
+
+describe("obtenerUltimaLectura (checkpoint 2 del lote B)", () => {
+  const T3 = "2027-01-05T15:00:00.000Z";
+
+  it("sin sesiones: null", async () => {
+    const r = repo(nombreUnico());
+    const ana = await crear(r, "Ana");
+    expect(await r.obtenerUltimaLectura(ana.id, "u1-l4")).toEqual({ ok: true, valor: null });
+  });
+
+  it("con una sola lectura de la lección: esa misma sesión (también al reabrir)", async () => {
+    const nombre = nombreUnico();
+    const r = repo(nombre);
+    const ana = await crear(r, "Ana");
+    const s = await guardarLeccion(
+      r,
+      ana.id,
+      { id: "u1-l4", aprobada: false },
+      sesionDeLuciernaga({ leccion_id: "u1-l4", texto_id: "cap1-misterio" }),
+    );
+    expect(await r.obtenerUltimaLectura(ana.id, "u1-l4")).toEqual({ ok: true, valor: s });
+    r.cerrar();
+    expect(await repo(nombre).obtenerUltimaLectura(ana.id, "u1-l4")).toEqual({
+      ok: true,
+      valor: s,
+    });
+  });
+
+  it("varias lecciones: solo cuenta la pedida, aunque otra sea más reciente", async () => {
+    const r = repo(nombreUnico());
+    const ana = await crear(r, "Ana");
+    const cap = await guardarLeccion(
+      r,
+      ana.id,
+      { id: "u1-l4", aprobada: false },
+      sesionDeLuciernaga({ leccion_id: "u1-l4", texto_id: "cap1-misterio", creado_en: T1 }),
+    );
+    const luc = await guardarLeccion(
+      r,
+      ana.id,
+      { id: "u1-l1", aprobada: true },
+      sesionDeLuciernaga({ comprension_pct: 80, creado_en: T2 }),
+    );
+    await guardar(r, ana.id, sesionDelTest({ creado_en: T3 }));
+    expect(await r.obtenerUltimaLectura(ana.id, "u1-l4")).toEqual({ ok: true, valor: cap });
+    expect(await r.obtenerUltimaLectura(ana.id, "u1-l1")).toEqual({ ok: true, valor: luc });
+    expect(await r.obtenerUltimaLectura(ana.id, "u1-l2")).toEqual({ ok: true, valor: null });
+  });
+
+  it("las lecturas sin lección (leccion_id null) no cuentan para ninguna lección", async () => {
+    const r = repo(nombreUnico());
+    const ana = await crear(r, "Ana");
+    await guardar(
+      r,
+      ana.id,
+      sesionDelTest({ es_test: false, leccion_id: null, texto_id: "otro", creado_en: T2 }),
+      RESPUESTAS,
+      null,
+    );
+    expect(await r.obtenerUltimaLectura(ana.id, "u1-l4")).toEqual({ ok: true, valor: null });
+  });
+
+  it("varios perfiles: cada uno tiene la suya", async () => {
+    const r = repo(nombreUnico());
+    const ana = await crear(r, "Ana");
+    const beto = await crear(r, "Beto");
+    const deAna = await guardarLeccion(
+      r,
+      ana.id,
+      { id: "u1-l4", aprobada: false },
+      sesionDeLuciernaga({ leccion_id: "u1-l4", texto_id: "cap1-misterio", creado_en: T1 }),
+    );
+    expect(await r.obtenerUltimaLectura(beto.id, "u1-l4")).toEqual({ ok: true, valor: null });
+    const deBeto = await guardarLeccion(
+      r,
+      beto.id,
+      { id: "u1-l4", aprobada: true },
+      sesionDeLuciernaga({
+        leccion_id: "u1-l4",
+        texto_id: "cap1-aventura",
+        comprension_pct: 80,
+        creado_en: T2,
+      }),
+    );
+    expect(await r.obtenerUltimaLectura(ana.id, "u1-l4")).toEqual({ ok: true, valor: deAna });
+    expect(await r.obtenerUltimaLectura(beto.id, "u1-l4")).toEqual({ ok: true, valor: deBeto });
+  });
+
+  it("la más reciente por creado_en, no la última escrita", async () => {
+    const r = repo(nombreUnico());
+    const ana = await crear(r, "Ana");
+    // La más reciente se guarda en medio (como tras importar un respaldo desordenado).
+    await guardarLeccion(
+      r,
+      ana.id,
+      { id: "u1-l4", aprobada: false },
+      sesionDeLuciernaga({ leccion_id: "u1-l4", texto_id: "cap1-misterio", creado_en: T2 }),
+    );
+    const reciente = await guardarLeccion(
+      r,
+      ana.id,
+      { id: "u1-l4", aprobada: false },
+      sesionDeLuciernaga({ leccion_id: "u1-l4", texto_id: "cap1-aventura", creado_en: T3 }),
+    );
+    await guardarLeccion(
+      r,
+      ana.id,
+      { id: "u1-l4", aprobada: true },
+      sesionDeLuciernaga({
+        leccion_id: "u1-l4",
+        texto_id: "cap1-ciencia-ficcion",
+        comprension_pct: 100,
+        creado_en: T1,
+      }),
+    );
+    expect(await r.obtenerUltimaLectura(ana.id, "u1-l4")).toEqual({ ok: true, valor: reciente });
+  });
+
+  it("perfil que no existe: null o perfil_inexistente, sin lanzar", async () => {
+    const r = repo(nombreUnico());
+    const res = await r.obtenerUltimaLectura("no-existe", "u1-l4");
+    if (res.ok) expect(res.valor).toBeNull();
+    else expect(res.error).toBe("perfil_inexistente");
+  });
+
+  it("perfil borrado: ya no devuelve sus lecturas", async () => {
+    const r = repo(nombreUnico());
+    const ana = await crear(r, "Ana");
+    await guardarLeccion(
+      r,
+      ana.id,
+      { id: "u1-l4", aprobada: false },
+      sesionDeLuciernaga({ leccion_id: "u1-l4", texto_id: "cap1-misterio" }),
+    );
+    const borrado = await r.borrarPerfil(ana.id);
+    expect(borrado.ok).toBe(true);
+    const res = await r.obtenerUltimaLectura(ana.id, "u1-l4");
+    if (res.ok) expect(res.valor).toBeNull();
+    else expect(res.error).toBe("perfil_inexistente");
+  });
+
+  it("no escribe nada", async () => {
+    const nombre = nombreUnico();
+    const r = repo(nombre);
+    const ana = await crear(r, "Ana");
+    await guardarLeccion(
+      r,
+      ana.id,
+      { id: "u1-l4", aprobada: false },
+      sesionDeLuciernaga({ leccion_id: "u1-l4", texto_id: "cap1-misterio" }),
+    );
+    const antes = await tablas(nombre);
+    await r.obtenerUltimaLectura(ana.id, "u1-l4");
+    await r.obtenerUltimaLectura("no-existe", "u1-l4");
+    expect(await tablas(nombre)).toEqual(antes);
+  });
+
+  it("sin IndexedDB: no_disponible y no lanza", async () => {
+    vi.spyOn(indexedDB, "open").mockImplementation(() => {
+      throw new DOMException("acceso denegado", "SecurityError");
+    });
+    const r = repo(nombreUnico());
+    expect(await r.obtenerUltimaLectura("x", "u1-l4")).toEqual({
+      ok: false,
+      error: "no_disponible",
+    });
+  });
 });

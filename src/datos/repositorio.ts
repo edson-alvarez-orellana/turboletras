@@ -109,6 +109,33 @@ async function marcarCompletada(
   return fila;
 }
 
+/**
+ * Un intento sin aprobar (D-43): suma un intento y guarda la mayor comprensión; si la lección no
+ * estaba completada, queda en curso. Se llama DENTRO de una transacción de escritura.
+ */
+async function marcarIntento(
+  db: BaseLectura,
+  perfil: FilaPerfil,
+  leccionId: string,
+  comprension: number | null,
+  cuando: string,
+): Promise<ProgresoLeccion> {
+  const previa = await db.progreso_leccion.get([perfil.id, leccionId]);
+  const antes = previa ? aProgreso(previa) : null;
+  const completada = antes?.estado === "completada";
+  const fila: ProgresoLeccion = {
+    perfil_id: perfil.id,
+    leccion_id: leccionId,
+    estado: completada ? "completada" : "en_curso",
+    mejor_comprension: mayorComprension(antes?.mejor_comprension ?? null, comprension),
+    intentos: (antes?.intentos ?? 0) + 1,
+    completada_en: completada ? (antes?.completada_en ?? null) : null,
+  };
+  await db.progreso_leccion.put(fila);
+  await anotarActividad(db, perfil, cuando);
+  return fila;
+}
+
 /** La actividad del día cuenta para los avisos de respaldo (pendiente.ts y analizar.ts). */
 async function anotarActividad(db: BaseLectura, perfil: FilaPerfil, cuando: string) {
   const dia = diaLocal(cuando);
@@ -370,7 +397,7 @@ export function crearRepositorio(
         }),
       ),
 
-    guardarLectura: (perfilId, sesion, respuestas, leccionId) =>
+    guardarLectura: (perfilId, sesion, respuestas, leccion) =>
       ejecutar((db) =>
         db.transaction(
           "rw",
@@ -386,19 +413,32 @@ export function crearRepositorio(
               sesion_id: fila.id,
             }));
             await db.respuestas.bulkAdd(filas);
-            if (leccionId !== null)
-              await marcarCompletada(
+            const l = typeof leccion === "string" ? { id: leccion, aprobada: true } : leccion;
+            if (l === null) await anotarActividad(db, perfil, sesion.creado_en);
+            else
+              await (l.aprobada ? marcarCompletada : marcarIntento)(
                 db,
                 perfil,
-                leccionId,
+                l.id,
                 sesion.comprension_pct,
                 sesion.creado_en,
               );
-            else await anotarActividad(db, perfil, sesion.creado_en);
             return fila;
           },
         ),
       ),
+
+    obtenerUltimaLectura: (perfilId, leccionId) =>
+      ejecutar(async (db) => {
+        const sesiones = (await db.sesiones
+          .where("perfil_id")
+          .equals(perfilId)
+          .toArray()) as Sesion[];
+        const deLaLeccion = sesiones
+          .filter((x) => x.leccion_id === leccionId)
+          .sort((a, b) => String(b.creado_en).localeCompare(String(a.creado_en)));
+        return deLaLeccion[0] ?? null;
+      }),
 
     obtenerPuntoDePartida: (perfilId) =>
       ejecutar(async (db) => {

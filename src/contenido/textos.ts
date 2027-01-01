@@ -12,9 +12,15 @@ export type Pregunta = {
   /** Índice de la correcta en `opciones`. */
   correcta: number;
 };
+/** Para qué se usa un texto; el validador comprueba su largo según el uso (Bolt 020). */
+export type UsoTexto = "test" | "practica" | "capitulo";
+export type GeneroDeHistoria = "misterio" | "aventura" | "ciencia_ficcion";
 export type TextoCurso = {
   id: string;
   titulo: string;
+  uso: UsoTexto;
+  /** Solo en los capítulos de la historia (Bolt 022). */
+  genero: GeneroDeHistoria | null;
   parrafos: string[];
   es_test: boolean;
   preguntas: Pregunta[];
@@ -22,7 +28,7 @@ export type TextoCurso = {
 
 export const TEXTOS = datos as TextoCurso[];
 
-function buscarTexto(id: string): TextoCurso {
+export function buscarTexto(id: string): TextoCurso {
   const t = TEXTOS.find((x) => x.id === id);
   if (!t) throw new Error(`Falta el texto ${id} en textos.json`);
   return t;

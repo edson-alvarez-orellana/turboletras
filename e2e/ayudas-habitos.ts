@@ -47,7 +47,14 @@ import { actualizarPerfil } from "./ayudas-importar";
 import { grupoControl, opcion } from "./ayudas-lector";
 import { boton } from "./ayudas-lectura";
 import { sembrarPerfiles } from "./ayudas-perfiles";
-import { esperarRuta, idSembrado, nodo, nodosEnOrden, sembrarProgreso } from "./ayudas-ruta";
+import {
+  conUnidad1,
+  esperarRuta,
+  idSembrado,
+  nodo,
+  nodosEnOrden,
+  sembrarProgreso,
+} from "./ayudas-ruta";
 
 type Cuestionario = {
   habitos: { habito: Habito; frase: string; unidad: number }[];
@@ -115,8 +122,9 @@ export const NODOS_TODO_HECHO = [
 export const main = (page: Page) => page.getByRole("main");
 export const textoDe = async (page: Page) => (await main(page).innerText()).replace(/\s+/g, " ");
 
+/** Los nodos de la ruta; las listas de la Unidad 0 se completan con la Unidad 1 (Bolt 020). */
 export async function esperarNodos(page: Page, esperado: string[]) {
-  await expect.poll(() => nodosEnOrden(page)).toEqual(esperado);
+  await expect.poll(() => nodosEnOrden(page)).toEqual(conUnidad1(esperado));
 }
 
 // ---------- Detective de hábitos ----------
