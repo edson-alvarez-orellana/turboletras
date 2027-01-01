@@ -166,5 +166,6 @@ Casos borde: 320 px y 390 px, tema oscuro, sin conexión, CSP, foco y lector de 
   - Interpretación de @QA: en modo temporal no se muestra el aviso de guardado (se guarda en memoria y ya hay una franja propia).
   - `u1-l2` ya trae sus textos en `curso.json` (los usa el Bolt 021).
 - **Commit en la rama del lote:** ec0e068 (más a2d3373 y el del cierre del lote)
+- **Corrección al subir el lote (2027-01-01):** en GitHub (Linux), al pasar a 320 px a media lectura, un renglón quedaba unos píxeles más ancho que la pantalla, porque el ancho de la letra no siempre es proporcional a su tamaño. `useEscalado` ahora vuelve a medir con la letra nueva ya puesta y, si un renglón se sale, la achica antes de pintar (solo achica, así no oscila). Vale para el test de lectura, «Probar el lector» y las lecciones.
 - **Aprobación de Edson (lote):** 2027-01-01 (checkpoint 2; textos de práctica aprobados, P-04)
 - **PR del lote:** *(enlace)*
