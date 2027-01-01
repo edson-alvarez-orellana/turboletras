@@ -136,5 +136,5 @@ Casos borde: fechas en el cambio de año, perfil sin actividad previa (`null`), 
 - **Verificación rápida (`npm run check:rapido`):** en verde, 2414 pruebas unitarias. Al cerrar el lote, `npm run check` en verde (655 E2E y 2781 unitarias, 2027-01-01).
 - **Hallazgos del revisor:** un bloqueante, corregido: «Dedo y lápiz» y «Encuentra tu renglón» no mostraban lo ganado; ahora muestran la franja. Sugerencias aplicadas: una racha en 0 (perfil de antes del lote) empieza en 1 **sin gastar la gracia**; los contadores de la ruta empiezan vacíos y leen el perfil fresco (sin parpadeo del valor viejo); [plan-tecnico.md](../plan-tecnico.md), 6.5, al día; la columna derecha de escritorio queda fuera. Queda como interpretación del criterio: «Detective de hábitos» y «Mi meta» no tienen pantalla de resultado, así que lo ganado se ve en el contador ⭐ de la ruta.
 - **Commit en la rama del lote:** *(hash)*
-- **Aprobación de Edson (lote):** *(fecha)*
+- **Aprobación de Edson (lote):** 2027-01-01 (checkpoint 2: «se siente como un juego»)
 - **PR del lote:** *(enlace)*

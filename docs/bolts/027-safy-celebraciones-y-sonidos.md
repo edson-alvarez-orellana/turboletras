@@ -119,5 +119,5 @@ Ninguna. Las animaciones son CSS y los sonidos se generan con Web Audio, que vie
   - un comentario explica por qué no se reintenta el audio si el navegador lo bloquea.
 - **Queda anotado:** el anuncio se llena en cuanto aparece el resultado. Algunos lectores de pantalla podrían no leer una región viva recién insertada; hay que probarlo con NVDA o VoiceOver en la fase 9.
 - **Commit en la rama del lote:** *(este commit)*
-- **Aprobación de Edson (lote):** *(pendiente)*
+- **Aprobación de Edson (lote):** 2027-01-01 (checkpoint 2: «se siente como un juego»)
 - **PR del lote:** *(pendiente)*

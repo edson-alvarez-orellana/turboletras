@@ -116,5 +116,5 @@ Ninguna. El gráfico se dibuja con HTML y CSS, sin librería.
   - el aviso solo cuenta las sesiones cuando nunca hubo respaldo.
 - **Queda anotado:** al recargar con el tema Oscuro (y el sistema en claro), la app se ve un instante en claro hasta que se abre el perfil.
 - **Commit en la rama del lote:** *(este commit)*
-- **Aprobación de Edson (lote):** *(pendiente)*
+- **Aprobación de Edson (lote):** 2027-01-01 (checkpoint 2: «se siente como un juego»)
 - **PR del lote:** *(pendiente)*
