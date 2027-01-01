@@ -3,7 +3,7 @@
 - **UT:** UT-4 (Curso y comprensión)
 - **Fase:** 6 (Unidades 0 y 1)
 - **Lote:** B, Unidad 1 (rama `lote/B-unidad-1`), primer Bolt de tres
-- **Estado:** Terminado (en la rama del lote; se publica con el lote B)
+- **Estado:** Cerrado (publicado con el lote B el 2027-01-01, PR #15)
 - **Fecha de plan:** 2026-12-31
 - **Cierre:** *(pendiente)*
 
@@ -165,7 +165,7 @@ Casos borde: 320 px y 390 px, tema oscuro, sin conexión, CSP, foco y lector de 
   - Para más adelante: un estilo común del lector en lugar de importar `LectorPrueba.module.css`; no contar en `mejor_comprension` las lecturas no fiables (lote C, junto con las mejores marcas); dar solo `{ id, aprobada }` en `guardarLectura` (hoy también acepta el id solo, que usa el test); el cuadro «¿Salir?» fuera de la lectura dice «Seguir leyendo»; si falla el guardado al aprobar, se ve «¡Lección completada!» con el aviso, aunque la ruta no avanza.
   - Interpretación de @QA: en modo temporal no se muestra el aviso de guardado (se guarda en memoria y ya hay una franja propia).
   - `u1-l2` ya trae sus textos en `curso.json` (los usa el Bolt 021).
-- **Commit en la rama del lote:** ec0e068 (más a2d3373 y el del cierre del lote)
+- **Commit en la rama del lote:** ec0e068 (más a2d3373 y el del cierre del lote); en `main`: 2b75bf2 (PR #15, fusión con squash)
 - **Corrección al subir el lote (2027-01-01):** en GitHub (Linux), al pasar a 320 px a media lectura, un renglón quedaba unos píxeles más ancho que la pantalla, porque el ancho de la letra no siempre es proporcional a su tamaño. `useEscalado` ahora vuelve a medir con la letra nueva ya puesta y, si un renglón se sale, la achica antes de pintar (solo achica, así no oscila). Vale para el test de lectura, «Probar el lector» y las lecciones.
 - **Aprobación de Edson (lote):** 2027-01-01 (checkpoint 2; textos de práctica aprobados, P-04)
 - **PR del lote:** *(enlace)*
