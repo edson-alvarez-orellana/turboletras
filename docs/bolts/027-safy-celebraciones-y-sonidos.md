@@ -3,7 +3,7 @@
 - **UT:** UT-5 (Progreso y gamificación)
 - **Fase:** 7 (Gamificación)
 - **Lote:** C, gamificación (rama `lote/C-gamificacion`), quinto Bolt de cinco
-- **Estado:** Planificado
+- **Estado:** Aprobado (checkpoint 1 del lote C, 2027-01-01, con todas las recomendaciones de la sección 6)
 - **Fecha de plan:** 2027-01-01
 - **Cierre:** *(pendiente)*
 
