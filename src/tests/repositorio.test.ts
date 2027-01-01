@@ -130,8 +130,11 @@ describe("persistencia", () => {
     expect(lista.ok).toBe(true);
     if (!lista.ok) return;
     expect(lista.valor).toHaveLength(2);
-    expect(lista.valor[0]).toEqual(creado);
-    expect(lista.valor[0]).toMatchObject({ apodo: "Mateo", avatar: "leon" });
+    // Los dos pueden crearse en el mismo milisegundo: no se depende del orden del empate.
+    const mateo = lista.valor.find((p) => p.id === creado.id);
+    expect(mateo).toEqual(creado);
+    expect(mateo).toMatchObject({ apodo: "Mateo", avatar: "leon" });
+    expect(lista.valor.map((p) => p.apodo).sort()).toEqual(["Luna", "Mateo"]);
   });
 
   it("dos instancias abiertas a la vez (dos pestañas) ven los mismos perfiles sin duplicados", async () => {
