@@ -95,6 +95,8 @@ export interface RepositorioProgreso {
   ): Promise<Resultado<Perfil>>;
   /** El test del punto de partida guardado (la sesión `es_test` más reciente), o null. */
   obtenerPuntoDePartida(perfilId: string): Promise<Resultado<Sesion | null>>;
+  /** La lectura más reciente de una lección, o null (checkpoint 2 del lote B: no repetir el texto fallado). */
+  obtenerUltimaLectura(perfilId: string, leccionId: string): Promise<Resultado<Sesion | null>>;
   /**
    * En UNA transacción: vuelve a comprobar límite, apodos e ids contra lo que hay en ese momento
    * y aplica cada decisión (clave: id del perfil EN EL ARCHIVO). Si algo falla, no cambia nada.

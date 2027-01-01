@@ -117,6 +117,6 @@ Casos borde: 320 px y 390 px, tema oscuro, sin conexión, CSP, `prefers-reduced-
   - Bloqueantes corregidos: el campo de líneas y los botones − y + no llegaban a 44 px (ahora usan el campo de texto de la app y botones de 44 × 44); al preguntar, el foco iba al título y no a la primera palabra, como dice el criterio; un doble toque en «Ver resultado», «Continuar» o «No llevé la cuenta» completaba la lección dos veces.
   - Sugerencias aplicadas: el foco va a «Pausa» al empezar y al seguir; el número de líneas acepta espacios a los costados; código redundante quitado.
   - Para más adelante: en la pregunta de líneas no hay «Salir» (solo «No llevé la cuenta», que completa la lección); al volver de una pausa, el punto rehace el grupo en curso.
-- **Commit en la rama del lote:** *(hash)*
-- **Aprobación de Edson (lote):** *(fecha)*
+- **Commit en la rama del lote:** 92831aa (más a2d3373 y el del cierre del lote)
+- **Aprobación de Edson (lote):** 2027-01-01 (checkpoint 2)
 - **PR del lote:** *(enlace)*

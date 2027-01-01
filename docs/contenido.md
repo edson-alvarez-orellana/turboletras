@@ -99,7 +99,7 @@ Mensaje cuando ningún hábito suma 2 puntos: «¡Bien! No vemos hábitos que te
 
 ## 6. Textos de práctica de la Unidad 1 (Bolt 020)
 
-Los usan «Luciérnaga» (J-1.1) y «Encuentra tu renglón» (J-1.2), en este orden de intento. Son originales, de 200 a 300 palabras, con 5 preguntas (2 literales, 2 de inferencia y 1 de idea principal); la correcta va en negrita. Pendientes de revisión de Edson (P-04) en el checkpoint 2 del lote B.
+Los usan «Luciérnaga» (J-1.1) y «Encuentra tu renglón» (J-1.2), en este orden de intento. Son originales, de 200 a 300 palabras, con 5 preguntas (2 literales, 2 de inferencia y 1 de idea principal); la correcta va en negrita. Aprobados por Edson (P-04) en el checkpoint 2 del lote B (2027-01-01).
 
 ### practica-1: «Las luces del cerro» (225 palabras)
 
@@ -151,7 +151,7 @@ Los usan «Luciérnaga» (J-1.1) y «Encuentra tu renglón» (J-1.2), en este or
 
 ## 7. Capítulos 1 de la historia (Unidad 1, Bolt 022)
 
-Los usa «Capítulo guiado» (J-1.4): primero el del género del perfil (Misterio con «Mezclar») y, si no se llega a la nota mínima, el de otro género. El de Misterio amplía el capítulo de ejemplo de la sección 3, que «Probar el lector» sigue usando en su versión corta. Pendientes de revisión de Edson (P-04) en el checkpoint 2 del lote B.
+Los usa «Capítulo guiado» (J-1.4): primero el del género del perfil (Misterio con «Mezclar») y, si no se llega a la nota mínima, el de otro género. El de Misterio amplía el capítulo de ejemplo de la sección 3, que «Probar el lector» sigue usando en su versión corta. Aprobados por Edson (P-04) en el checkpoint 2 del lote B (2027-01-01).
 
 ### Misterio: «El reloj que no marcaba la hora» (363 palabras)
 

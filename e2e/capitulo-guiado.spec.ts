@@ -35,6 +35,7 @@ import {
   mateoConDedo,
   NOMBRE,
   necesitas,
+  ORDEN,
   otraHistoria,
   prepararCapitulo,
   salirConfirmando,
@@ -519,6 +520,82 @@ test.describe("Historia 1: cambiar el género en «Mi meta»", () => {
     expect(capituloCon("misterio", 1)).toBe(A);
     await abrirCapitulo(page, "actual", A);
     expect(await filaCapitulo(page)).toMatchObject({ estado: "en_curso", intentos: 1 });
+  });
+
+  // Checkpoint 2 del lote B (corrección aprobada por Edson): si la última lectura de «Capítulo
+  // guiado» no aprobó y, con el género nuevo, `intentos mod 3` cae justo en ese capítulo, se ofrece
+  // el siguiente. El género nombrado al fallar sigue la misma regla.
+  test("fallar Misterio y pasar a «Aventura»: no repite Misterio (ofrece Ciencia ficción, también tras recargar) y al fallarla nombra la que de verdad sigue", async ({
+    page,
+  }) => {
+    test.slow();
+    await prepararCapitulo(page, { cambios: { genero_preferido: "misterio" }, textoId: M });
+    await leerYResponder(page, M, 2);
+    await expect(tituloNoLlegaste(page)).toBeVisible();
+    await expect(main(page)).toContainText(necesitas("aventura"));
+    await expect.poll(async () => (await sesionesCapitulo(page)).length).toBe(1);
+    expect((await sesionesCapitulo(page))[0]).toMatchObject({ texto_id: M, comprension_pct: 40 });
+    expect(await filaCapitulo(page)).toMatchObject({ estado: "en_curso", intentos: 1 });
+
+    await botonVolverRuta(page).click();
+    await esperarRuta(page);
+    await abrirMeta(page, "hecha");
+    await radioGenero(page, "aventura").check();
+    await botonGuardarMeta(page).click();
+    await esperarRuta(page);
+    await esperarNodos(page, DEDO_HECHA);
+    // La trampa: con «Aventura» el orden es [aventura, misterio, ciencia ficción] y el índice 1
+    // daría Misterio, el capítulo recién fallado.
+    expect(ORDEN.aventura).toEqual(["aventura", "misterio", "ciencia_ficcion"]);
+    expect(capituloCon("aventura", 1)).toBe(M);
+    await abrirCapitulo(page, "actual", C);
+    await salirConfirmando(page);
+    // Tras recargar, la regla sale de lo guardado (la última sesión), no de la memoria de la pantalla.
+    await page.reload();
+    await esperarRuta(page);
+    await abrirCapitulo(page, "actual", C);
+    await congelarReloj(page);
+    expect(await filaCapitulo(page)).toMatchObject({ estado: "en_curso", intentos: 1 });
+
+    // Fallar Ciencia ficción: con intentos 2 tocaría otra vez Ciencia ficción (recién fallada), así
+    // que sigue Aventura; el mensaje y el intento siguiente coinciden.
+    await leerYResponder(page, C, 0);
+    await expect(tituloNoLlegaste(page)).toBeVisible();
+    await expect(main(page)).toContainText(necesitas("aventura"));
+    await expect(main(page)).toContainText(AYUDA);
+    await expect.poll(async () => (await sesionesCapitulo(page)).length).toBe(2);
+    expect((await sesionesCapitulo(page)).map((x) => x.texto_id)).toEqual([M, C]);
+    expect(await filaCapitulo(page)).toMatchObject({ estado: "en_curso", intentos: 2 });
+    await botonIntentar(page).click();
+    await esperarExplicacionCapitulo(page, A);
+  });
+
+  test("si la última lectura aprobó (practicar otra vez), cambiar el género no salta nada: se ofrece el mismo capítulo que toca por intentos", async ({
+    page,
+  }) => {
+    expect(capituloCon("aventura", 3)).toBe(A);
+    await prepararCapitulo(page, {
+      extra: [capituloHecho(3)],
+      estado: "hecha",
+      cambios: { genero_preferido: "aventura" },
+      textoId: A,
+    });
+    await leerYResponder(page, A, 5);
+    await expect(tituloCompletada(page)).toBeVisible();
+    await expect.poll(async () => (await filaCapitulo(page))?.intentos).toBe(4);
+    expect((await sesionesCapitulo(page)).map((x) => x.texto_id)).toEqual([A]);
+    await botonContinuar(page).click();
+    await esperarRuta(page);
+    await abrirMeta(page, "hecha");
+    await radioGenero(page, "misterio").check();
+    await botonGuardarMeta(page).click();
+    await esperarRuta(page);
+    // Con «Misterio» e intentos 4 toca Aventura, la recién aprobada: no se salta.
+    expect(capituloCon("misterio", 4)).toBe(A);
+    await abrirCapitulo(page, "hecha", A);
+    await page.reload();
+    await esperarRuta(page);
+    await abrirCapitulo(page, "hecha", A);
   });
 });
 

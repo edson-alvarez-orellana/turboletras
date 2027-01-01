@@ -146,4 +146,42 @@ describe("lectura del test en el modo temporal", () => {
     if (res.ok) expect(res.valor).toBeNull();
     else expect(res.error).toBe("perfil_inexistente");
   });
+  it("checkpoint 2 del lote B: obtenerUltimaLectura funciona en la memoria y cada memoria empieza vacía", async () => {
+    const r = await temporal();
+    const creado = await r.crearPerfil({ apodo: "Ana", avatar: "zorro" });
+    if (!creado.ok) throw new Error(creado.error);
+    const id = creado.valor.id;
+    expect(await r.obtenerUltimaLectura(id, "u1-l4")).toEqual({ ok: true, valor: null });
+    const capitulo = {
+      ...SESION,
+      texto_id: "cap1-misterio",
+      leccion_id: "u1-l4",
+      comprension_pct: 40,
+      modo: "manual" as const,
+      tamano_salto: 2,
+      con_guia: true,
+      es_test: false,
+    };
+    const viejo = await r.guardarLectura(
+      id,
+      { ...capitulo, creado_en: "2027-01-05T15:00:00.000Z" },
+      RESPUESTAS,
+      { id: "u1-l4", aprobada: false },
+    );
+    if (!viejo.ok) throw new Error(viejo.error);
+    // Guardada después, pero con fecha anterior: no es la más reciente.
+    await r.guardarLectura(
+      id,
+      { ...capitulo, texto_id: "cap1-aventura", creado_en: "2027-01-04T15:00:00.000Z" },
+      RESPUESTAS,
+      { id: "u1-l4", aprobada: false },
+    );
+    await r.guardarLectura(id, SESION, RESPUESTAS, "u0-l1");
+    expect(await r.obtenerUltimaLectura(id, "u1-l4")).toEqual({ ok: true, valor: viejo.valor });
+
+    const otra = await temporal();
+    const res = await otra.obtenerUltimaLectura(id, "u1-l4");
+    if (res.ok) expect(res.valor).toBeNull();
+    else expect(res.error).toBe("perfil_inexistente");
+  });
 });

@@ -80,6 +80,8 @@ export function LeccionLectura({ leccion }: { leccion: Leccion }) {
   /** Intentos guardados más los de esta visita: deciden el texto. null mientras se lee. */
   const [intentos, setIntentos] = useState<number | null>(null);
   const [completada, setCompletada] = useState(false);
+  /** El texto de la última lectura de esta lección si no aprobó: el intento siguiente no lo repite. */
+  const [fallado, setFallado] = useState<string | null>(null);
   const [fallosVisita, setFallosVisita] = useState(0);
   const [lectura, setLectura] = useState<LecturaGuiada | null>(null);
   const [final, setFinal] = useState<Final | null>(null);
@@ -97,9 +99,18 @@ export function LeccionLectura({ leccion }: { leccion: Leccion }) {
   useEffect(() => {
     if (!activo) return;
     let vigente = true;
-    void repositorio.obtenerProgreso(activo.id).then((r) => {
+    void Promise.all([
+      repositorio.obtenerProgreso(activo.id),
+      repositorio.obtenerUltimaLectura(activo.id, leccion.id),
+    ]).then(([r, u]) => {
       if (!vigente) return;
       const fila = r.ok ? r.valor.find((p) => p.leccion_id === leccion.id) : undefined;
+      const ultima = u.ok ? u.valor : null;
+      setFallado(
+        ultima && !aprobada({ comprensionPct: ultima.comprension_pct, fiable: ultima.fiable })
+          ? ultima.texto_id
+          : null,
+      );
       setIntentos(fila?.intentos ?? 0);
       setCompletada(fila?.estado === "completada");
     });
@@ -114,14 +125,18 @@ export function LeccionLectura({ leccion }: { leccion: Leccion }) {
   const enOrden = esCapitulo
     ? capitulosEnOrden(activo?.genero_preferido ?? "mezclar", lista).map((t) => t.id)
     : lista.map((t) => t.id);
+  // Si el orden cambió (otro género en «Mi meta») y toca justo el texto recién fallado, se salta.
+  const elegir = (n: number, saltar: string | null) => {
+    const id = textoDelIntento(enOrden, n);
+    return id === saltar && enOrden.length > 1 ? textoDelIntento(enOrden, n + 1) : id;
+  };
   const texto: TextoCurso | null =
-    intentos === null || enOrden.length === 0
-      ? null
-      : buscarTexto(textoDelIntento(enOrden, intentos));
+    intentos === null || enOrden.length === 0 ? null : buscarTexto(elegir(intentos, fallado));
+  // Al fallar, el intento siguiente salta este texto: se nombra el que de verdad saldrá.
   const siguiente =
-    intentos === null || enOrden.length === 0
+    intentos === null || enOrden.length === 0 || !texto
       ? null
-      : buscarTexto(textoDelIntento(enOrden, intentos + 1));
+      : buscarTexto(elegir(intentos + 1, texto.id));
   const otroTexto =
     esCapitulo && siguiente?.genero
       ? `Vamos con otra historia: ${NOMBRE_GENERO[siguiente.genero]}.`
@@ -193,6 +208,8 @@ export function LeccionLectura({ leccion }: { leccion: Leccion }) {
   };
 
   const intentarOtraVez = () => {
+    // Recién ahora cambia el texto: el resultado en pantalla sigue siendo el del intento leído.
+    setFallado(final && !final.aprobo && texto ? texto.id : null);
     setIntentos((n) => (n ?? 0) + 1);
     setLectura(null);
     setFinal(null);

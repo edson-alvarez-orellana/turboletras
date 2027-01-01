@@ -428,6 +428,18 @@ export function crearRepositorio(
         ),
       ),
 
+    obtenerUltimaLectura: (perfilId, leccionId) =>
+      ejecutar(async (db) => {
+        const sesiones = (await db.sesiones
+          .where("perfil_id")
+          .equals(perfilId)
+          .toArray()) as Sesion[];
+        const deLaLeccion = sesiones
+          .filter((x) => x.leccion_id === leccionId)
+          .sort((a, b) => String(b.creado_en).localeCompare(String(a.creado_en)));
+        return deLaLeccion[0] ?? null;
+      }),
+
     obtenerPuntoDePartida: (perfilId) =>
       ejecutar(async (db) => {
         const sesiones = (await db.sesiones
