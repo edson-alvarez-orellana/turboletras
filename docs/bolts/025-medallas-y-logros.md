@@ -34,22 +34,22 @@ Las **8 medallas** de [plan-tecnico.md](../plan-tecnico.md), sección 6.6, con l
 
 > Como estudiante, quiero ganar medallas por mis logros, para tener metas pequeñas que me motiven.
 
-- [ ] **Dado** la función pura `medallasGanadas(datos, curso)`, **cuando** recibe las lecturas, el progreso, la racha máxima y el punto de partida, **entonces** devuelve exactamente las medallas cuya condición se cumple según la tabla (cada una con su prueba de «justo en el límite» y «justo debajo»).
-- [ ] **Dado** una lectura **no fiable** o en **modo automático**, **cuando** se evalúan las medallas, **entonces** no cuenta para «Rápido y claro», «Comprensión perfecta» ni «Mejora del 20 %» (en automático el PPM no es una medición).
-- [ ] **Dado** un perfil **sin punto de partida**, **cuando** se evalúa «Mejora del 20 %», **entonces** no se gana (sin dividir por cero).
-- [ ] **Dado** que una actividad guardada gana una o más medallas, **cuando** termina la transacción, **entonces** quedan en `medallas_perfil` con `obtenida_en`, el `Premio` trae sus ids en `medallas_nuevas`, y una medalla ya ganada **nunca se repite ni se pierde**.
-- [ ] **Dado** un perfil con progreso de antes de este lote, **cuando** abro la ruta o Logros, **entonces** `revisarMedallas` le da **sin celebración** las que ya cumple por su historial (decisión 2).
-- [ ] **Dado** que guardar falla, **cuando** veo el resultado, **entonces** no se anuncia ninguna medalla.
+- [x] **Dado** la función pura `medallasGanadas(datos, curso)`, **cuando** recibe las lecturas, el progreso, la racha máxima y el punto de partida, **entonces** devuelve exactamente las medallas cuya condición se cumple según la tabla (cada una con su prueba de «justo en el límite» y «justo debajo»).
+- [x] **Dado** una lectura **no fiable** o en **modo automático**, **cuando** se evalúan las medallas, **entonces** no cuenta para «Rápido y claro», «Comprensión perfecta» ni «Mejora del 20 %» (en automático el PPM no es una medición).
+- [x] **Dado** un perfil **sin punto de partida**, **cuando** se evalúa «Mejora del 20 %», **entonces** no se gana (sin dividir por cero).
+- [x] **Dado** que una actividad guardada gana una o más medallas, **cuando** termina la transacción, **entonces** quedan en `medallas_perfil` con `obtenida_en`, el `Premio` trae sus ids en `medallas_nuevas`, y una medalla ya ganada **nunca se repite ni se pierde**.
+- [x] **Dado** un perfil con progreso de antes de este lote, **cuando** abro la ruta o Logros, **entonces** `revisarMedallas` le da **sin celebración** las que ya cumple por su historial (decisión 2).
+- [x] **Dado** que guardar falla, **cuando** veo el resultado, **entonces** no se anuncia ninguna medalla.
 
 ### Historia 2: la pestaña Logros
 
 > Como estudiante, quiero ver todas las medallas y cómo conseguir las que me faltan.
 
-- [ ] **Dado** que estoy en la ruta o en Perfil, **cuando** toco **Logros** (abajo o en el menú lateral), **entonces** veo «N de 8 medallas» y las 8, en el orden de la tabla; la pestaña activa queda marcada (`aria-current`).
-- [ ] **Dado** una medalla ganada, **cuando** la veo, **entonces** tiene su color, su nombre y «Ganada el D mmm» en fecha local; una no ganada está en gris con su condición y «Aún no», con contraste AA en los dos temas.
-- [ ] **Dado** un lector de pantalla, **cuando** recorre la lista, **entonces** cada medalla se lee como «Racha de 3 días, ganada el 2 de enero» o «Leí sin ayuda, aún no: termina una lectura sin el punto rojo»; los iconos son decorativos.
-- [ ] **Dado** 320 px, 390 px, tableta y escritorio, **cuando** abro Logros, **entonces** no hay scroll horizontal y las tarjetas no se desbordan.
-- [ ] **Dado** «Rápido y claro», **cuando** leo su condición, **entonces** la velocidad aparece junto con la comprensión (nunca sola).
+- [x] **Dado** que estoy en la ruta o en Perfil, **cuando** toco **Logros** (abajo o en el menú lateral), **entonces** veo «N de 8 medallas» y las 8, en el orden de la tabla; la pestaña activa queda marcada (`aria-current`).
+- [x] **Dado** una medalla ganada, **cuando** la veo, **entonces** tiene su color, su nombre y «Ganada el D mmm» en fecha local; una no ganada está en gris con su condición y «Aún no», con contraste AA en los dos temas.
+- [x] **Dado** un lector de pantalla, **cuando** recorre la lista, **entonces** cada medalla se lee como «Racha de 3 días, ganada el 2 de enero» o «Leí sin ayuda, aún no: termina una lectura sin el punto rojo»; los iconos son decorativos.
+- [x] **Dado** 320 px, 390 px, tableta y escritorio, **cuando** abro Logros, **entonces** no hay scroll horizontal y las tarjetas no se desbordan.
+- [x] **Dado** «Rápido y claro», **cuando** leo su condición, **entonces** la velocidad aparece junto con la comprensión (nunca sola).
 
 ## 4. Contratos de datos
 
@@ -114,7 +114,7 @@ Ninguna.
 
 ## Resultado *(se completa al cerrar)*
 
-- **Verificación rápida (`npm run check:rapido`):** en verde. Las E2E se corren al cerrar el lote.
+- **Verificación rápida (`npm run check:rapido`):** en verde. Al cerrar el lote, `npm run check` en verde (655 E2E y 2781 unitarias, 2027-01-01).
 - **Hallazgos del revisor:** un bloqueante, corregido: «Mejora del 20 %» tomaba como base el test más reciente de cualquier tipo; con el test final de la Unidad 8 habría usado una base equivocada para siempre (una medalla no se pierde). Ahora una sola función elige el punto de partida (el test inicial) para `obtenerPuntoDePartida` y para las medallas. Sugerencias aplicadas: el punto de partida debe ser fiable; el nombre, la condición y el estado de cada medalla quedan a la vista de los lectores de pantalla (algunos ignoran el `aria-label` de un elemento no interactivo; conviene probarlo con un lector real en el checkpoint 2); [plan-tecnico.md](../plan-tecnico.md), 6.6, aclara que las medallas del historial llevan la fecha del día en que se dan. Queda anotado: `revisarMedallas` relee las sesiones en cada visita a la ruta (sin impacto con pocos usuarios).
 - **Commit en la rama del lote:** *(hash)*
 - **Aprobación de Edson (lote):** *(fecha)*

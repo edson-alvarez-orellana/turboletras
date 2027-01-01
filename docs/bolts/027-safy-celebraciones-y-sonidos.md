@@ -28,23 +28,23 @@ Lo que hace que **«se vea como un juego»**: Safy, el zorro con lupa, se mueve 
 
 > Como estudiante, quiero que la app festeje conmigo, para que dé gusto volver.
 
-- [ ] **Dado** la función pura `celebracionDe(premio, resultado)`, **cuando** recibe lo ganado, **entonces** devuelve la celebración **más grande** que corresponde (unidad > medalla > meta > lección > ánimo), con la lista de avisos a mostrar en orden; sin premio (guardado fallido) devuelve ninguna.
-- [ ] **Dado** una lección completada, **cuando** veo el resultado, **entonces** Safy está en pose de festejo y la XP aparece; al no llegar, Safy en pose de **ánimo** y ningún rojo.
-- [ ] **Dado** una medalla, una meta o una unidad, **cuando** veo el resultado, **entonces** veo su celebración y su texto se anuncia una sola vez a los lectores de pantalla (`role="status"`), sin robar el foco del botón «Continuar».
-- [ ] **Dado** `prefers-reduced-motion: reduce`, **cuando** ocurre cualquier celebración, **entonces** no hay animaciones ni confeti (todo aparece quieto) y el contenido es el mismo.
-- [ ] **Dado** el lector, el test de lectura o las preguntas, **cuando** los uso, **entonces** no hay animaciones de Safy ni celebraciones en pantalla (el punto rojo sigue siendo lo único que se mueve).
-- [ ] **Dado** 320 px y los dos temas, **cuando** hay confeti o una medalla, **entonces** no aparece scroll horizontal, no tapa el botón «Continuar» y desaparece solo en 2 segundos o menos.
+- [x] **Dado** la función pura `celebracionDe(premio, resultado)`, **cuando** recibe lo ganado, **entonces** devuelve la celebración **más grande** que corresponde (unidad > medalla > meta > lección > ánimo), con la lista de avisos a mostrar en orden; sin premio (guardado fallido) devuelve ninguna.
+- [x] **Dado** una lección completada, **cuando** veo el resultado, **entonces** Safy está en pose de festejo y la XP aparece; al no llegar, Safy en pose de **ánimo** y ningún rojo.
+- [x] **Dado** una medalla, una meta o una unidad, **cuando** veo el resultado, **entonces** veo su celebración y su texto se anuncia una sola vez a los lectores de pantalla (`role="status"`), sin robar el foco del botón «Continuar».
+- [x] **Dado** `prefers-reduced-motion: reduce`, **cuando** ocurre cualquier celebración, **entonces** no hay animaciones ni confeti (todo aparece quieto) y el contenido es el mismo.
+- [x] **Dado** el lector, el test de lectura o las preguntas, **cuando** los uso, **entonces** no hay animaciones de Safy ni celebraciones en pantalla (el punto rojo sigue siendo lo único que se mueve).
+- [x] **Dado** 320 px y los dos temas, **cuando** hay confeti o una medalla, **entonces** no aparece scroll horizontal, no tapa el botón «Continuar» y desaparece solo en 2 segundos o menos.
 
 ### Historia 2: sonidos opcionales
 
 > Como estudiante, quiero poder encender sonidos, y que no molesten si no los quiero.
 
-- [ ] **Dado** un perfil nuevo o viejo, **cuando** no cambió nada, **entonces** los sonidos están **apagados** (`sonidos: false` por defecto al leer perfiles viejos; decisión 1).
-- [ ] **Dado** Ajustes, **cuando** enciendo **Sonidos**, **entonces** suena una muestra corta y desde ahí suenan al elegir una respuesta, completar una lección y ganar una medalla; al apagarlos, no suena nada más.
-- [ ] **Dado** que los sonidos están encendidos, **cuando** leo o hago un test, **entonces** no suena nada durante la lectura.
-- [ ] **Dado** un navegador sin Web Audio o con el audio bloqueado, **cuando** debería sonar, **entonces** no pasa nada y no hay errores.
-- [ ] **Dado** la guardia de privacidad y la CSP, **cuando** corre la app, **entonces** los sonidos se generan en el navegador: **no hay archivos de audio externos ni pedidos a otros sitios** y no hay violaciones de CSP.
-- [ ] **Dado** un respaldo, **cuando** lo exporto e importo, **entonces** el ajuste de sonidos viaja con el perfil; un respaldo sin ese campo se importa con los sonidos apagados.
+- [x] **Dado** un perfil nuevo o viejo, **cuando** no cambió nada, **entonces** los sonidos están **apagados** (`sonidos: false` por defecto al leer perfiles viejos; decisión 1).
+- [x] **Dado** Ajustes, **cuando** enciendo **Sonidos**, **entonces** suena una muestra corta y desde ahí suenan al elegir una respuesta, completar una lección y ganar una medalla; al apagarlos, no suena nada más.
+- [x] **Dado** que los sonidos están encendidos, **cuando** leo o hago un test, **entonces** no suena nada durante la lectura.
+- [x] **Dado** un navegador sin Web Audio o con el audio bloqueado, **cuando** debería sonar, **entonces** no pasa nada y no hay errores.
+- [x] **Dado** la guardia de privacidad y la CSP, **cuando** corre la app, **entonces** los sonidos se generan en el navegador: **no hay archivos de audio externos ni pedidos a otros sitios** y no hay violaciones de CSP.
+- [x] **Dado** un respaldo, **cuando** lo exporto e importo, **entonces** el ajuste de sonidos viaja con el perfil; un respaldo sin ese campo se importa con los sonidos apagados.
 
 ## 4. Contratos de datos
 
@@ -106,7 +106,7 @@ Ninguna. Las animaciones son CSS y los sonidos se generan con Web Audio, que vie
 
 ## Resultado *(se completa al cerrar)*
 
-- **Arnés:** `npm run check:rapido` en verde (2781 pruebas unitarias). Las E2E (`e2e/celebraciones-y-sonidos.spec.ts`) se corren al cerrar el lote.
+- **Arnés:** `npm run check` del lote en verde (655 E2E y 2781 unitarias, 2027-01-01); al terminar el Bolt, `npm run check:rapido` en verde (2781 pruebas unitarias). Las E2E (`e2e/celebraciones-y-sonidos.spec.ts`) se corren al cerrar el lote.
 - **Diferencias con el plan, para el checkpoint 2:**
   - **El «+N XP» aparece con un salto, no contando.** Una cifra que cuenta pone números intermedios en pantalla, y eso confunde a los lectores de pantalla y a las pruebas que leen la XP.
   - **El test inicial no celebra.** Muestra su franja de premio como antes. Las celebraciones están en las lecciones de lectura y en los juegos.

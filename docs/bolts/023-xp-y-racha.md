@@ -24,33 +24,33 @@ Los dos primeros números del juego: la **XP** (puntos de experiencia) y la **ra
 
 > Como estudiante, quiero ganar puntos cuando termino una lección, para sentir que avanzo.
 
-- [ ] **Dado** la función pura `xpDeActividad`, **cuando** recibe una lectura con mini test aprobada, **entonces** da **10 XP**, **+5** si la comprensión es de 80 % o más y **+5 más** si es 100 % (3/5 → 10, 4/5 → 15, 5/5 → 20).
-- [ ] **Dado** una lectura con mini test que **no** llegó a la nota mínima, **cuando** se calcula, **entonces** da **0 XP** (nunca un número negativo).
-- [ ] **Dado** una lección sin mini test (test de lectura, hábitos, «Mi meta», «Encuentra tu renglón», «Dedo y lápiz»), **cuando** se completa **la primera vez**, **entonces** da **10 XP**; al repetirla ya completada da **0 XP** (decisión 1).
-- [ ] **Dado** una lectura con mini test de una lección ya completada (práctica), **cuando** se aprueba, **entonces** vuelve a dar su XP (decisión 1).
-- [ ] **Dado** que guardo una lectura o completo una lección, **cuando** la transacción termina, **entonces** `xp_total` del perfil sube en lo ganado **en la misma transacción**; si algo falla no cambia nada (ni la lectura ni la XP).
+- [x] **Dado** la función pura `xpDeActividad`, **cuando** recibe una lectura con mini test aprobada, **entonces** da **10 XP**, **+5** si la comprensión es de 80 % o más y **+5 más** si es 100 % (3/5 → 10, 4/5 → 15, 5/5 → 20).
+- [x] **Dado** una lectura con mini test que **no** llegó a la nota mínima, **cuando** se calcula, **entonces** da **0 XP** (nunca un número negativo).
+- [x] **Dado** una lección sin mini test (test de lectura, hábitos, «Mi meta», «Encuentra tu renglón», «Dedo y lápiz»), **cuando** se completa **la primera vez**, **entonces** da **10 XP**; al repetirla ya completada da **0 XP** (decisión 1).
+- [x] **Dado** una lectura con mini test de una lección ya completada (práctica), **cuando** se aprueba, **entonces** vuelve a dar su XP (decisión 1).
+- [x] **Dado** que guardo una lectura o completo una lección, **cuando** la transacción termina, **entonces** `xp_total` del perfil sube en lo ganado **en la misma transacción**; si algo falla no cambia nada (ni la lectura ni la XP).
 
 ### Historia 2: la racha con día de gracia
 
 > Como estudiante, quiero ver cuántos días seguidos llevo leyendo y no perderlos por una sola falta, para mantener el hábito sin presión.
 
-- [ ] **Dado** la función pura `actualizarRacha(estado, hoy)`, **cuando** la última actividad fue **hoy**, **entonces** la racha no cambia; si fue **ayer**, sube en 1; si fue hace más de 2 días (o nunca), vuelve a **1**.
-- [ ] **Dado** que la última actividad fue **anteayer** (faltó un solo día) y la gracia de la **semana ISO del día faltado** no está usada, **cuando** se actualiza, **entonces** la racha sube en 1, `gracia_usada_semana` queda con esa semana y se informa `usoGracia: true`; si esa gracia ya estaba usada, vuelve a 1.
-- [ ] **Dado** cualquier racha, **cuando** se actualiza, **entonces** `racha_maxima` es siempre el mayor valor alcanzado.
-- [ ] **Dado** cambios de día, de semana, de mes y de año (31 dic → 1 ene, semana 52/53 → 1), **cuando** se calcula, **entonces** el resultado es correcto; los días son locales del dispositivo (`diaLocal`, como en el lote A).
-- [ ] **Dado** la función pura `rachaVisible(estado, hoy)`, **cuando** la racha ya no se puede salvar hoy, **entonces** devuelve 0; si todavía se salva leyendo hoy (ayer, o anteayer con gracia libre), devuelve la racha guardada.
-- [ ] **Dado** que guardo una lectura (aprobada o no) o completo una lección, **cuando** es la primera actividad del día, **entonces** la racha se actualiza en la misma transacción (decisión 2).
+- [x] **Dado** la función pura `actualizarRacha(estado, hoy)`, **cuando** la última actividad fue **hoy**, **entonces** la racha no cambia; si fue **ayer**, sube en 1; si fue hace más de 2 días (o nunca), vuelve a **1**.
+- [x] **Dado** que la última actividad fue **anteayer** (faltó un solo día) y la gracia de la **semana ISO del día faltado** no está usada, **cuando** se actualiza, **entonces** la racha sube en 1, `gracia_usada_semana` queda con esa semana y se informa `usoGracia: true`; si esa gracia ya estaba usada, vuelve a 1.
+- [x] **Dado** cualquier racha, **cuando** se actualiza, **entonces** `racha_maxima` es siempre el mayor valor alcanzado.
+- [x] **Dado** cambios de día, de semana, de mes y de año (31 dic → 1 ene, semana 52/53 → 1), **cuando** se calcula, **entonces** el resultado es correcto; los días son locales del dispositivo (`diaLocal`, como en el lote A).
+- [x] **Dado** la función pura `rachaVisible(estado, hoy)`, **cuando** la racha ya no se puede salvar hoy, **entonces** devuelve 0; si todavía se salva leyendo hoy (ayer, o anteayer con gracia libre), devuelve la racha guardada.
+- [x] **Dado** que guardo una lectura (aprobada o no) o completo una lección, **cuando** es la primera actividad del día, **entonces** la racha se actualiza en la misma transacción (decisión 2).
 
 ### Historia 3: verlo en la ruta y en los resultados
 
-- [ ] **Dado** que entro a la ruta, **cuando** la miro, **entonces** veo 🔥 racha visible y ⭐ XP total, con texto para lectores de pantalla («7 días de racha», «240 XP»), también a 320 px sin desbordes.
-- [ ] **Dado** que termino una lección o una lectura, **cuando** veo el resultado, **entonces** aparece lo ganado («+15 XP», o «No sumaste XP esta vez: la próxima sí» si no llegué) y la racha si subió; la velocidad sigue sin mostrarse sin la comprensión.
-- [ ] **Dado** que guardar falla, **cuando** veo el resultado, **entonces** no se anuncia XP ni racha (no se celebra lo que no quedó guardado).
-- [ ] **Dado** el modo temporal, **cuando** gano XP, **entonces** funciona igual en la memoria y no se escribe nada en el dispositivo.
+- [x] **Dado** que entro a la ruta, **cuando** la miro, **entonces** veo 🔥 racha visible y ⭐ XP total, con texto para lectores de pantalla («7 días de racha», «240 XP»), también a 320 px sin desbordes.
+- [x] **Dado** que termino una lección o una lectura, **cuando** veo el resultado, **entonces** aparece lo ganado («+15 XP», o «No sumaste XP esta vez: la próxima sí» si no llegué) y la racha si subió; la velocidad sigue sin mostrarse sin la comprensión.
+- [x] **Dado** que guardar falla, **cuando** veo el resultado, **entonces** no se anuncia XP ni racha (no se celebra lo que no quedó guardado).
+- [x] **Dado** el modo temporal, **cuando** gano XP, **entonces** funciona igual en la memoria y no se escribe nada en el dispositivo.
 
 ### Arreglo que entra aquí
 
-- [ ] **Dado** una lectura **no fiable**, **cuando** se guarda, **entonces** no cuenta para `mejor_comprension` (pendiente del revisor del lote B).
+- [x] **Dado** una lectura **no fiable**, **cuando** se guarda, **entonces** no cuenta para `mejor_comprension` (pendiente del revisor del lote B).
 
 ## 4. Contratos de datos
 
@@ -133,7 +133,7 @@ Casos borde: fechas en el cambio de año, perfil sin actividad previa (`null`), 
 
 ## Resultado *(se completa al cerrar)*
 
-- **Verificación rápida (`npm run check:rapido`):** en verde, 2414 pruebas unitarias. Las E2E se corren al cerrar el lote.
+- **Verificación rápida (`npm run check:rapido`):** en verde, 2414 pruebas unitarias. Al cerrar el lote, `npm run check` en verde (655 E2E y 2781 unitarias, 2027-01-01).
 - **Hallazgos del revisor:** un bloqueante, corregido: «Dedo y lápiz» y «Encuentra tu renglón» no mostraban lo ganado; ahora muestran la franja. Sugerencias aplicadas: una racha en 0 (perfil de antes del lote) empieza en 1 **sin gastar la gracia**; los contadores de la ruta empiezan vacíos y leen el perfil fresco (sin parpadeo del valor viejo); [plan-tecnico.md](../plan-tecnico.md), 6.5, al día; la columna derecha de escritorio queda fuera. Queda como interpretación del criterio: «Detective de hábitos» y «Mi meta» no tienen pantalla de resultado, así que lo ganado se ve en el contador ⭐ de la ruta.
 - **Commit en la rama del lote:** *(hash)*
 - **Aprobación de Edson (lote):** *(fecha)*

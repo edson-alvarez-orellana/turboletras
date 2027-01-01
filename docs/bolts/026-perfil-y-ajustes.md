@@ -24,22 +24,22 @@ La pestaña **Perfil** completa, como en la maqueta aprobada (Bolt 005): racha, 
 
 > Como estudiante, quiero ver cómo mejora mi lectura, para saber que el esfuerzo sirve.
 
-- [ ] **Dado** la función pura `puntosDeEvolucion(sesiones, n)`, **cuando** recibe las lecturas de un perfil, **entonces** devuelve las **últimas n (8)** **fiables y no automáticas**, en orden de fecha, cada una con fecha local, PPM efectiva redondeada y comprensión, marcando la del punto de partida.
-- [ ] **Dado** que abro Perfil, **cuando** tengo lecturas, **entonces** veo una barra por lectura con la altura proporcional a la PPM efectiva y su comprensión debajo; la velocidad **nunca** aparece sin la comprensión (no se muestra la PPM bruta).
-- [ ] **Dado** un lector de pantalla, **cuando** llega al gráfico, **entonces** lo anuncia («Gráfico de barras con tus últimas 8 lecturas… Los datos están en la tabla») y la tabla tiene encabezados de columna.
-- [ ] **Dado** un perfil sin lecturas fiables, **cuando** abro Perfil, **entonces** veo el mensaje amable, sin «NaN», ceros raros ni un gráfico vacío.
-- [ ] **Dado** Perfil, **cuando** lo miro, **entonces** la racha (visible, Bolt 023), la racha máxima, la XP y la meta de hoy coinciden con las de la ruta.
+- [x] **Dado** la función pura `puntosDeEvolucion(sesiones, n)`, **cuando** recibe las lecturas de un perfil, **entonces** devuelve las **últimas n (8)** **fiables y no automáticas**, en orden de fecha, cada una con fecha local, PPM efectiva redondeada y comprensión, marcando la del punto de partida.
+- [x] **Dado** que abro Perfil, **cuando** tengo lecturas, **entonces** veo una barra por lectura con la altura proporcional a la PPM efectiva y su comprensión debajo; la velocidad **nunca** aparece sin la comprensión (no se muestra la PPM bruta).
+- [x] **Dado** un lector de pantalla, **cuando** llega al gráfico, **entonces** lo anuncia («Gráfico de barras con tus últimas 8 lecturas… Los datos están en la tabla») y la tabla tiene encabezados de columna.
+- [x] **Dado** un perfil sin lecturas fiables, **cuando** abro Perfil, **entonces** veo el mensaje amable, sin «NaN», ceros raros ni un gráfico vacío.
+- [x] **Dado** Perfil, **cuando** lo miro, **entonces** la racha (visible, Bolt 023), la racha máxima, la XP y la meta de hoy coinciden con las de la ruta.
 
 ### Historia 2: ajustar la app a mi gusto
 
 > Como estudiante, quiero cambiar el tema, la letra y mi meta en un solo lugar.
 
-- [ ] **Dado** que estoy en Perfil, **cuando** toco **⚙ Ajustes**, **entonces** abro `/ajustes`; «← Perfil» vuelve; sin perfil activo, `/ajustes` lleva a la entrada.
-- [ ] **Dado** el tema, **cuando** elijo **Oscuro** o **Claro**, **entonces** toda la app cambia al instante y se mantiene al recargar y al cambiar de perfil a otro con su propio tema; **Automático** sigue al sistema (como hoy). El tema es de cada perfil.
-- [ ] **Dado** que cambio tamaño de letra, género o meta diaria en Ajustes, **cuando** abro «Mi meta» o una lección, **entonces** veo el mismo valor (Ajustes y «Mi meta» guardan los mismos campos).
-- [ ] **Dado** el recordatorio de respaldo, **cuando** lo apago, **entonces** el aviso de respaldo de la ruta deja de aparecer; al encenderlo vuelve según la regla de los 14 días.
-- [ ] **Dado** que un guardado falla, **cuando** toco un ajuste, **entonces** el control vuelve a su valor anterior y aparece «No se pudo guardar. Intenta de nuevo.».
-- [ ] **Dado** 320 px, tableta y escritorio en los dos temas, **cuando** abro Ajustes, **entonces** los grupos de botones no se desbordan, todos los controles miden 44 px o más y se usan con teclado.
+- [x] **Dado** que estoy en Perfil, **cuando** toco **⚙ Ajustes**, **entonces** abro `/ajustes`; «← Perfil» vuelve; sin perfil activo, `/ajustes` lleva a la entrada.
+- [x] **Dado** el tema, **cuando** elijo **Oscuro** o **Claro**, **entonces** toda la app cambia al instante y se mantiene al recargar y al cambiar de perfil a otro con su propio tema; **Automático** sigue al sistema (como hoy). El tema es de cada perfil.
+- [x] **Dado** que cambio tamaño de letra, género o meta diaria en Ajustes, **cuando** abro «Mi meta» o una lección, **entonces** veo el mismo valor (Ajustes y «Mi meta» guardan los mismos campos).
+- [x] **Dado** el recordatorio de respaldo, **cuando** lo apago, **entonces** el aviso de respaldo de la ruta deja de aparecer; al encenderlo vuelve según la regla de los 14 días.
+- [x] **Dado** que un guardado falla, **cuando** toco un ajuste, **entonces** el control vuelve a su valor anterior y aparece «No se pudo guardar. Intenta de nuevo.».
+- [x] **Dado** 320 px, tableta y escritorio en los dos temas, **cuando** abro Ajustes, **entonces** los grupos de botones no se desbordan, todos los controles miden 44 px o más y se usan con teclado.
 
 ## 4. Contratos de datos
 
@@ -101,7 +101,7 @@ Ninguna. El gráfico se dibuja con HTML y CSS, sin librería.
 
 ## Resultado *(se completa al cerrar)*
 
-- **Arnés:** `npm run check:rapido` en verde (2716 pruebas unitarias). Las E2E (`e2e/perfil-y-ajustes.spec.ts` y los ajustes a `borrar-perfil`, `ruta`, `perfiles-diseno` y `medallas-y-logros`) se corren al cerrar el lote.
+- **Arnés:** `npm run check` del lote en verde (655 E2E y 2781 unitarias, 2027-01-01); al terminar el Bolt, `npm run check:rapido` en verde (2716 pruebas unitarias). Las E2E (`e2e/perfil-y-ajustes.spec.ts` y los ajustes a `borrar-perfil`, `ruta`, `perfiles-diseno` y `medallas-y-logros`) se corren al cerrar el lote.
 - **Qué se hizo además del plan:**
   - **El aviso de respaldo de la ruta** no existía y el criterio 4 de la historia 2 lo supone. Se construyó con la regla de `plan-tecnico.md` 5.4, en la función pura `debeRecordarRespaldo` (`src/respaldo/recordatorio.ts`, con sus pruebas). «Más tarde» lo esconde hasta la próxima vez que se abre la app.
   - **«Borrar este perfil»** pasó de Perfil al final de Ajustes, como en la maqueta.
