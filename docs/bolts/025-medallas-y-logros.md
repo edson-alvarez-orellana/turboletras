@@ -3,9 +3,9 @@
 - **UT:** UT-5 (Progreso y gamificación)
 - **Fase:** 7 (Gamificación)
 - **Lote:** C, gamificación (rama `lote/C-gamificacion`), tercer Bolt de cinco
-- **Estado:** Terminado (en la rama del lote; se publica con el lote C). Plan aprobado en el checkpoint 1 (2027-01-01) con todas las recomendaciones
+- **Estado:** Cerrado (lote C publicado el 2027-01-01, PR #17)
 - **Fecha de plan:** 2027-01-01
-- **Cierre:** *(pendiente)*
+- **Cierre:** 2027-01-01
 
 ## 1. Qué se construye
 
@@ -116,6 +116,6 @@ Ninguna.
 
 - **Verificación rápida (`npm run check:rapido`):** en verde. Al cerrar el lote, `npm run check` en verde (655 E2E y 2781 unitarias, 2027-01-01).
 - **Hallazgos del revisor:** un bloqueante, corregido: «Mejora del 20 %» tomaba como base el test más reciente de cualquier tipo; con el test final de la Unidad 8 habría usado una base equivocada para siempre (una medalla no se pierde). Ahora una sola función elige el punto de partida (el test inicial) para `obtenerPuntoDePartida` y para las medallas. Sugerencias aplicadas: el punto de partida debe ser fiable; el nombre, la condición y el estado de cada medalla quedan a la vista de los lectores de pantalla (algunos ignoran el `aria-label` de un elemento no interactivo; conviene probarlo con un lector real en el checkpoint 2); [plan-tecnico.md](../plan-tecnico.md), 6.6, aclara que las medallas del historial llevan la fecha del día en que se dan. Queda anotado: `revisarMedallas` relee las sesiones en cada visita a la ruta (sin impacto con pocos usuarios).
-- **Commit en la rama del lote:** *(hash)*
+- **Commit en la rama del lote:** `edafd9c` en `lote/C-gamificacion` (fusionada con squash en `main`, PR #17)
 - **Aprobación de Edson (lote):** 2027-01-01 (checkpoint 2: «se siente como un juego»)
-- **PR del lote:** *(enlace)*
+- **PR del lote:** [#17](https://github.com/edson-alvarez-orellana/turboletras/pull/17)

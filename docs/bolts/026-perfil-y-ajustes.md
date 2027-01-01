@@ -3,9 +3,9 @@
 - **UT:** UT-5 (Progreso y gamificación)
 - **Fase:** 7 (Gamificación)
 - **Lote:** C, gamificación (rama `lote/C-gamificacion`), cuarto Bolt de cinco
-- **Estado:** Terminado (en la rama del lote; falta el checkpoint 2 del lote C)
+- **Estado:** Cerrado (lote C publicado el 2027-01-01, PR #17)
 - **Fecha de plan:** 2027-01-01
-- **Cierre:** *(pendiente)*
+- **Cierre:** 2027-01-01
 
 ## 1. Qué se construye
 
@@ -115,6 +115,6 @@ Ninguna. El gráfico se dibuja con HTML y CSS, sin librería.
   - Respaldo y Privacidad en tarjetas separadas;
   - el aviso solo cuenta las sesiones cuando nunca hubo respaldo.
 - **Queda anotado:** al recargar con el tema Oscuro (y el sistema en claro), la app se ve un instante en claro hasta que se abre el perfil.
-- **Commit en la rama del lote:** *(este commit)*
+- **Commit en la rama del lote:** `ad591eb` en `lote/C-gamificacion` (fusionada con squash en `main`, PR #17)
 - **Aprobación de Edson (lote):** 2027-01-01 (checkpoint 2: «se siente como un juego»)
-- **PR del lote:** *(pendiente)*
+- **PR del lote:** [#17](https://github.com/edson-alvarez-orellana/turboletras/pull/17)

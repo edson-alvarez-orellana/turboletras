@@ -3,9 +3,9 @@
 - **UT:** UT-5 (Progreso y gamificación)
 - **Fase:** 7 (Gamificación)
 - **Lote:** C, gamificación (rama `lote/C-gamificacion`), primer Bolt de cinco
-- **Estado:** Terminado (en la rama del lote; se publica con el lote C). Plan aprobado en el checkpoint 1 (2027-01-01) con todas las recomendaciones
+- **Estado:** Cerrado (lote C publicado el 2027-01-01, PR #17)
 - **Fecha de plan:** 2027-01-01
-- **Cierre:** *(pendiente)*
+- **Cierre:** 2027-01-01
 
 ## 1. Qué se construye
 
@@ -135,6 +135,6 @@ Casos borde: fechas en el cambio de año, perfil sin actividad previa (`null`), 
 
 - **Verificación rápida (`npm run check:rapido`):** en verde, 2414 pruebas unitarias. Al cerrar el lote, `npm run check` en verde (655 E2E y 2781 unitarias, 2027-01-01).
 - **Hallazgos del revisor:** un bloqueante, corregido: «Dedo y lápiz» y «Encuentra tu renglón» no mostraban lo ganado; ahora muestran la franja. Sugerencias aplicadas: una racha en 0 (perfil de antes del lote) empieza en 1 **sin gastar la gracia**; los contadores de la ruta empiezan vacíos y leen el perfil fresco (sin parpadeo del valor viejo); [plan-tecnico.md](../plan-tecnico.md), 6.5, al día; la columna derecha de escritorio queda fuera. Queda como interpretación del criterio: «Detective de hábitos» y «Mi meta» no tienen pantalla de resultado, así que lo ganado se ve en el contador ⭐ de la ruta.
-- **Commit en la rama del lote:** *(hash)*
+- **Commit en la rama del lote:** `a4da822` en `lote/C-gamificacion` (fusionada con squash en `main`, PR #17)
 - **Aprobación de Edson (lote):** 2027-01-01 (checkpoint 2: «se siente como un juego»)
-- **PR del lote:** *(enlace)*
+- **PR del lote:** [#17](https://github.com/edson-alvarez-orellana/turboletras/pull/17)

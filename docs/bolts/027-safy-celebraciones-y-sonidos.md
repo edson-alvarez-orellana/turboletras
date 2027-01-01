@@ -3,9 +3,9 @@
 - **UT:** UT-5 (Progreso y gamificación)
 - **Fase:** 7 (Gamificación)
 - **Lote:** C, gamificación (rama `lote/C-gamificacion`), quinto Bolt de cinco
-- **Estado:** Terminado (en la rama del lote; falta el checkpoint 2 del lote C)
+- **Estado:** Cerrado (lote C publicado el 2027-01-01, PR #17)
 - **Fecha de plan:** 2027-01-01
-- **Cierre:** *(pendiente)*
+- **Cierre:** 2027-01-01
 
 ## 1. Qué se construye
 
@@ -118,6 +118,6 @@ Ninguna. Las animaciones son CSS y los sonidos se generan con Web Audio, que vie
   - se quitó código repetido;
   - un comentario explica por qué no se reintenta el audio si el navegador lo bloquea.
 - **Queda anotado:** el anuncio se llena en cuanto aparece el resultado. Algunos lectores de pantalla podrían no leer una región viva recién insertada; hay que probarlo con NVDA o VoiceOver en la fase 9.
-- **Commit en la rama del lote:** *(este commit)*
+- **Commit en la rama del lote:** `885e99d` en `lote/C-gamificacion` (fusionada con squash en `main`, PR #17)
 - **Aprobación de Edson (lote):** 2027-01-01 (checkpoint 2: «se siente como un juego»)
-- **PR del lote:** *(pendiente)*
+- **PR del lote:** [#17](https://github.com/edson-alvarez-orellana/turboletras/pull/17)
