@@ -479,8 +479,11 @@ test.describe("diseño: tamaños, tema oscuro y privacidad", () => {
         expect(await contraste(l.first()), etiqueta).toBeGreaterThanOrEqual(4.5);
     });
 
-  test("Logros no pide nada a otro sitio ni da errores en la consola", async ({ page }) => {
-    const v = await vigilar(page, () => new URL(page.url()).origin);
+  test("Logros no pide nada a otro sitio ni da errores en la consola", async ({
+    page,
+    baseURL,
+  }) => {
+    const v = await vigilar(page, () => baseURL ?? "");
     await mateoConTres(page);
     await expect(listaMedallas(page).getByRole("listitem")).toHaveCount(8);
     expect(v.errores).toEqual([]);

@@ -42,10 +42,11 @@ export async function esperarCuadroBorrar(page: Page): Promise<Locator> {
 }
 
 /**
- * Toca «Borrar este perfil» y espera a que el cuadro esté listo. Bolt 026: en la pestaña Perfil el
- * botón pasó a Ajustes; si se llama desde /perfil, primero abre «⚙ Ajustes».
+ * Si está en /perfil, abre «⚙ Ajustes» (donde vive «Borrar este perfil» desde el Bolt 026). Sirve
+ * para llegar a Ajustes ANTES de romper la base: al navegar con la base rota, la app muestra
+ * (con razón) «No pudimos abrir tus datos».
  */
-export async function abrirCuadroBorrar(page: Page): Promise<Locator> {
+export async function irAAjustesSiEstaEnPerfil(page: Page) {
   if (/\/perfil$/.test(new URL(page.url()).pathname)) {
     const ajustes = page
       .getByRole("main")
@@ -54,6 +55,14 @@ export async function abrirCuadroBorrar(page: Page): Promise<Locator> {
     await ajustes.click();
     await expect(page).toHaveURL(/\/ajustes$/);
   }
+}
+
+/**
+ * Toca «Borrar este perfil» y espera a que el cuadro esté listo. Bolt 026: en la pestaña Perfil el
+ * botón pasó a Ajustes; si se llama desde /perfil, primero abre «⚙ Ajustes».
+ */
+export async function abrirCuadroBorrar(page: Page): Promise<Locator> {
+  await irAAjustesSiEstaEnPerfil(page);
   await accion(page, "Borrar este perfil").click();
   return esperarCuadroBorrar(page);
 }

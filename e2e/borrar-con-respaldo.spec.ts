@@ -5,6 +5,7 @@ import {
   abrirCuadroBorrar,
   accion,
   cuadroBorrar,
+  irAAjustesSiEstaEnPerfil,
   leerBase,
   romperBase,
   sembrarPerfiles,
@@ -71,6 +72,9 @@ test.describe("oferta de respaldo en el cuadro de borrar", () => {
     await simularCompartir(page, "sin");
     await sembrarPerfiles(page, [{ apodo: "Ana" }]);
     await entrarComo(page, "Ana");
+    // Se llega a Ajustes antes de romper la base: al navegar con la base rota la app (con razón)
+    // pasa a «No pudimos abrir tus datos».
+    await irAAjustesSiEstaEnPerfil(page);
     await romperBase(page);
     await abrirCuadroBorrar(page);
     await expect(oferta(page)).toBeVisible();

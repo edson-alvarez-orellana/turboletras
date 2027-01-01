@@ -35,7 +35,7 @@ export function Evolucion({ puntos }: { puntos: PuntoEvolucion[] }) {
                 // El alto es proporcional a la PPM efectiva (CSS: --r × alto máximo).
                 style={{ "--r": p.ppm_efectiva / maximo } as CSSProperties}
               />
-            </div>
+            </div>{" "}
             <span className={estilos.pct}>{p.comprension_pct} %</span>
             {p.es_punto_de_partida && (
               <span className={estilos.partida} aria-hidden="true" title="Punto de partida">

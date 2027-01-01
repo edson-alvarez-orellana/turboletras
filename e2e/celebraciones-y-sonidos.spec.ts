@@ -368,7 +368,8 @@ test.describe("Historia 1: con «reducir movimiento»", () => {
     await verCelebracion(page, "medalla");
     await expect(safy(page).first()).toHaveAttribute("data-pose", "celebrando");
     await expect(medallaNueva(page)).toHaveCount(2);
-    await expect(premio(page)).toContainText("+15 XP");
+    // 5 de 5: 10 XP base + 5 por aprobar + 5 por el 100 % de comprensión.
+    await expect(premio(page)).toContainText("+20 XP");
     await expect(premio(page)).toContainText("🏅 Nueva medalla: Comprensión perfecta");
     expect(await animacionesCorriendo(page)).toEqual([]);
     await expect.poll(() => vecesAnunciado(page, NUEVA_PERFECTA)).toBe(1);
@@ -523,9 +524,10 @@ test.describe("Historia 2: encender y apagar los sonidos", () => {
 
   test("encender: suena la muestra y se guarda; suenan las respuestas y el final, nunca al leer; apagar: silencio. Sin pedidos externos ni archivos de audio", async ({
     page,
+    baseURL,
   }) => {
     await espiarAudio(page);
-    const v = await vigilar(page, () => new URL(page.url()).origin);
+    const v = await vigilar(page, () => baseURL ?? "");
     const medios: string[] = [];
     page.on("request", (r) => {
       if (
@@ -544,6 +546,9 @@ test.describe("Historia 2: encender y apagar los sonidos", () => {
     await expect.poll(() => cuantosSonidos(page), { message: "la muestra" }).toBeGreaterThan(0);
     await expect.poll(async () => (await perfilGuardado(page)).sonidos).toBe(true);
     await page.reload();
+    // El perfil activo vive solo en memoria (D-32): al recargar se entra de nuevo por la ruta.
+    await esperarRuta(page);
+    await irAAjustesDesdeLaRuta(page);
     await expect(interruptorSonidos(page)).toBeChecked();
 
     // Una lección con los sonidos encendidos.
@@ -631,9 +636,9 @@ test.describe("Historia 2: sin Web Audio o con el audio bloqueado no pasa nada",
     ["falla-al-sonar", "resume() rechazado y start() que falla"],
   ];
   for (const [modo, caso] of MODOS)
-    test(`${caso}: Ajustes y una lección funcionan, sin errores`, async ({ page }) => {
+    test(`${caso}: Ajustes y una lección funcionan, sin errores`, async ({ page, baseURL }) => {
       await espiarAudio(page, modo);
-      const v = await vigilar(page, () => new URL(page.url()).origin);
+      const v = await vigilar(page, () => baseURL ?? "");
       await mateoHoy(page, { sonidos: true });
       await irAAjustesDesdeLaRuta(page);
       await expect(interruptorSonidos(page)).toBeChecked();

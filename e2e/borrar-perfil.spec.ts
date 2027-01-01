@@ -13,6 +13,7 @@ import {
   bienvenida,
   crearConLaInterfaz,
   cuadroBorrar,
+  irAAjustesSiEstaEnPerfil,
   leerBase,
   quienEres,
   romperBase,
@@ -325,6 +326,9 @@ test.describe("bordes del borrado", () => {
     });
     await sembrarPerfiles(page, [{ apodo: "Ana", conDatos: true }]);
     await entrarComo(page, "Ana");
+    // Se llega a Ajustes antes de romper la base: al navegar con la base rota la app (con razón)
+    // pasa a «No pudimos abrir tus datos».
+    await irAAjustesSiEstaEnPerfil(page);
     await romperBase(page);
     await borrarConfirmando(page, "Ana");
 

@@ -561,8 +561,14 @@ test.describe("Arreglo del revisor del Bolt 024: «Encuentra tu renglón» guard
     const fin = await page.evaluate(() => Date.now());
     await verResultadoRenglon(page, JUGADAS);
 
-    await expect.poll(async () => (await resultadosJuego(page)).length).toBe(1);
-    const duracion = Number((await resultadosJuego(page))[0]?.duracion_ms);
+    // sembrarMinutos ya dejó su propia fila («sembrado-…»): aquí solo cuenta la del juego nuevo.
+    const nuevas = async () =>
+      (await resultadosJuego(page)).filter((f) => !String(f.id).startsWith("sembrado-"));
+    await expect.poll(async () => (await resultadosJuego(page)).length).toBe(2);
+    const [nueva, ...demas] = await nuevas();
+    expect(demas, "una sola fila nueva").toEqual([]);
+    expect(nueva?.juego).toBe("encuentra_renglon");
+    const duracion = Number(nueva?.duracion_ms);
     const activo = fin - inicio - PAUSA;
     expect(duracion, "no incluye la pausa").toBeLessThan(PAUSA);
     expect(Math.abs(duracion - activo), "es el tiempo del juego activo").toBeLessThanOrEqual(1_500);
