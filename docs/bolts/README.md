@@ -18,7 +18,7 @@ Desde el Bolt 017 se trabaja **por lotes** (D-42, [../ai-dlc.md](../ai-dlc.md), 
 |---|---|---|---|---|
 | A | 6, Unidad 0 (punto de partida) | [017](017-ruta-y-progreso.md), [018](018-test-de-lectura.md), [019](019-habitos-y-meta.md) | `lote/A-unidad-0` | Cerrado y publicado (2026-12-31, PR #13) |
 | B | 6, Unidad 1 (guía visual) | [020](020-luciernaga-y-nota-minima.md), [021](021-renglon-y-papel.md), [022](022-capitulo-guiado.md) | `lote/B-unidad-1` | Cerrado y publicado (2027-01-01, PR #15) |
-| C | 7 (gamificación) | por planificar | | |
+| C | 7, gamificación | [023](023-xp-y-racha.md), [024](024-meta-diaria-y-juegos.md), [025](025-medallas-y-logros.md), [026](026-perfil-y-ajustes.md), [027](027-safy-celebraciones-y-sonidos.md) | `lote/C-gamificacion` | Checkpoint 1 (planes por aprobar) |
 | D | 8 (unidades 2 y 3) | por planificar | | |
 | E | 9 (pulido y piloto) | por planificar | | |
 
@@ -52,3 +52,8 @@ Desde el Bolt 017 se trabaja **por lotes** (D-42, [../ai-dlc.md](../ai-dlc.md), 
 | [020](020-luciernaga-y-nota-minima.md) | Lote B: Luciérnaga (J-1.1), la nota mínima (P-08) y un solo lector para test, prueba y lecciones (fase 6) | UT-4 | 3 | Cerrado (2027-01-01) |
 | [021](021-renglon-y-papel.md) | Lote B: Encuentra tu renglón (J-1.2) y Dedo y lápiz (J-1.3) (fase 6) | UT-4 | 2 | Cerrado (2027-01-01) |
 | [022](022-capitulo-guiado.md) | Lote B: Capítulo guiado (J-1.4), capítulos 1 de los tres géneros y cierre de la Unidad 1 (fase 6) | UT-4 | 2 | Cerrado (2027-01-01) |
+| [023](023-xp-y-racha.md) | Lote C: XP y racha con día de gracia (fase 7) | UT-5 | 3 | Planificado |
+| [024](024-meta-diaria-y-juegos.md) | Lote C: meta diaria y resultados de los juegos (esquema v2) (fase 7) | UT-5 | 3 | Planificado |
+| [025](025-medallas-y-logros.md) | Lote C: las 8 medallas y la pestaña Logros (fase 7) | UT-5 | 2 | Planificado |
+| [026](026-perfil-y-ajustes.md) | Lote C: perfil con evolución y Ajustes (fase 7) | UT-5 | 2 | Planificado |
+| [027](027-safy-celebraciones-y-sonidos.md) | Lote C: Safy animada, celebraciones y sonidos opcionales (fase 7) | UT-5 | 2 | Planificado |
