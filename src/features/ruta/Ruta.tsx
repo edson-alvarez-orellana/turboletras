@@ -8,7 +8,9 @@ import { Pantalla } from "../../diseno/Pantalla";
 import { Safy } from "../../diseno/Safy";
 import { Nota } from "../../diseno/Tarjeta";
 import { useFocoEnTitulo } from "../../diseno/useFocoEnTitulo";
+import { Contadores } from "./Contadores";
 import { ConNavegacion } from "./Navegacion";
+import { RecordatorioRespaldo } from "./RecordatorioRespaldo";
 import estilos from "./Ruta.module.css";
 
 const AVISO_BLOQUEADA = "Termina la lección anterior para abrir esta";
@@ -36,6 +38,8 @@ export function Ruta() {
   useEffect(() => {
     if (!activo) return;
     let vigente = true;
+    // Da, sin celebrar, las medallas que el historial ya cumple (Bolt 025, decisión 2).
+    void repositorio.revisarMedallas(activo.id);
     void repositorio.obtenerProgreso(activo.id).then((r) => {
       if (!vigente) return;
       if (r.ok) setProgreso(r.valor);
@@ -58,6 +62,8 @@ export function Ruta() {
   return (
     <ConNavegacion>
       <Pantalla>
+        <Contadores />
+        <RecordatorioRespaldo />
         <h2 ref={titulo} tabIndex={-1} className={estilos.unidad}>
           Unidad {primera?.numero}: {primera?.titulo}
         </h2>

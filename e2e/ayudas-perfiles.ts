@@ -41,8 +41,28 @@ export async function esperarCuadroBorrar(page: Page): Promise<Locator> {
   return d;
 }
 
-/** Toca «Borrar este perfil» y espera a que el cuadro esté listo. */
+/**
+ * Si está en /perfil, abre «⚙ Ajustes» (donde vive «Borrar este perfil» desde el Bolt 026). Sirve
+ * para llegar a Ajustes ANTES de romper la base: al navegar con la base rota, la app muestra
+ * (con razón) «No pudimos abrir tus datos».
+ */
+export async function irAAjustesSiEstaEnPerfil(page: Page) {
+  if (/\/perfil$/.test(new URL(page.url()).pathname)) {
+    const ajustes = page
+      .getByRole("main")
+      .getByRole("link", { name: /^(⚙\s*)?Ajustes$/ })
+      .or(page.getByRole("main").getByRole("button", { name: /^(⚙\s*)?Ajustes$/ }));
+    await ajustes.click();
+    await expect(page).toHaveURL(/\/ajustes$/);
+  }
+}
+
+/**
+ * Toca «Borrar este perfil» y espera a que el cuadro esté listo. Bolt 026: en la pestaña Perfil el
+ * botón pasó a Ajustes; si se llama desde /perfil, primero abre «⚙ Ajustes».
+ */
 export async function abrirCuadroBorrar(page: Page): Promise<Locator> {
+  await irAAjustesSiEstaEnPerfil(page);
   await accion(page, "Borrar este perfil").click();
   return esperarCuadroBorrar(page);
 }
@@ -112,7 +132,9 @@ export async function sembrarPerfiles(page: Page, perfiles: PerfilSembrado[]) {
         tx.objectStore("sesiones").add({ id: `${id}-s2`, perfil_id: id });
         tx.objectStore("respuestas").add({ id: `${id}-r1`, sesion_id: `${id}-s1` });
         tx.objectStore("respuestas").add({ id: `${id}-r2`, sesion_id: `${id}-s2` });
-        tx.objectStore("medallas_perfil").add({ perfil_id: id, medalla_id: "m1" });
+        // Bolt 025: la medalla sembrada es la que ya da este historial (tiene sesiones), así
+        // `revisarMedallas` no agrega ninguna al abrir la ruta y los conteos no cambian.
+        tx.objectStore("medallas_perfil").add({ perfil_id: id, medalla_id: "primera-lectura" });
       }
     });
     await new Promise<void>((ok, mal) => {

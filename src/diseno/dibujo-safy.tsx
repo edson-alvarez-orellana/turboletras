@@ -1,6 +1,6 @@
 import type { ReactElement } from "react";
 
-export type PoseSafy = "saludo" | "pensando" | "celebrando";
+export type PoseSafy = "saludo" | "pensando" | "celebrando" | "animo";
 
 // Dibujos de Safy tomados de la maqueta aprobada (docs/diseno/maqueta). Son decorativos.
 const DIBUJOS: Record<PoseSafy, ReactElement> = {
@@ -12,10 +12,12 @@ const DIBUJOS: Record<PoseSafy, ReactElement> = {
       <polygon points="145,62 142,34 118,54" fill="#FDBA74" />
       <path d="M28 92 Q100 26 172 92 Q180 150 100 180 Q20 150 28 92Z" fill="#F97316" />
       <path d="M44 116 Q100 98 156 116 Q152 162 100 180 Q48 162 44 116Z" fill="#FFF7ED" />
-      <circle cx="78" cy="108" r="9" fill="#1F2937" />
-      <circle cx="122" cy="108" r="9" fill="#1F2937" />
-      <circle cx="81" cy="105" r="3" fill="#fff" />
-      <circle cx="125" cy="105" r="3" fill="#fff" />
+      <g data-ojos="">
+        <circle cx="78" cy="108" r="9" fill="#1F2937" />
+        <circle cx="122" cy="108" r="9" fill="#1F2937" />
+        <circle cx="81" cy="105" r="3" fill="#fff" />
+        <circle cx="125" cy="105" r="3" fill="#fff" />
+      </g>
       <ellipse cx="100" cy="146" rx="10" ry="7.5" fill="#1F2937" />
       <path
         d="M86 164 Q100 176 114 164"
@@ -134,6 +136,59 @@ const DIBUJOS: Record<PoseSafy, ReactElement> = {
       <circle cx="170" cy="10" r="4" fill="#A78BFA" />
       <circle cx="12" cy="90" r="4" fill="#F43F5E" />
       <circle cx="208" cy="80" r="4" fill="#FACC15" />
+    </>
+  ),
+  // Ánimo (Bolt 027): sonríe y levanta la pata con el pulgar arriba. Nunca triste.
+  animo: (
+    <>
+      <polygon points="38,86 52,14 96,52" fill="#F97316" />
+      <polygon points="162,86 148,14 104,52" fill="#F97316" />
+      <polygon points="55,62 58,34 82,54" fill="#FDBA74" />
+      <polygon points="145,62 142,34 118,54" fill="#FDBA74" />
+      <path d="M28 92 Q100 26 172 92 Q180 150 100 180 Q20 150 28 92Z" fill="#F97316" />
+      <path d="M44 116 Q100 98 156 116 Q152 162 100 180 Q48 162 44 116Z" fill="#FFF7ED" />
+      <g data-ojos="">
+        <circle cx="78" cy="108" r="9" fill="#1F2937" />
+        <circle cx="122" cy="108" r="9" fill="#1F2937" />
+        <circle cx="81" cy="105" r="3" fill="#fff" />
+        <circle cx="125" cy="105" r="3" fill="#fff" />
+      </g>
+      <path
+        d="M66 90 Q78 84 90 90"
+        fill="none"
+        stroke="#7C2D12"
+        strokeWidth="4"
+        strokeLinecap="round"
+      />
+      <path
+        d="M110 90 Q122 84 134 90"
+        fill="none"
+        stroke="#7C2D12"
+        strokeWidth="4"
+        strokeLinecap="round"
+      />
+      <ellipse cx="100" cy="146" rx="10" ry="7.5" fill="#1F2937" />
+      <path
+        d="M86 162 Q100 172 114 162"
+        fill="none"
+        stroke="#1F2937"
+        strokeWidth="5"
+        strokeLinecap="round"
+      />
+      <ellipse cx="184" cy="132" rx="18" ry="16" fill="#F97316" stroke="#1F2937" strokeWidth="4" />
+      <rect
+        x="178"
+        y="98"
+        width="12"
+        height="26"
+        rx="6"
+        fill="#F97316"
+        stroke="#1F2937"
+        strokeWidth="4"
+      />
+      <g fill="#FACC15">
+        <path d="M24 44 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3z" />
+      </g>
     </>
   ),
 };

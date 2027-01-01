@@ -726,7 +726,7 @@ test.describe("Dedo y lápiz: la explicación", () => {
 });
 
 test.describe("Dedo y lápiz: la cuenta de 2 minutos", () => {
-  test("barra y «Quedan m:ss» (redondeado hacia arriba); «Pausa» y la pestaña oculta la detienen; al llegar a 0 vibra y pregunta; 34 líneas; completa u1-l3 sin guardar las líneas", async ({
+  test("barra y «Quedan m:ss» (redondeado hacia arriba); «Pausa» y la pestaña oculta la detienen; al llegar a 0 vibra y pregunta; 34 líneas; completa u1-l3 sin guardar las líneas en la lección (Bolt 024: van en resultados_juego)", async ({
     page,
   }) => {
     await anotarVibraciones(page);
@@ -780,7 +780,8 @@ test.describe("Dedo y lápiz: la cuenta de 2 minutos", () => {
     await expect(main(page)).toContainText(MISMA_IDEA);
     await expect(alertaAvance(page)).toHaveCount(0);
     await sinVelocidad(page, "resultado");
-    // Se completa al mostrarse, con comprensión null y sin campos nuevos (las líneas no se guardan).
+    // Se completa al mostrarse, con comprensión null y sin campos nuevos (las líneas no van en la
+    // lección; el Bolt 024 las guarda como puntaje en resultados_juego: e2e/meta-diaria.spec.ts).
     await expect.poll(() => filaDe(page, ID_DEDO)).toBeTruthy();
     const fila = await filaDe(page, ID_DEDO);
     expect(fila).toMatchObject({

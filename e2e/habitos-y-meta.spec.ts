@@ -290,13 +290,25 @@ test.describe("Historia 1: el resultado y lo que se guarda", () => {
       intentos: 1,
     });
     expect(typeof filaDe(despues.progreso, "u0-l2")?.completada_en).toBe("string");
-    // El resultado no se guarda (decisión 1): ni campos nuevos en el perfil ni sesiones.
+    // El resultado no se guarda (decisión 1): ni campos nuevos en el perfil ni sesiones. Solo
+    // cambian los premios: la actividad del día, la XP y la racha (Bolt 023) y, si la hubiera, la
+    // meta del día (Bolt 024; con duración 0 no se cumple).
     const pa = antes.perfiles[0] as Fila;
     const pd = despues.perfiles[0] as Fila;
-    expect(Object.keys(pd).sort()).toEqual(Object.keys(pa).sort());
-    const { ultima_actividad: _a, ...restoAntes } = pa;
-    const { ultima_actividad: _d, ...restoDespues } = pd;
-    expect(restoDespues).toEqual(restoAntes);
+    const DE_PREMIOS = [
+      "ultima_actividad",
+      "xp_total",
+      "racha_actual",
+      "racha_maxima",
+      "gracia_usada_semana",
+      "meta_cumplida_dia",
+    ];
+    const sinPremios = (p: Fila) =>
+      Object.fromEntries(Object.entries(p).filter(([k]) => !DE_PREMIOS.includes(k)));
+    expect(Object.keys(sinPremios(pd)).sort()).toEqual(Object.keys(sinPremios(pa)).sort());
+    expect(sinPremios(pd)).toEqual(sinPremios(pa));
+    expect(pd.xp_total).toBe((pa.xp_total as number) + 10);
+    expect(pd.meta_cumplida_dia ?? null).toBeNull();
     expect(despues.sesiones).toEqual([]);
     expect(despues.respuestas).toEqual([]);
   });
@@ -551,6 +563,10 @@ test.describe("Historia 2: «Mi meta»", () => {
       tamano_letra: "grande",
       // completarLeccion puede anotar la actividad del día.
       ultima_actividad: d.perfiles[0]?.ultima_actividad,
+      // Bolt 023: completar «Mi meta» por primera vez suma 10 XP y cuenta para la racha.
+      xp_total: (antes.xp_total as number) + 10,
+      racha_actual: 1,
+      racha_maxima: 1,
     });
     expect(filaDe(d.progreso, "u0-l3")).toMatchObject({
       perfil_id: id,

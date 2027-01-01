@@ -1,0 +1,43 @@
+.medallas {
+  list-style: none;
+  margin: 12px 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.medalla {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 12px 8px;
+  border: 2px solid var(--border);
+  border-radius: 16px;
+  background: var(--card);
+  color: var(--text);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.medalla small {
+  color: var(--muted);
+  font-size: 13px;
+}
+.icono {
+  font-size: 34px;
+  line-height: 1.1;
+}
+.estado {
+  font-weight: 800;
+  font-size: 13px;
+}
+/* Sin ganar: el icono en gris; el texto conserva su contraste. */
+.no .icono {
+  filter: grayscale(1);
+  opacity: 0.55;
+}
+.no {
+  background: var(--bg);
+  border-style: dashed;
+}

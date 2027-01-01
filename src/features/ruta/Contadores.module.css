@@ -1,0 +1,26 @@
+.contadores {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin: 0 0 12px;
+}
+.contador {
+  flex: 1 1 0;
+  max-width: 160px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 8px 6px;
+  border: 2px solid var(--border);
+  border-radius: 16px;
+  background: var(--card);
+  color: var(--text);
+  font-size: 22px;
+  font-weight: 900;
+}
+.contador small {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--muted);
+}

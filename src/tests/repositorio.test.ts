@@ -61,6 +61,7 @@ describe("crearPerfil: valores iniciales", () => {
       tema: "auto",
       ultimo_respaldo: null,
       recordatorio_respaldo: true,
+      meta_cumplida_dia: null, // Bolt 024
     });
     expect(p.id).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i);
     expect(p.creado_en).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$/);

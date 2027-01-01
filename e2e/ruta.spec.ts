@@ -6,8 +6,9 @@
 //   pantallas; la pantalla «En preparación» también lleva el foco a su título.
 // - Un nodo bloqueado sigue siendo tocable y enfocable (no `disabled`): tocarlo o pulsar Enter
 //   muestra el aviso amable y no navega.
-// - La barra «Principal» solo tiene «Ruta» y «Perfil» (Logros llega en el lote C); en la ruta no se
-//   ven XP, racha, meta del día ni Logros.
+// - La barra «Principal» tenía solo «Ruta» y «Perfil». Bolt 023: en la ruta se ven 🔥 racha y ⭐ XP
+//   (e2e/xp-y-racha.spec.ts). Bolt 024: también 🎯 la meta de hoy (e2e/meta-diaria.spec.ts).
+//   Bolt 025: la barra pasa a «Ruta · Logros · Perfil» (e2e/medallas-y-logros.spec.ts).
 // - En móvil (390 px o menos) la barra va abajo y no tapa contenido; a 1280 px va a la izquierda.
 // - Sin una lección real que completar en este Bolt, el progreso se siembra en IndexedDB (como lo
 //   guardarán los Bolts 018 y 019). En el modo temporal no hay cómo sembrar la memoria: el avance
@@ -235,11 +236,26 @@ test.describe("Historia 1: ver mi ruta", () => {
     expect(v.ajenas).toEqual([]);
   });
 
-  test("no muestra XP, racha, meta del día ni Logros (llegan en el lote C)", async ({ page }) => {
+  test("muestra 🔥, ⭐ (Bolt 023), 🎯 la meta de hoy (Bolt 024) y la barra Ruta · Logros · Perfil (Bolt 025)", async ({
+    page,
+  }) => {
     await anaConProgreso(page);
     await esperarNodos(page, SIN_PROGRESO);
-    await expect(page.getByText(/\bXP\b|racha|meta del día|Logros/i)).toHaveCount(0);
-    await expect(navPrincipal(page).getByRole("link")).toHaveCount(2);
+    await expect(
+      page.getByRole("img", { name: /^\d+ días? de racha$/ }).filter({ visible: true }),
+    ).not.toHaveCount(0);
+    await expect(
+      page.getByRole("img", { name: /^\d+ XP$/ }).filter({ visible: true }),
+    ).not.toHaveCount(0);
+    // Bolt 024: la meta de hoy (e2e/meta-diaria.spec.ts).
+    await expect(
+      page
+        .getByRole("img", { name: /^\d+ de \d+ minutos de tu meta de hoy$/ })
+        .filter({ visible: true }),
+    ).not.toHaveCount(0);
+    // Bolt 025: tres pestañas, en este orden (e2e/medallas-y-logros.spec.ts).
+    await expect(navPrincipal(page).getByRole("link")).toHaveCount(3);
+    await expect(navPrincipal(page).getByRole("link")).toHaveText([/Ruta/, /Logros/, /Perfil/]);
     await expect(enlaceRuta(page)).toBeVisible();
     await expect(enlacePerfil(page)).toBeVisible();
   });
@@ -339,7 +355,8 @@ test.describe("Historia 1: ver mi ruta", () => {
     await esperarMeta(page);
   });
 
-  test("Perfil tiene apodo, avatar, «Probar el lector», «Cambiar de perfil», «Guardar un respaldo» y «Borrar perfil»; Ruta vuelve", async ({
+  // Bolt 026: «Borrar este perfil» pasó a Ajustes; Perfil tiene «⚙ Ajustes».
+  test("Perfil tiene apodo, avatar, «Probar el lector», «Cambiar de perfil», «Guardar un respaldo» y «Ajustes» (con «Borrar perfil»); Ruta vuelve", async ({
     page,
   }) => {
     await sembrarPerfiles(page, [{ apodo: "Ana", avatar: "pulpo" }, { apodo: "Beto" }]);
@@ -353,15 +370,20 @@ test.describe("Historia 1: ver mi ruta", () => {
     await expect(accion(page, "Probar el lector (vista previa)")).toBeVisible();
     await expect(accion(page, "Cambiar de perfil")).toBeVisible();
     await expect(accion(page, /^Guardar un respaldo$/)).toBeVisible();
-    await expect(accion(page, /^Borrar (este )?perfil$/)).toBeVisible();
+    await expect(accion(page, /^Borrar (este )?perfil$/)).toHaveCount(0);
+    await expect(accion(page, /^(⚙\s*)?Ajustes$/)).toBeVisible();
     // La ruta ya no está aquí.
     await expect(nodoCualquiera(page, "Test de lectura")).toHaveCount(0);
 
-    // Funcionan como hoy.
+    // Funcionan como hoy (borrar, desde Ajustes).
+    await accion(page, /^(⚙\s*)?Ajustes$/).click();
+    await expect(page).toHaveURL(/\/ajustes$/);
     await accion(page, /^Borrar (este )?perfil$/).click();
     await expect(cuadroBorrar(page)).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(cuadroBorrar(page)).toHaveCount(0);
+    await page.goBack();
+    await expect(tituloPerfil(page)).toBeVisible();
     await accion(page, /^Guardar un respaldo$/).click();
     await expect(page).toHaveURL(/\/respaldo$/);
     await page.goBack();
@@ -448,7 +470,7 @@ test.describe("Historia 1: diseño y accesibilidad", () => {
         chicos: [],
         fuera: [],
       });
-      expect(await noTapado(accion(page, /^Borrar (este )?perfil$/))).toBe(true);
+      expect(await noTapado(accion(page, /^(⚙\s*)?Ajustes$/))).toBe(true);
     });
   }
 

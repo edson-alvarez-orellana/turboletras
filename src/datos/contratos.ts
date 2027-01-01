@@ -1,3 +1,5 @@
+import type { MedallaId } from "../contenido/medallas";
+
 // Contratos de datos del Bolt 009 (solo tipos y constantes, sin lógica).
 // Detalle y motivos: docs/bolts/009-perfiles-guardados.md, sección 4.
 
@@ -21,6 +23,10 @@ export type Perfil = {
   creado_en: string;
   ultimo_respaldo: string | null;
   recordatorio_respaldo: boolean;
+  /** Día local (AAAA-MM-DD) en que se cumplió la meta diaria; null si nunca (Bolt 024). */
+  meta_cumplida_dia: string | null;
+  /** Sonidos de la app (Bolt 027); apagados por defecto, también en perfiles y respaldos viejos. */
+  sonidos: boolean;
 };
 
 export type DatosPerfilNuevo = { apodo: string; avatar: string };
@@ -72,29 +78,62 @@ export interface RepositorioProgreso {
     perfilId: string,
     leccionId: string,
     datos: { comprension: number | null; cuando: string },
-  ): Promise<Resultado<ProgresoLeccion>>;
+  ): Promise<Resultado<Premio>>;
   /**
    * En UNA transacción: la sesión, sus respuestas y, si se indica, la lección. Aprobada: queda
    * completada con su comprensión. No aprobada (Bolt 020, D-43): suma un intento y, si no estaba
    * completada, queda en curso; una completada nunca vuelve atrás. Un id solo equivale a aprobada.
-   * También anota la actividad del día. Perfil que no existe: `perfil_inexistente`.
+   * También anota la actividad del día, la XP y la racha (Bolt 023). Perfil que no existe:
+   * `perfil_inexistente`.
    */
   guardarLectura(
     perfilId: string,
     sesion: Omit<Sesion, "id" | "perfil_id">,
     respuestas: Omit<Respuesta, "id" | "sesion_id">[],
     leccion: string | LeccionDeLaLectura | null,
-  ): Promise<Resultado<Sesion>>;
+  ): Promise<Resultado<{ sesion: Sesion; premio: Premio }>>;
   /**
-   * Cambia solo género, minutos por día y tamaño de letra (Bolt 019). Un valor fuera de la lista:
+   * Cambia solo género, minutos por día, tamaño de letra (Bolt 019), tema y recordatorio de respaldo
+   * (Bolt 026) y sonidos (Bolt 027). Un valor fuera de la lista:
    * `preferencia_invalida`, sin escribir nada. Perfil que no existe: `perfil_inexistente`.
    */
   actualizarPreferencias(
     perfilId: string,
-    cambios: Partial<Pick<Perfil, "genero_preferido" | "meta_diaria_min" | "tamano_letra">>,
+    cambios: Partial<
+      Pick<
+        Perfil,
+        | "genero_preferido"
+        | "meta_diaria_min"
+        | "tamano_letra"
+        | "tema"
+        | "recordatorio_respaldo"
+        | "sonidos"
+      >
+    >,
   ): Promise<Resultado<Perfil>>;
+  /** Todas las lecturas (sesiones) del perfil, sin filtrar; perfil que no existe: lista vacía (Bolt 026). */
+  obtenerLecturas(perfilId: string): Promise<Resultado<Sesion[]>>;
   /** El test del punto de partida guardado (la sesión `es_test` más reciente), o null. */
   obtenerPuntoDePartida(perfilId: string): Promise<Resultado<Sesion | null>>;
+  /**
+   * En UNA transacción (Bolt 024): guarda el resultado de un juego con id nuevo y completa su
+   * lección, con la XP, la racha y la meta del día. Perfil que no existe: `perfil_inexistente`.
+   */
+  guardarJuego(
+    perfilId: string,
+    resultado: Omit<ResultadoJuego, "id" | "perfil_id">,
+  ): Promise<Resultado<Premio>>;
+  /** Los minutos de hoy (día local del dispositivo) y la meta del perfil (Bolt 024). */
+  obtenerHoy(perfilId: string): Promise<Resultado<{ minutos_hoy: number; meta_min: number }>>;
+  /** Las medallas ganadas, en el orden del catálogo; los ids desconocidos se ignoran (Bolt 025). */
+  obtenerMedallas(
+    perfilId: string,
+  ): Promise<Resultado<{ medalla_id: MedallaId; obtenida_en: string }[]>>;
+  /**
+   * Da, sin celebrar, las medallas que el historial ya cumple y todavía no están guardadas
+   * (perfiles de antes del lote C). Devuelve las nuevas; la segunda vez, ninguna.
+   */
+  revisarMedallas(perfilId: string): Promise<Resultado<MedallaId[]>>;
   /** La lectura más reciente de una lección, o null (checkpoint 2 del lote B: no repetir el texto fallado). */
   obtenerUltimaLectura(perfilId: string, leccionId: string): Promise<Resultado<Sesion | null>>;
   /**
@@ -117,6 +156,7 @@ export type FilaProgresoLeccion = { perfil_id: string; leccion_id: string } & Re
 export type FilaSesion = { id: string; perfil_id: string } & Record<string, unknown>;
 export type FilaRespuesta = { id: string; sesion_id: string } & Record<string, unknown>;
 export type FilaMedalla = { perfil_id: string; medalla_id: string } & Record<string, unknown>;
+export type FilaResultadoJuego = { id: string; perfil_id: string } & Record<string, unknown>;
 
 export type RegistrosPerfil = {
   perfil: Perfil; // sin el campo interno apodo_normalizado
@@ -124,11 +164,13 @@ export type RegistrosPerfil = {
   sesiones: FilaSesion[];
   respuestas: FilaRespuesta[];
   medallas_perfil: FilaMedalla[];
+  /** Desde la versión 2 del esquema (Bolt 024, D-44). */
+  resultados_juego: FilaResultadoJuego[];
 };
 
 export type Respaldo = {
   formato: "lectura-respaldo";
-  version_formato: 1;
+  version_formato: 2;
   version_esquema: number; // VERSION_ESQUEMA
   exportado_en: string; // ISO 8601, UTC
   app: string; // versión de package.json
@@ -166,7 +208,7 @@ export type ResultadoImportacion = { apodo: string; como: "nuevo" | "reemplazado
 export const MAX_BYTES_RESPALDO = 10 * 1024 * 1024;
 
 export const MAX_PERFILES = 8;
-export const VERSION_ESQUEMA = 1;
+export const VERSION_ESQUEMA = 2;
 
 // Contratos del Bolt 017 (ruta y progreso). Detalle: docs/bolts/017-ruta-y-progreso.md, sección 4.
 export type EstadoLeccion = "bloqueada" | "en_curso" | "completada";
@@ -203,6 +245,35 @@ export type Sesion = {
 };
 /** Qué hacer con la lección al guardar una lectura (Bolt 020). */
 export type LeccionDeLaLectura = { id: string; aprobada: boolean };
+
+/** Lo que ganó una actividad guardada, para la pantalla de resultados (Bolt 023). */
+export type Premio = {
+  xp_ganado: number;
+  xp_total: number;
+  racha_actual: number;
+  /** Hoy contó como un día nuevo de racha (la primera actividad del día). */
+  racha_subio: boolean;
+  uso_gracia: boolean;
+  /** La meta del día después de esta actividad (Bolt 024). */
+  meta: { minutos_hoy: number; meta_min: number; cumplida_ahora: boolean };
+  /** Las medallas que ganó esta actividad, en el orden del catálogo (Bolt 025). */
+  medallas_nuevas: MedallaId[];
+};
+
+// Contratos del Bolt 024 (meta diaria y resultados de los juegos, D-44).
+export type JuegoGuardado = "encuentra_renglon" | "dedo_y_lapiz";
+export type ResultadoJuego = {
+  id: string;
+  perfil_id: string;
+  leccion_id: string;
+  juego: JuegoGuardado;
+  /** Aciertos o líneas: entero de 0 en adelante. */
+  puntaje: number;
+  /** 8 rondas en «Encuentra tu renglón»; null en «Dedo y lápiz». */
+  total: number | null;
+  duracion_ms: number;
+  creado_en: string;
+};
 export type Respuesta = {
   id: string;
   sesion_id: string;

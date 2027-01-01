@@ -17,9 +17,59 @@ function variables(bloque: string): Paleta {
 }
 
 const css = leer("src/estilos/tokens.css");
-const bloquesRaiz = [...css.matchAll(/:root\s*\{([^}]*)\}/g)].map((m) => variables(m[1] as string));
-const claro = bloquesRaiz[0] ?? {};
-const oscuro = bloquesRaiz[1] ?? {};
+
+// Bolt 026: el tema elegido se aplica con data-tema en <html> («auto», «claro», «oscuro»). Las
+// reglas se leen con su selector y su @media, sin fijar cómo se escriben:
+// - claro: la primera regla `:root` sin @media y sin data-tema (también vale `:root,
+//   :root[data-tema="claro"]`);
+// - oscuro: la regla con data-tema="oscuro" fuera de @media; debe definir la paleta oscura;
+// - dentro de @media (prefers-color-scheme: dark), una regla de :root que NO alcanza a
+//   data-tema="claro" (`:root:not([data-tema="claro"])`, `:root[data-tema="auto"]`…) con la misma
+//   paleta oscura: «Automático» sigue al sistema y «Claro» nunca se oscurece.
+type Regla = { selector: string; media: string | null; cuerpo: string };
+function reglas(texto: string): Regla[] {
+  const sinComentarios = texto.replace(/\/\*[\s\S]*?\*\//g, "");
+  const salida: Regla[] = [];
+  const recorrer = (t: string, media: string | null) => {
+    let i = 0;
+    while (i < t.length) {
+      const abre = t.indexOf("{", i);
+      if (abre < 0) break;
+      const cabeza = t.slice(i, abre).trim();
+      let nivel = 1;
+      let j = abre + 1;
+      while (j < t.length && nivel > 0) {
+        if (t[j] === "{") nivel++;
+        else if (t[j] === "}") nivel--;
+        j++;
+      }
+      const cuerpo = t.slice(abre + 1, j - 1);
+      if (cabeza.startsWith("@media")) recorrer(cuerpo, cabeza);
+      else salida.push({ selector: cabeza.replace(/\s+/g, " "), media, cuerpo });
+      i = j;
+    }
+  };
+  recorrer(sinComentarios, null);
+  return salida;
+}
+const todas = reglas(css);
+const selectores = (r: Regla) => r.selector.split(",").map((x) => x.trim());
+const temaOscuro = /\[data-tema=["']?oscuro["']?\]/;
+const esMediaOscura = (m: string | null) => !!m && /prefers-color-scheme\s*:\s*dark/.test(m);
+const reglaClaro = todas.find(
+  (r) => r.media === null && selectores(r).includes(":root") && !temaOscuro.test(r.selector),
+);
+const reglaOscuro = todas.find(
+  (r) => r.media === null && temaOscuro.test(r.selector) && /--bg\s*:/.test(r.cuerpo),
+);
+const reglaAutoOscuro = todas.find(
+  (r) => esMediaOscura(r.media) && r.selector.includes(":root") && /--bg\s*:/.test(r.cuerpo),
+);
+const claro = variables(reglaClaro?.cuerpo ?? "");
+// La paleta oscura (y su contraste) se comprueba en el bloque del sistema; el elegido a mano debe
+// ser idéntico (prueba de abajo).
+const oscuroElegido = variables(reglaOscuro?.cuerpo ?? "");
+const oscuro = variables(reglaAutoOscuro?.cuerpo ?? "");
 
 const maqueta = leer("docs/diseno/maqueta/index.html");
 const maquetaClaro = variables(/:root\{([^}]*)\}/.exec(maqueta)?.[1] ?? "");
@@ -62,8 +112,22 @@ function contraste(a: string, b: string): number {
 
 describe("tokens.css: estructura", () => {
   it("define el tema claro y el oscuro (este último dentro de prefers-color-scheme: dark)", () => {
-    expect(bloquesRaiz.length).toBeGreaterThanOrEqual(2);
+    expect(reglaClaro, "regla :root del tema claro").toBeDefined();
+    expect(reglaAutoOscuro, "regla oscura dentro de prefers-color-scheme: dark").toBeDefined();
     expect(css).toMatch(/@media\s*\(\s*prefers-color-scheme\s*:\s*dark\s*\)/);
+  });
+  // Bolt 026: el tema elegido en Ajustes.
+  it('data-tema="oscuro" aplica la paleta oscura sin depender del sistema', () => {
+    expect(reglaOscuro, 'regla con [data-tema="oscuro"] fuera de @media').toBeDefined();
+  });
+  it('con el sistema oscuro, la paleta oscura no alcanza a data-tema="claro"', () => {
+    const sel = reglaAutoOscuro?.selector ?? "";
+    // Cada selector de la regla del sistema excluye «claro»: o pide «auto», o niega «claro».
+    for (const s of sel.split(",").map((x) => x.trim()))
+      expect(s, s).toMatch(/\[data-tema=["']?auto["']?\]|:not\(\[data-tema=["']?claro["']?\]\)/);
+  });
+  it.each(CLAVES)("--%s es igual en el oscuro elegido y en el oscuro del sistema", (k) => {
+    expect(oscuroElegido[k]).toBe(oscuro[k]);
   });
   it.each(CLAVES)("define --%s en claro y en oscuro", (k) => {
     expect(claro[k]).toMatch(/^#[0-9a-f]{3,6}$/);

@@ -52,6 +52,11 @@ async function sembrar(nombre: string, perfilId: string) {
     { perfil_id: perfilId, medalla_id: "m1" },
     { perfil_id: perfilId, medalla_id: "m2" },
   ]);
+  // Bolt 024 (D-44): la sexta tabla.
+  await db.table("resultados_juego").bulkAdd([
+    { id: `${perfilId}-j1`, perfil_id: perfilId, juego: "dedo_y_lapiz", puntaje: 10 },
+    { id: `${perfilId}-j2`, perfil_id: perfilId, juego: "encuentra_renglon", puntaje: 6 },
+  ]);
 }
 
 async function contar(nombre: string) {
@@ -62,6 +67,7 @@ async function contar(nombre: string) {
     sesiones: await db.table("sesiones").count(),
     respuestas: await db.table("respuestas").count(),
     medallas: await db.table("medallas_perfil").count(),
+    juegos: await db.table("resultados_juego").count(),
   };
 }
 
@@ -79,6 +85,7 @@ describe("borrarPerfil", () => {
       sesiones: 4,
       respuestas: 6,
       medallas: 4,
+      juegos: 4,
     });
 
     expect(await r.borrarPerfil(a.id)).toEqual({ ok: true, valor: undefined });
@@ -89,6 +96,7 @@ describe("borrarPerfil", () => {
       sesiones: 2,
       respuestas: 3,
       medallas: 2,
+      juegos: 2,
     });
     const db = base(nombre);
     expect(await db.table("perfiles").get(a.id)).toBeUndefined();
@@ -100,6 +108,8 @@ describe("borrarPerfil", () => {
     expect(await db.table("respuestas").where("sesion_id").startsWith(b.id).count()).toBe(3);
     expect(await db.table("progreso_leccion").where("perfil_id").equals(b.id).count()).toBe(2);
     expect(await db.table("medallas_perfil").where("perfil_id").equals(b.id).count()).toBe(2);
+    expect(await db.table("resultados_juego").where("perfil_id").equals(a.id).count()).toBe(0);
+    expect(await db.table("resultados_juego").where("perfil_id").equals(b.id).count()).toBe(2);
   });
 
   it("borra un perfil sin datos asociados", async () => {

@@ -8,12 +8,14 @@ import {
   type ErrorRepositorio,
   MAX_PERFILES,
   type Perfil,
+  type Premio,
   type ProgresoLeccion,
   type RegistrosPerfil,
   type RepositorioProgreso,
   type Respuesta,
   type Resultado,
   type ResultadoImportacion,
+  type ResultadoJuego,
   type Sesion,
   VERSION_ESQUEMA,
 } from "./contratos";
@@ -23,15 +25,23 @@ import {
   type FabricaIndexedDB,
   type FilaPerfil,
   TABLAS,
+  TABLAS_V1,
 } from "./esquema";
 
 export type { FabricaIndexedDB } from "./esquema";
 
+import { CURSO } from "../contenido/curso";
+import { esMedalla, MEDALLAS, type MedallaId } from "../contenido/medallas";
+import { puntoDePartida } from "../curso/evolucion";
+import { medallasGanadas } from "../curso/medallas";
+import { metaCumplidaAhora, minutosDelDia, XP_META } from "../curso/meta";
+import { actualizarRacha } from "../curso/racha";
+import { type Actividad, xpDeActividad } from "../curso/xp";
 import { diaLocal } from "./dia";
 import { normalizarApodo } from "./normalizar";
 
-/** Id del texto del test del punto de partida (src/contenido/textos.json). */
-const TEXTO_PUNTO_DE_PARTIDA = "test-inicial";
+// El punto de partida (test inicial más reciente) vive en curso/evolucion.ts: lo comparten
+// obtenerPuntoDePartida, las medallas y la evolución de Perfil.
 
 /** Nombre de la base. No cambia nunca, aunque cambie el nombre de la app (P-01). */
 export const NOMBRE_BASE = "lectura_datos";
@@ -70,6 +80,12 @@ const filasDeProgreso = (db: BaseLectura, perfilId: string) =>
     .where("[perfil_id+leccion_id]")
     .between([perfilId, Dexie.minKey], [perfilId, Dexie.maxKey]);
 
+/** Las medallas de un perfil (clave compuesta perfil + medalla). */
+const filasDeMedallas = (db: BaseLectura, perfilId: string) =>
+  db.medallas_perfil
+    .where("[perfil_id+medalla_id]")
+    .between([perfilId, Dexie.minKey], [perfilId, Dexie.maxKey]);
+
 /** Lee una fila guardada (o importada de un respaldo viejo) con valores seguros. */
 function aProgreso(fila: Record<string, unknown>): ProgresoLeccion {
   const estado = fila.estado;
@@ -85,7 +101,7 @@ function aProgreso(fila: Record<string, unknown>): ProgresoLeccion {
 
 /**
  * Marca una lección como completada: suma un intento, guarda la mayor comprensión y la fecha de la
- * primera vez, y anota la actividad del día. Se llama DENTRO de una transacción de escritura.
+ * primera vez. Se llama DENTRO de una transacción de escritura. Devuelve si ya estaba completada.
  */
 async function marcarCompletada(
   db: BaseLectura,
@@ -93,7 +109,7 @@ async function marcarCompletada(
   leccionId: string,
   comprension: number | null,
   cuando: string,
-): Promise<ProgresoLeccion> {
+): Promise<{ yaCompletada: boolean }> {
   const previa = await db.progreso_leccion.get([perfil.id, leccionId]);
   const antes = previa ? aProgreso(previa) : null;
   const fila: ProgresoLeccion = {
@@ -105,8 +121,7 @@ async function marcarCompletada(
     completada_en: antes?.completada_en ?? cuando,
   };
   await db.progreso_leccion.put(fila);
-  await anotarActividad(db, perfil, cuando);
-  return fila;
+  return { yaCompletada: antes?.estado === "completada" };
 }
 
 /**
@@ -118,8 +133,7 @@ async function marcarIntento(
   perfil: FilaPerfil,
   leccionId: string,
   comprension: number | null,
-  cuando: string,
-): Promise<ProgresoLeccion> {
+): Promise<void> {
   const previa = await db.progreso_leccion.get([perfil.id, leccionId]);
   const antes = previa ? aProgreso(previa) : null;
   const completada = antes?.estado === "completada";
@@ -132,15 +146,107 @@ async function marcarIntento(
     completada_en: completada ? (antes?.completada_en ?? null) : null,
   };
   await db.progreso_leccion.put(fila);
-  await anotarActividad(db, perfil, cuando);
-  return fila;
 }
 
-/** La actividad del día cuenta para los avisos de respaldo (pendiente.ts y analizar.ts). */
-async function anotarActividad(db: BaseLectura, perfil: FilaPerfil, cuando: string) {
-  const dia = diaLocal(cuando);
-  if (perfil.ultima_actividad === null || perfil.ultima_actividad < dia)
-    await db.perfiles.update(perfil.id, { ultima_actividad: dia });
+/**
+ * Anota la actividad del día (la usan la racha y los avisos de respaldo), suma la XP y actualiza
+ * la racha (Bolt 023). Se llama DENTRO de la transacción de escritura, con el perfil recién leído.
+ */
+async function premiar(
+  db: BaseLectura,
+  perfil: FilaPerfil,
+  cuando: string,
+  actividad: Actividad | null,
+  duracionMs: number,
+): Promise<Premio> {
+  const xp = actividad ? xpDeActividad(actividad) : 0;
+  // La meta del día (Bolt 024): los minutos ya incluyen esta actividad, recién escrita.
+  const hoy = diaLocal(cuando);
+  const actividades = await actividadesDelPerfil(db, perfil.id);
+  const despues = minutosDelDia(actividades, hoy);
+  const antes = Math.floor(
+    Math.max(0, msDelDia(actividades, hoy) - Math.max(0, duracionMs)) / 60_000,
+  );
+  const meta_min = perfil.meta_diaria_min;
+  const yaCumplida = (perfil.meta_cumplida_dia ?? null) === hoy;
+  const cumplida = metaCumplidaAhora(antes, despues, meta_min, yaCumplida);
+  const racha = actualizarRacha(
+    {
+      racha_actual: perfil.racha_actual,
+      racha_maxima: perfil.racha_maxima,
+      ultima_actividad: perfil.ultima_actividad,
+      gracia_usada_semana: perfil.gracia_usada_semana,
+    },
+    hoy,
+  );
+  const xp_total = perfil.xp_total + xp + (cumplida ? XP_META : 0);
+  await db.perfiles.update(perfil.id, {
+    xp_total,
+    ...(cumplida ? { meta_cumplida_dia: hoy } : {}),
+    racha_actual: racha.racha_actual,
+    racha_maxima: racha.racha_maxima,
+    ultima_actividad: racha.ultima_actividad,
+    gracia_usada_semana: racha.gracia_usada_semana,
+  });
+  return {
+    xp_ganado: xp,
+    xp_total,
+    racha_actual: racha.racha_actual,
+    racha_subio: racha.subio,
+    uso_gracia: racha.usoGracia,
+    meta: { minutos_hoy: despues, meta_min, cumplida_ahora: cumplida },
+    // Las de racha se miran con la racha ya actualizada, en la misma transacción.
+    medallas_nuevas: await darMedallas(db, perfil.id, racha.racha_maxima, cuando),
+  };
+}
+
+/**
+ * Escribe las medallas que el perfil ya cumple y todavía no tiene (Bolt 025), con `obtenida_en` =
+ * `cuando`. Nunca repite ni borra una. Se llama DENTRO de una transacción de escritura.
+ */
+async function darMedallas(
+  db: BaseLectura,
+  perfilId: string,
+  rachaMaxima: number,
+  cuando: string,
+): Promise<MedallaId[]> {
+  // Las sesiones importadas pueden traer campos opcionales: medallasGanadas compara de forma
+  // estricta (=== true, === false, ?? 0) a propósito, así que un campo que falta no gana nada.
+  const sesiones = (await db.sesiones.where("perfil_id").equals(perfilId).toArray()) as Sesion[];
+  const progreso = (await filasDeProgreso(db, perfilId).toArray()).map(aProgreso);
+  const ganadas = medallasGanadas(
+    { sesiones, progreso, racha_maxima: rachaMaxima, puntoDePartida: puntoDePartida(sesiones) },
+    CURSO,
+  );
+  const tiene = new Set(
+    (await filasDeMedallas(db, perfilId).toArray()).map((f) => String(f.medalla_id)),
+  );
+  const nuevas = ganadas.filter((id) => !tiene.has(id));
+  if (nuevas.length > 0)
+    await db.medallas_perfil.bulkAdd(
+      nuevas.map((medalla_id) => ({ perfil_id: perfilId, medalla_id, obtenida_en: cuando })),
+    );
+  return nuevas;
+}
+
+type ConDuracion = { creado_en: string; duracion_ms: number };
+
+/** Las lecturas y los juegos de un perfil, como actividades con su duración (Bolt 024). */
+async function actividadesDelPerfil(db: BaseLectura, perfilId: string): Promise<ConDuracion[]> {
+  const sesiones = await db.sesiones.where("perfil_id").equals(perfilId).toArray();
+  const juegos = await db.resultados_juego.where("perfil_id").equals(perfilId).toArray();
+  return [
+    ...sesiones.map((x) => ({ creado_en: String(x.creado_en), duracion_ms: Number(x.tiempo_ms) })),
+    ...juegos.map((x) => ({ creado_en: String(x.creado_en), duracion_ms: Number(x.duracion_ms) })),
+  ].filter((a) => Number.isFinite(a.duracion_ms));
+}
+
+/** Los milisegundos de práctica de `hoy`, sin redondear. */
+function msDelDia(actividades: ConDuracion[], hoy: string): number {
+  let ms = 0;
+  for (const a of actividades)
+    if (diaLocal(a.creado_en) === hoy && a.duracion_ms > 0) ms += a.duracion_ms;
+  return ms;
 }
 
 /** La mejor comprensión entre la guardada y la nueva; null no cuenta. */
@@ -160,10 +266,16 @@ async function borrarConFilas(db: BaseLectura, id: string): Promise<void> {
     .where("[perfil_id+medalla_id]")
     .between([id, Dexie.minKey], [id, Dexie.maxKey])
     .delete();
+  await db.resultados_juego.where("perfil_id").equals(id).delete();
   await db.perfiles.delete(id);
 }
 
-const aPerfil = ({ apodo_normalizado: _interno, ...perfil }: FilaPerfil): Perfil => perfil;
+/** Perfil sin el campo interno; los de versiones anteriores reciben los campos nuevos por defecto. */
+const aPerfil = ({ apodo_normalizado: _interno, ...perfil }: FilaPerfil): Perfil => ({
+  ...perfil,
+  meta_cumplida_dia: perfil.meta_cumplida_dia ?? null,
+  sonidos: perfil.sonidos ?? false,
+});
 
 type BaseExistente = { version: number; tablas: string[] };
 
@@ -259,7 +371,9 @@ export function crearRepositorio(
         // Dexie guarda la versión del esquema multiplicada por 10 en IndexedDB.
         const existente = await baseExistente(fabrica?.indexedDB ?? null, nombreBase);
         if (existente.version > VERSION_ESQUEMA * 10) throw new ErrorDeRegla("version_desconocida");
-        if (existente.version > 0 && !TABLAS.every((t) => existente.tablas.includes(t)))
+        // Una base v1 (versión nativa 10) se sube a v2; debe tener al menos las tablas de la v1.
+        const esperadas: readonly string[] = existente.version <= 10 ? TABLAS_V1 : TABLAS;
+        if (existente.version > 0 && !esperadas.every((t) => existente.tablas.includes(t)))
           throw new ErrorDeRegla("base_danada");
         await actual.open();
       }
@@ -336,6 +450,8 @@ export function crearRepositorio(
           creado_en: new Date().toISOString(),
           ultimo_respaldo: null,
           recordatorio_respaldo: true,
+          meta_cumplida_dia: null,
+          sonidos: false,
         };
         // Las comprobaciones van dentro de la misma transacción que la escritura: así dos
         // creaciones a la vez (también desde dos pestañas) no pasan del límite ni repiten apodo.
@@ -361,6 +477,9 @@ export function crearRepositorio(
             genero_preferido: ["misterio", "aventura", "ciencia_ficcion", "mezclar"],
             meta_diaria_min: [5, 10, 15, 20],
             tamano_letra: ["pequena", "normal", "grande"],
+            tema: ["auto", "claro", "oscuro"],
+            recordatorio_respaldo: [true, false],
+            sonidos: [true, false],
           };
           const limpio: Record<string, unknown> = {};
           for (const [k, lista] of Object.entries(validos))
@@ -390,10 +509,89 @@ export function crearRepositorio(
 
     completarLeccion: (perfilId, leccionId, datos) =>
       ejecutar((db) =>
-        db.transaction("rw", [db.perfiles, db.progreso_leccion], async () => {
+        db.transaction(
+          "rw",
+          [db.perfiles, db.progreso_leccion, db.sesiones, db.resultados_juego, db.medallas_perfil],
+          async () => {
+            const perfil = await db.perfiles.get(perfilId);
+            if (!perfil) throw new ErrorDeRegla("perfil_inexistente");
+            const { yaCompletada } = await marcarCompletada(
+              db,
+              perfil,
+              leccionId,
+              datos.comprension,
+              datos.cuando,
+            );
+            const actividad: Actividad = { tipo: "sin_texto", primeraVez: !yaCompletada };
+            return premiar(db, perfil, datos.cuando, actividad, 0);
+          },
+        ),
+      ),
+
+    guardarJuego: (perfilId, resultado) =>
+      ejecutar((db) =>
+        db.transaction(
+          "rw",
+          [db.perfiles, db.progreso_leccion, db.sesiones, db.resultados_juego, db.medallas_perfil],
+          async () => {
+            const perfil = await db.perfiles.get(perfilId);
+            if (!perfil) throw new ErrorDeRegla("perfil_inexistente");
+            const fila: ResultadoJuego = {
+              ...resultado,
+              id: crypto.randomUUID(),
+              perfil_id: perfilId,
+            };
+            await db.resultados_juego.add(fila);
+            const { yaCompletada } = await marcarCompletada(
+              db,
+              perfil,
+              resultado.leccion_id,
+              null,
+              resultado.creado_en,
+            );
+            const actividad: Actividad = { tipo: "sin_texto", primeraVez: !yaCompletada };
+            return premiar(db, perfil, resultado.creado_en, actividad, resultado.duracion_ms);
+          },
+        ),
+      ),
+
+    obtenerMedallas: (perfilId) =>
+      ejecutar(async (db) => {
+        const filas = await filasDeMedallas(db, perfilId).toArray();
+        const porId = new Map(
+          filas
+            .filter((f) => esMedalla(f.medalla_id))
+            .map((f) => [f.medalla_id as MedallaId, String(f.obtenida_en ?? "")]),
+        );
+        return MEDALLAS.filter((m) => porId.has(m.id)).map((m) => ({
+          medalla_id: m.id,
+          obtenida_en: porId.get(m.id) ?? "",
+        }));
+      }),
+
+    revisarMedallas: (perfilId) =>
+      ejecutar((db) =>
+        db.transaction(
+          "rw",
+          [db.perfiles, db.progreso_leccion, db.sesiones, db.medallas_perfil],
+          async () => {
+            const perfil = await db.perfiles.get(perfilId);
+            if (!perfil) throw new ErrorDeRegla("perfil_inexistente");
+            return darMedallas(db, perfilId, perfil.racha_maxima, new Date().toISOString());
+          },
+        ),
+      ),
+
+    obtenerHoy: (perfilId) =>
+      ejecutar((db) =>
+        db.transaction("r", [db.perfiles, db.sesiones, db.resultados_juego], async () => {
           const perfil = await db.perfiles.get(perfilId);
           if (!perfil) throw new ErrorDeRegla("perfil_inexistente");
-          return marcarCompletada(db, perfil, leccionId, datos.comprension, datos.cuando);
+          const hoy = diaLocal(new Date().toISOString());
+          return {
+            minutos_hoy: minutosDelDia(await actividadesDelPerfil(db, perfilId), hoy),
+            meta_min: perfil.meta_diaria_min,
+          };
         }),
       ),
 
@@ -401,7 +599,14 @@ export function crearRepositorio(
       ejecutar((db) =>
         db.transaction(
           "rw",
-          [db.perfiles, db.progreso_leccion, db.sesiones, db.respuestas],
+          [
+            db.perfiles,
+            db.progreso_leccion,
+            db.sesiones,
+            db.respuestas,
+            db.resultados_juego,
+            db.medallas_perfil,
+          ],
           async () => {
             const perfil = await db.perfiles.get(perfilId);
             if (!perfil) throw new ErrorDeRegla("perfil_inexistente");
@@ -413,17 +618,31 @@ export function crearRepositorio(
               sesion_id: fila.id,
             }));
             await db.respuestas.bulkAdd(filas);
-            const l = typeof leccion === "string" ? { id: leccion, aprobada: true } : leccion;
-            if (l === null) await anotarActividad(db, perfil, sesion.creado_en);
-            else
-              await (l.aprobada ? marcarCompletada : marcarIntento)(
+            // Una lectura no fiable no cuenta para la mejor comprensión (revisor del lote B).
+            const comprension = sesion.fiable ? sesion.comprension_pct : null;
+            let actividad: Actividad | null = null;
+            if (typeof leccion === "string") {
+              // Un id suelto (el test de lectura): lección sin mini test, XP solo la primera vez.
+              const { yaCompletada } = await marcarCompletada(
                 db,
                 perfil,
-                l.id,
-                sesion.comprension_pct,
+                leccion,
+                comprension,
                 sesion.creado_en,
               );
-            return fila;
+              actividad = { tipo: "sin_texto", primeraVez: !yaCompletada };
+            } else if (leccion !== null) {
+              if (leccion.aprobada)
+                await marcarCompletada(db, perfil, leccion.id, comprension, sesion.creado_en);
+              else await marcarIntento(db, perfil, leccion.id, comprension);
+              actividad = {
+                tipo: "lectura",
+                aprobada: leccion.aprobada,
+                comprensionPct: sesion.comprension_pct,
+              };
+            }
+            const premio = await premiar(db, perfil, sesion.creado_en, actividad, sesion.tiempo_ms);
+            return { sesion: fila, premio };
           },
         ),
       ),
@@ -440,24 +659,32 @@ export function crearRepositorio(
         return deLaLeccion[0] ?? null;
       }),
 
+    obtenerLecturas: (perfilId) =>
+      ejecutar(
+        async (db) => (await db.sesiones.where("perfil_id").equals(perfilId).toArray()) as Sesion[],
+      ),
+
     obtenerPuntoDePartida: (perfilId) =>
       ejecutar(async (db) => {
         const sesiones = (await db.sesiones
           .where("perfil_id")
           .equals(perfilId)
           .toArray()) as Sesion[];
-        const tests = sesiones
-          // El test final (Unidad 8) también es `es_test`: el punto de partida es el texto inicial.
-          .filter((x) => x.es_test === true && x.texto_id === TEXTO_PUNTO_DE_PARTIDA)
-          .sort((a, b) => String(b.creado_en).localeCompare(String(a.creado_en)));
-        return tests[0] ?? null;
+        return puntoDePartida(sesiones);
       }),
 
     borrarPerfil: (id) =>
       ejecutar(async (db) => {
         await db.transaction(
           "rw",
-          [db.perfiles, db.progreso_leccion, db.sesiones, db.respuestas, db.medallas_perfil],
+          [
+            db.perfiles,
+            db.progreso_leccion,
+            db.sesiones,
+            db.respuestas,
+            db.medallas_perfil,
+            db.resultados_juego,
+          ],
           async () => {
             if (!(await db.perfiles.get(id))) throw new ErrorDeRegla("perfil_inexistente");
             await borrarConFilas(db, id);
@@ -471,7 +698,14 @@ export function crearRepositorio(
         // Una sola transacción de solo lectura: el archivo refleja un instante coherente.
         return db.transaction(
           "r",
-          [db.perfiles, db.progreso_leccion, db.sesiones, db.respuestas, db.medallas_perfil],
+          [
+            db.perfiles,
+            db.progreso_leccion,
+            db.sesiones,
+            db.respuestas,
+            db.medallas_perfil,
+            db.resultados_juego,
+          ],
           async () => {
             const registros: RegistrosPerfil[] = [];
             for (const id of ids) {
@@ -493,6 +727,10 @@ export function crearRepositorio(
                   .where("[perfil_id+medalla_id]")
                   .between([id, Dexie.minKey], [id, Dexie.maxKey])
                   .toArray()) as RegistrosPerfil["medallas_perfil"],
+                resultados_juego: (await db.resultados_juego
+                  .where("perfil_id")
+                  .equals(id)
+                  .toArray()) as RegistrosPerfil["resultados_juego"],
               });
             }
             return registros;
@@ -518,6 +756,7 @@ export function crearRepositorio(
           db.sesiones,
           db.respuestas,
           db.medallas_perfil,
+          db.resultados_juego,
         ];
         // Todo dentro de una transacción: las comprobaciones miran lo que hay en ESTE momento
         // (otra pestaña pudo cambiar algo desde el resumen) y cualquier fallo deshace todo.
@@ -590,9 +829,11 @@ export function crearRepositorio(
           // Ninguna sesión o respuesta del archivo puede pisar una fila de otro perfil del equipo.
           const idsSesion = aEscribir.flatMap((e) => e.registros.sesiones.map((s) => s.id));
           const idsRespuesta = aEscribir.flatMap((e) => e.registros.respuestas.map((x) => x.id));
+          const idsJuego = aEscribir.flatMap((e) => e.registros.resultados_juego.map((x) => x.id));
           const existentes = [
             ...(await db.sesiones.bulkGet(idsSesion)),
             ...(await db.respuestas.bulkGet(idsRespuesta)),
+            ...(await db.resultados_juego.bulkGet(idsJuego)),
           ];
           if (existentes.some((f) => f !== undefined)) throw new ErrorDeRegla("conflicto_ids");
 
@@ -609,6 +850,7 @@ export function crearRepositorio(
             await db.sesiones.bulkAdd(registros.sesiones);
             await db.respuestas.bulkAdd(registros.respuestas);
             await db.medallas_perfil.bulkAdd(registros.medallas_perfil);
+            await db.resultados_juego.bulkAdd(registros.resultados_juego);
             resultado.push({ apodo: perfil.apodo, como });
           }
           return resultado;

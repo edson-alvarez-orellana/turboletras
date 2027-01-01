@@ -5,6 +5,7 @@ import type { Leccion } from "../../contenido/curso";
 import { buscarTexto } from "../../contenido/textos";
 import { textoDelIntento } from "../../curso/nota";
 import { PPM_RONDA_RENGLON, RONDAS_RENGLON, rondasDeRenglon } from "../../curso/renglon";
+import type { Premio } from "../../datos/contratos";
 import { Boton } from "../../diseno/Boton";
 import { CuadroConfirmacion } from "../../diseno/CuadroConfirmacion";
 import { Pantalla } from "../../diseno/Pantalla";
@@ -13,7 +14,10 @@ import { agrupar } from "../../motor/agrupar";
 import { arrancar, crearCronometro, pausar, tiempoActivo } from "../../motor/cronometro";
 import { componerRenglones } from "../../motor/renglones";
 import { tiemposDelTexto } from "../../motor/ritmo";
+import { prepararAudio } from "../../sonido/sonidos";
+import { Celebracion } from "../lector/Celebracion";
 import evaluacion from "../lector/Evaluacion.module.css";
+import { FranjaPremio } from "../lector/FranjaPremio";
 import estilos from "../lector/LectorPrueba.module.css";
 import { useEscalado } from "../lector/useEscalado";
 import { usePuntoGuia } from "../lector/usePuntoGuia";
@@ -50,8 +54,11 @@ export function EncuentraRenglon({ leccion }: { leccion: Leccion }) {
   const [aciertos, setAciertos] = useState(0);
   const [respuestas, setRespuestas] = useState<number[]>([]);
   const [fallo, setFallo] = useState(false);
+  const [premio, setPremio] = useState<Premio | null>(null);
   const pausadoPorSalir = useRef(false);
   const ocupado = useRef(false);
+  /** Tiempo activo de toda la partida, sin pausas ni segundo plano: cuenta para la meta (Bolt 024). */
+  const partida = useRef(crearCronometro());
   const botonPausa = useRef<HTMLButtonElement>(null);
   const primeraOpcion = useRef<HTMLButtonElement>(null);
   const letra = activo?.tamano_letra ?? "normal";
@@ -138,11 +145,15 @@ export function EncuentraRenglon({ leccion }: { leccion: Leccion }) {
   }, [jugando, fase, pausado, salir, paso, grupoActual, gruposDelRenglon.length, armado]);
 
   const pausarJuego = () => {
-    if (fase === "pregunta") crono.current = pausar(crono.current, performance.now());
+    const ahora = performance.now();
+    if (fase === "pregunta") crono.current = pausar(crono.current, ahora);
+    partida.current = pausar(partida.current, ahora);
     setPausado(true);
   };
   const seguir = () => {
-    if (fase === "pregunta") crono.current = arrancar(crono.current, performance.now());
+    const ahora = performance.now();
+    if (fase === "pregunta") crono.current = arrancar(crono.current, ahora);
+    partida.current = arrancar(partida.current, ahora);
     setPausado(false);
   };
 
@@ -171,6 +182,9 @@ export function EncuentraRenglon({ leccion }: { leccion: Leccion }) {
   }, [etapa, fase, pausado, salir]);
 
   const empezar = () => {
+    // Dentro del toque: así el sonido del final puede sonar también en Safari (Bolt 027).
+    prepararAudio(activo?.sonidos ?? false);
+    partida.current = arrancar(crearCronometro(), performance.now());
     setRonda(0);
     setPaso(0);
     setFase("punto");
@@ -205,11 +219,16 @@ export function EncuentraRenglon({ leccion }: { leccion: Leccion }) {
     ocupado.current = true;
     let mal = true;
     if (activo) {
-      const r = await repositorio.completarLeccion(activo.id, leccion.id, {
-        comprension: null,
-        cuando: new Date().toISOString(),
+      const r = await repositorio.guardarJuego(activo.id, {
+        leccion_id: leccion.id,
+        juego: "encuentra_renglon",
+        puntaje: aciertos,
+        total: armado.rondas.length,
+        duracion_ms: Math.max(0, Math.round(tiempoActivo(partida.current, performance.now()))),
+        creado_en: new Date().toISOString(),
       });
       mal = !r.ok;
+      setPremio(r.ok ? r.valor : null);
     }
     setFallo(mal);
     setEtapa("resultado");
@@ -240,7 +259,7 @@ export function EncuentraRenglon({ leccion }: { leccion: Leccion }) {
     <Pantalla>
       {etapa === "explicacion" && (
         <>
-          <Safy pose="saludo" tamano={110} />
+          <Safy pose="saludo" tamano={110} animacion="viva" />
           <h2 ref={titulo} tabIndex={-1}>
             {leccion.titulo}
           </h2>
@@ -373,10 +392,12 @@ export function EncuentraRenglon({ leccion }: { leccion: Leccion }) {
               <p>No pudimos guardar tu avance en este dispositivo. Igual puedes verlo aquí.</p>
             </div>
           )}
-          <Safy pose="celebrando" tamano={90} />
+          <Safy pose="celebrando" tamano={90} animacion={premio ? "festejo" : undefined} />
+          <Celebracion premio={premio} aprobada sonidos={activo?.sonidos ?? false} />
           <h2 ref={titulo} tabIndex={-1}>
             ¡Lección completada!
           </h2>
+          {premio && <FranjaPremio premio={premio} aprobo />}
           <p>
             Acertaste {aciertos} de {total}
           </p>

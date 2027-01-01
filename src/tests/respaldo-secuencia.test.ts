@@ -149,6 +149,7 @@ describe("guardarRespaldo: la secuencia", () => {
       sesiones: [],
       respuestas: [],
       medallas_perfil: [],
+      resultados_juego: [],
     });
   });
 

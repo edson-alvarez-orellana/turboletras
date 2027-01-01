@@ -187,6 +187,8 @@ Almacenamiento: **IndexedDB** con **Dexie**. Convenciones: nombres en español, 
 | `creado_en` | fecha-hora | |
 | `ultimo_respaldo` | fecha-hora | última vez que se exportó este perfil; vacío si nunca |
 | `recordatorio_respaldo` | booleano | `true` por defecto; el usuario puede desactivarlo |
+| `meta_cumplida_dia` | fecha local `AAAA-MM-DD` | día en que se cumplió la meta diaria, para dar sus 10 XP una sola vez por día (Bolt 024); `null` en perfiles anteriores |
+| `sonidos` | booleano | sonidos de la app, generados con Web Audio (sin archivos); `false` por defecto, también al leer perfiles y respaldos anteriores, que no tienen el campo (Bolt 027). No cambia la versión del esquema ni la del formato del respaldo |
 
 **`progreso_leccion`** (clave: `perfil_id` + `leccion_id`)
 | Campo | Tipo | Notas |
@@ -223,6 +225,20 @@ Almacenamiento: **IndexedDB** con **Dexie**. Convenciones: nombres en español, 
 
 **`medallas_perfil`** (clave: `perfil_id` + `medalla_id`): `obtenida_en`.
 
+**`resultados_juego`** (desde la **versión 2 del esquema**, Bolt 024, D-44; índice `perfil_id`): el resultado de los juegos que no son lecturas con PPM.
+| Campo | Tipo | Notas |
+|---|---|---|
+| `id` | uuid | |
+| `perfil_id` | uuid | |
+| `leccion_id` | texto | |
+| `juego` | enum | `encuentra_renglon`, `dedo_y_lapiz` |
+| `puntaje` | entero ≥ 0 | aciertos o líneas |
+| `total` | entero o `null` | 8 rondas en «Encuentra tu renglón»; `null` en «Dedo y lápiz» |
+| `duracion_ms` | entero | tiempo del juego; cuenta para la meta diaria |
+| `creado_en` | fecha-hora | |
+
+**Versiones del esquema:** 1 (hasta el lote B, 2026-12) y **2** (lote C, 2027-01: agrega `resultados_juego`; la subida no transforma filas).
+
 ### 5.2 Contenido (estático, dentro de la app)
 
 - **Unidades y lecciones:** estructura del curso en `src/contenido/curso.json` (fuente única, la lee también el validador), con el tipo de cada lección y, en las que leen, la lista de textos en orden de intento (Bolt 020).
@@ -242,7 +258,10 @@ Almacenamiento: **IndexedDB** con **Dexie**. Convenciones: nombres en español, 
 | `marcarRespaldo(perfilIds, cuando)` | Marca `ultimo_respaldo`. Se llama **solo después** de entregar el archivo (5.4, exportar, paso 4); por eso va separado de la lectura. |
 | `analizarRespaldo(texto)` | Lee y valida el archivo **sin escribir nada**; devuelve un informe (perfiles que contiene, conflictos, versión) o un error claro. |
 | `importarRespaldo(respaldo, decisiones)` | En una sola transacción aplica la decisión del usuario para cada perfil (reemplazar o guardar como copia). Si algo falla, no cambia nada. |
-| `guardarLectura(perfilId, sesion, respuestas, leccion)` / `obtenerPuntoDePartida(perfilId)` / `obtenerUltimaLectura(perfilId, leccionId)` | En una sola transacción guarda una lectura con sus respuestas y, si corresponde, actualiza la lección: `{ id, aprobada: true }` (o solo el id) la completa; `{ id, aprobada: false }` suma un intento y la deja en curso, salvo que ya estuviera completada, que nunca vuelve atrás (Bolt 020, D-43). `obtenerUltimaLectura` da la sesión más reciente de una lección, para no repetir el texto fallado. También devuelve el test del punto de partida guardado (Bolt 018). Es la primera parte de `guardarSesion`: XP, racha y medallas se suman en el lote C. |
+| `guardarLectura(perfilId, sesion, respuestas, leccion)` / `obtenerPuntoDePartida(perfilId)` / `obtenerUltimaLectura(perfilId, leccionId)` | En una sola transacción guarda una lectura con sus respuestas y, si corresponde, actualiza la lección: `{ id, aprobada: true }` (o solo el id) la completa; `{ id, aprobada: false }` suma un intento y la deja en curso, salvo que ya estuviera completada, que nunca vuelve atrás (Bolt 020, D-43). `obtenerUltimaLectura` da la sesión más reciente de una lección, para no repetir el texto fallado. También devuelve el test del punto de partida guardado (Bolt 018). Desde el lote C devuelve `{ sesion, premio }`: en la misma transacción suma la XP, la racha, la meta del día y las medallas (Bolts 023 a 025). |
+| `obtenerLecturas(perfilId)` / `actualizarPreferencias(perfilId, cambios)` | Todas las sesiones del perfil, sin filtrar (la evolución de Perfil las filtra con la función pura `puntosDeEvolucion`; perfil inexistente: lista vacía). `actualizarPreferencias` cambia solo género, minutos por día, tamaño de letra, tema, recordatorio de respaldo y sonidos; un valor fuera de la lista no escribe nada (Bolts 019, 026 y 027). |
+| `obtenerMedallas(perfilId)` / `revisarMedallas(perfilId)` | Las medallas ganadas (en el orden del catálogo) y, sin celebrar, las que el historial ya cumple y faltan (Bolt 025). |
+| `guardarJuego(perfilId, resultado)` / `obtenerHoy(perfilId)` | En una sola transacción guarda el resultado de un juego y completa su lección, con XP, racha y meta del día (Bolt 024). `obtenerHoy` da los minutos de hoy y la meta. |
 | `obtenerProgreso(perfilId)` / `completarLeccion(perfilId, leccionId, datos)` | Lee las filas de `progreso_leccion` del perfil y, en una sola transacción, marca una lección como completada: suma un intento, guarda la mayor comprensión y la fecha de la primera vez (Bolt 017). |
 | `reiniciarDatos()` | Borra la base completa y deja una nueva y vacía. Solo desde la pantalla de recuperación y tras una confirmación explícita (D-32). Antes de borrar comprueba que ninguna otra pestaña retenga la base; si alguna lo hace, devuelve `bloqueado` sin borrar nada. |
 
@@ -252,13 +271,13 @@ Al abrir la base, la versión y las tablas se leen primero con la API nativa de 
 
 **Qué es:** un archivo de texto JSON, legible, que contiene el progreso de uno o varios perfiles. Nombre sugerido: `lectura-respaldo-<apodo>-AAAA-MM-DD.json` (o `lectura-respaldo-todos-AAAA-MM-DD.json`).
 
-**Estructura (versión de formato 1):**
+**Estructura (versión de formato 2, desde el lote C; los archivos de la versión 1 se siguen importando: se migran en memoria con `resultados_juego` vacío):**
 
 ```json
 {
   "formato": "lectura-respaldo",
-  "version_formato": 1,
-  "version_esquema": 1,
+  "version_formato": 2,
+  "version_esquema": 2,
   "exportado_en": "2026-12-07T15:30:00.000Z",
   "app": "0.1.0",
   "perfiles": [
@@ -267,7 +286,8 @@ Al abrir la base, la versión y las tablas se leen primero con la API nativa de 
       "progreso_leccion": [ { "...": "..." } ],
       "sesiones": [ { "...": "..." } ],
       "respuestas": [ { "...": "..." } ],
-      "medallas_perfil": [ { "...": "..." } ]
+      "medallas_perfil": [ { "...": "..." } ],
+      "resultados_juego": [ { "...": "..." } ]
     }
   ],
   "integridad": { "algoritmo": "SHA-256", "huella": "…" }
@@ -305,7 +325,9 @@ Al abrir la base, la versión y las tablas se leen primero con la API nativa de 
 
 **Qué no hace (decisión de alcance):** no combina progresos de dos dispositivos en uno (fusionar sesiones, XP y rachas introduce conflictos difíciles de explicar a un niño). Quien use dos dispositivos exporta de uno e importa en el otro, con "Reemplazar". Fusionar queda como mejora futura si el piloto lo pide.
 
-**Recordatorio de respaldo:** se muestra un aviso discreto en la ruta del curso cuando el perfil no tiene respaldo y ya tiene al menos 5 sesiones, o cuando el último respaldo tiene más de 14 días y hay actividad nueva. Se puede cerrar y desactivar en Ajustes.
+**Recordatorio de respaldo:** se muestra un aviso discreto en la ruta del curso cuando el perfil no tiene respaldo y ya tiene al menos 5 sesiones, o cuando el último respaldo tiene más de 14 días y hay actividad nueva (un día local posterior al del respaldo). Se puede cerrar («Más tarde», hasta la próxima vez que se abre la app) y desactivar en Ajustes. Implementado en el Bolt 026 con la función pura `debeRecordarRespaldo` (`src/respaldo/recordatorio.ts`).
+
+**Tema:** es de cada perfil (`tema`: auto, claro u oscuro). Se aplica con `data-tema` en `<html>`; con «auto» (y sin perfil activo) sigue a `prefers-color-scheme` (Bolt 026).
 
 ---
 
@@ -337,12 +359,17 @@ Cambiar una sola variable a la vez (ver [producto.md](producto.md), sección 3):
 | Meta diaria cumplida | +10 |
 
 ### 6.5 Racha
-- Se cuenta un día si hay al menos una sesión guardada ese día (día local del dispositivo).
-- **1 día de gracia por semana:** una falta aislada no rompe la racha.
-- El cálculo es una función pura (`actualizarRacha`), con pruebas para cambios de día, de semana y de mes.
+- Se cuenta un día si ese día (día local del dispositivo) hay al menos una **lectura guardada o una lección terminada**, aunque no llegue a la nota mínima: el esfuerzo cuenta (Bolt 023).
+- **1 día de gracia por semana:** si falta un solo día, la racha sigue, una vez por **semana ISO del día faltado** (`gracia_usada_semana`). Dos días o más sin actividad: la racha vuelve a 1 con la próxima actividad.
+- La ruta muestra la racha que todavía se puede salvar hoy (`rachaVisible`); si ya no se puede, muestra 0. Un perfil sin racha empieza en 1, sin gastar la gracia.
+- El cálculo es una función pura (`actualizarRacha`), con pruebas para cambios de día, de semana, de mes y de año; la XP (6.4) y la racha se guardan en la misma transacción que la actividad.
+- **Meta diaria (Bolt 024):** cuentan los minutos de práctica real del día local: el tiempo activo de lectura (sin pausas) y la duración de los juegos; no la explicación ni las preguntas. Al cruzar la meta se suman **10 XP** una sola vez por día (`meta_cumplida_dia`). Una lectura que no llega a la nota también suma minutos.
+- La XP (6.4): las lecturas con mini test la dan **cada vez que se aprueban**; las lecciones sin mini test, **solo la primera vez**. No aprobar da 0 y nunca resta.
 
 ### 6.6 Medallas iniciales
 Primera lectura · **Rápido y claro** (primera vez a 300 PPM con comprensión ≥ 80 %) · Racha de 3 y de 7 días · Leí sin ayuda · Comprensión perfecta · Unidad completada · Mejora del 20 % respecto al punto de partida.
+
+Implementadas en el Bolt 025 (catálogo en `src/contenido/medallas.ts`, condiciones en la función pura `medallasGanadas`): solo cuentan las lecturas **fiables y no automáticas** para las de velocidad y comprensión; las de racha miran la **racha máxima**; «Leí sin ayuda» **no cuenta los tests** (los tests miden, no premian); «Mejora del 20 %» compara la PPM efectiva de una lectura de lección con la del punto de partida. Se dan en la misma transacción que la actividad y nunca se repiten ni se pierden; las que el historial ya cumplía se dan sin celebración al abrir la ruta o Logros (`revisarMedallas`), **con la fecha de ese día** (no la del logro original, que no se guardaba). El punto de partida de «Mejora del 20 %» es el mismo de `obtenerPuntoDePartida` (el test inicial) y debe ser una lectura fiable.
 
 ---
 

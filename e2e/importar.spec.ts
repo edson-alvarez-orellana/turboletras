@@ -174,7 +174,7 @@ test.describe("revisar el archivo antes de tocar nada", () => {
       "versión más nueva de la app",
       () =>
         comoArchivo(
-          conHuella({ ...armarArchivo([{ id: "f1", apodo: "Mateo" }]), version_esquema: 2 }),
+          conHuella({ ...armarArchivo([{ id: "f1", apodo: "Mateo" }]), version_esquema: 3 }),
         ),
       "version_nueva",
     ],
@@ -316,7 +316,17 @@ test.describe("importar en un equipo sin perfiles", () => {
         ...v,
         perfiles: v.perfiles?.map(({ ultimo_respaldo: _u, ...p }) => p),
       });
-      expect(sinMarca(copia)).toEqual(sinMarca(origen));
+      // Las filas sembradas a mano no traen los campos del esquema v2 que la importación completa
+      // con su valor por defecto; lo esperado los incluye (si el origen los trae, manda el origen).
+      const conDefectos = (v: typeof origen) => ({
+        ...v,
+        perfiles: (v.perfiles ?? []).map((p) => ({
+          meta_cumplida_dia: null,
+          sonidos: false,
+          ...p,
+        })),
+      });
+      expect(sinMarca(copia)).toEqual(sinMarca(conDefectos(origen)));
       expect(copia.perfiles?.every((p) => p.ultimo_respaldo === archivo.exportado_en)).toBe(true);
 
       await accion(destino, "Continuar").click();

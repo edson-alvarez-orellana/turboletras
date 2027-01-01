@@ -3,8 +3,8 @@ import { NavLink } from "react-router";
 import estilos from "./Navegacion.module.css";
 
 /**
- * Pantallas con la barra principal (Ruta y Perfil). En móvil y tablet va abajo, fija; en
- * escritorio, como menú a la izquierda (diseno-ui.md, 5.8). Logros llega en el lote C.
+ * Pantallas con la barra principal (Ruta, Logros y Perfil). En móvil y tablet va abajo, fija; en
+ * escritorio, como menú a la izquierda (diseno-ui.md, 5.8).
  */
 export function ConNavegacion({ children }: { children: ReactNode }) {
   return (
@@ -13,6 +13,10 @@ export function ConNavegacion({ children }: { children: ReactNode }) {
         <NavLink to="/inicio" className={estilos.enlace}>
           <span aria-hidden="true">🏠</span>
           Ruta
+        </NavLink>
+        <NavLink to="/logros" className={estilos.enlace}>
+          <span aria-hidden="true">🏅</span>
+          Logros
         </NavLink>
         <NavLink to="/perfil" className={estilos.enlace}>
           <span aria-hidden="true">👤</span>

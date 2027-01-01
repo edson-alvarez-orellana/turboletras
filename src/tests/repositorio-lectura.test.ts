@@ -26,11 +26,24 @@
 // comprensión y completada_en null; si ya estaba completada sigue completada (con intentos + 1 y la
 // mayor comprensión, sin cambiar completada_en). En los dos casos se anota la actividad del día.
 // La ruta incluye ahora la Unidad 1 (4 lecciones, bloqueadas hasta terminar la Unidad 0).
+//
+// Bolt 023 (docs/bolts/023-xp-y-racha.md, sección 4): guardarLectura pasa a devolver
+// Resultado<{ sesion: Sesion; premio: Premio }>. En la MISMA transacción suma la XP y actualiza la
+// racha (día local de `sesion.creado_en`, reloj inyectado). Cómo se decide la XP:
+// - `leccion` como { id, aprobada } es una lectura CON mini test: xpDeActividad({ tipo: "lectura",
+//   aprobada, comprensionPct: sesion.comprension_pct }) -> 10/15/20 si aprueba (cada vez, también
+//   como práctica de una lección ya completada), 0 si no.
+// - `leccion` como id suelto (string: el test de lectura, u0-l1) cuenta como lección SIN mini test:
+//   10 la primera vez que se completa, 0 si ya estaba completada.
+// - `leccion` null: 0 XP.
+// - En todos los casos la lectura guardada cuenta para la racha (decisión 2), aunque no apruebe.
+// - Arreglo del revisor del lote B: una sesión con fiable = false no cuenta para mejor_comprension
+//   (la fila de progreso se actualiza igual: intentos y estado; la sesión guarda su comprensión).
 import "fake-indexeddb/auto";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { CURSO } from "../contenido/curso";
 import { estadoDeLaRuta } from "../curso/ruta";
-import type { Perfil, RepositorioProgreso, Respuesta, Sesion } from "../datos/contratos";
+import type { Perfil, Premio, RepositorioProgreso, Respuesta, Sesion } from "../datos/contratos";
 import { abrirBase } from "../datos/esquema";
 import { crearRepositorio } from "../datos/repositorio";
 import { analizarRespaldo } from "../respaldo/analizar";
@@ -118,7 +131,7 @@ async function guardar(
 ): Promise<Sesion> {
   const res = await r.guardarLectura(perfilId, sesion, respuestas, leccionId);
   if (!res.ok) throw new Error(`no se pudo guardar la lectura: ${res.error}`);
-  return res.valor;
+  return res.valor.sesion;
 }
 
 async function tablas(nombre: string) {
@@ -246,7 +259,7 @@ describe("guardarLectura: lo que guarda", () => {
     expect(t.progreso).toEqual([]);
   });
 
-  it("deja ultima_actividad en el día local de la sesión (con lección y sin ella), sin tocar XP ni racha", async () => {
+  it("deja ultima_actividad en el día local de la sesión (con lección y sin ella); Bolt 023: con XP y racha", async () => {
     const nombre = nombreUnico();
     const r = repo(nombre);
     const ana = await crear(r, "Ana");
@@ -254,15 +267,18 @@ describe("guardarLectura: lo que guarda", () => {
     await guardar(r, ana.id);
     await guardar(r, beto.id, sesionDelTest({ creado_en: T2, leccion_id: null }), RESPUESTAS, null);
     const db = base(nombre);
+    // El test de lectura (id suelto) es una lección sin mini test: 10 XP la primera vez.
     expect(await db.table("perfiles").get(ana.id)).toMatchObject({
       ultima_actividad: diaLocal(T1),
-      xp_total: 0,
-      racha_actual: 0,
-      racha_maxima: 0,
+      xp_total: 10,
+      racha_actual: 1,
+      racha_maxima: 1,
     });
+    // Sin lección: 0 XP, pero la lectura cuenta para la racha.
     expect(await db.table("perfiles").get(beto.id)).toMatchObject({
       ultima_actividad: diaLocal(T2),
       xp_total: 0,
+      racha_actual: 1,
     });
   });
 
@@ -594,7 +610,7 @@ async function guardarLeccion(
 ): Promise<Sesion> {
   const res = await r.guardarLectura(perfilId, sesion, RESPUESTAS_PRACTICA, leccion);
   if (!res.ok) throw new Error(`no se pudo guardar: ${res.error}`);
-  return res.valor;
+  return res.valor.sesion;
 }
 async function filaDe(r: Repo, perfilId: string, leccionId: string) {
   const prog = await r.obtenerProgreso(perfilId);
@@ -651,10 +667,10 @@ describe("guardarLectura con la lección aprobada o no (Bolt 020)", () => {
     });
   });
 
-  it("un fallo no fiable con 100 % de comprensión: en_curso, y guarda la mayor (100)", async () => {
+  it("un fallo no fiable con 100 % de comprensión: en_curso, y (Bolt 023) no cuenta para la mejor comprensión", async () => {
     const r = repo(nombreUnico());
     const ana = await crear(r, "Ana");
-    await guardarLeccion(
+    const s = await guardarLeccion(
       r,
       ana.id,
       { id: "u1-l1", aprobada: false },
@@ -663,9 +679,11 @@ describe("guardarLectura con la lección aprobada o no (Bolt 020)", () => {
     expect(await filaDe(r, ana.id, "u1-l1")).toMatchObject({
       estado: "en_curso",
       intentos: 1,
-      mejor_comprension: 100,
+      mejor_comprension: null,
       completada_en: null,
     });
+    // La sesión sí guarda lo que respondió.
+    expect(s).toMatchObject({ comprension_pct: 100, fiable: false });
   });
 
   it("fallar y después aprobar: completada, con todos los intentos, la mayor comprensión y la fecha del aprobado", async () => {
@@ -749,7 +767,7 @@ describe("guardarLectura con la lección aprobada o no (Bolt 020)", () => {
     });
   });
 
-  it("completada y luego un fallo con MÁS comprensión (no fiable): sigue completada y sube la mejor", async () => {
+  it("completada y luego un fallo con MÁS comprensión (no fiable): sigue completada y (Bolt 023) la mejor no sube", async () => {
     const r = repo(nombreUnico());
     const ana = await crear(r, "Ana");
     await guardarLeccion(
@@ -766,7 +784,7 @@ describe("guardarLectura con la lección aprobada o no (Bolt 020)", () => {
     );
     expect(await filaDe(r, ana.id, "u1-l1")).toMatchObject({
       estado: "completada",
-      mejor_comprension: 100,
+      mejor_comprension: 60,
       intentos: 2,
       completada_en: T1,
     });
@@ -807,7 +825,7 @@ describe("guardarLectura con la lección aprobada o no (Bolt 020)", () => {
     ]);
   });
 
-  it("anota la actividad del día también cuando no aprueba, sin tocar XP ni racha", async () => {
+  it("anota la actividad del día también cuando no aprueba; Bolt 023: 0 XP, pero la racha cuenta", async () => {
     const nombre = nombreUnico();
     const r = repo(nombre);
     const ana = await crear(r, "Ana");
@@ -820,8 +838,8 @@ describe("guardarLectura con la lección aprobada o no (Bolt 020)", () => {
     expect(await base(nombre).table("perfiles").get(ana.id)).toMatchObject({
       ultima_actividad: diaLocal(T2),
       xp_total: 0,
-      racha_actual: 0,
-      racha_maxima: 0,
+      racha_actual: 1,
+      racha_maxima: 1,
     });
   });
 
@@ -1154,6 +1172,489 @@ describe("obtenerUltimaLectura (checkpoint 2 del lote B)", () => {
     expect(await r.obtenerUltimaLectura("x", "u1-l4")).toEqual({
       ok: false,
       error: "no_disponible",
+    });
+  });
+});
+
+// ---------- Bolt 023: XP y racha al guardar una lectura ----------
+
+describe("Bolt 023: guardarLectura devuelve la sesión y el premio", () => {
+  // Mediodía UTC: el mismo día local en cualquier zona de América.
+  const D1 = "2027-01-04T12:00:00.000Z"; // lunes, 2027-W01
+  const D1_TARDE = "2027-01-04T15:00:00.000Z";
+  const D2 = "2027-01-05T12:00:00.000Z";
+  const D3 = "2027-01-06T12:00:00.000Z";
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+  /** El reloj del equipo en `iso` (solo Date: IndexedDB simulada sigue con sus tiempos reales). */
+  function relojEn(iso: string) {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date(iso));
+  }
+  /** Luciérnaga con `aciertos` de 5 (fiable), guardada con { id, aprobada } como lo hace la lección. */
+  async function luciernaga(
+    r: Repo,
+    perfilId: string,
+    aciertos: number,
+    cuando: string,
+    cambios: Partial<SesionNueva> = {},
+  ): Promise<{ sesion: Sesion; premio: Premio }> {
+    relojEn(cuando);
+    const pct = aciertos * 20;
+    const sesion = sesionDeLuciernaga({
+      comprension_pct: pct,
+      ppm_efectiva: (200 * pct) / 100,
+      creado_en: cuando,
+      ...cambios,
+    });
+    const aprobada = sesion.fiable && pct >= 60;
+    const res = await r.guardarLectura(perfilId, sesion, RESPUESTAS_PRACTICA, {
+      id: "u1-l1",
+      aprobada,
+    });
+    if (!res.ok) throw new Error(`no se pudo guardar: ${res.error}`);
+    return res.valor;
+  }
+  /** El test de lectura, con el id suelto (como TestLectura.tsx). */
+  async function testDeLectura(r: Repo, perfilId: string, cuando: string, pct = 80) {
+    relojEn(cuando);
+    const res = await r.guardarLectura(
+      perfilId,
+      sesionDelTest({ creado_en: cuando, comprension_pct: pct }),
+      RESPUESTAS,
+      "u0-l1",
+    );
+    if (!res.ok) throw new Error(`no se pudo guardar el test: ${res.error}`);
+    return res.valor;
+  }
+  async function perfilGuardado(nombre: string, id: string) {
+    return (await base(nombre).table("perfiles").get(id)) as Fila;
+  }
+
+  it("devuelve { sesion, premio }: la sesión guardada y lo ganado", async () => {
+    const nombre = nombreUnico();
+    const r = repo(nombre);
+    const ana = await crear(r, "Ana");
+    const { sesion, premio } = await luciernaga(r, ana.id, 4, D1);
+    expect(sesion).toMatchObject({ perfil_id: ana.id, leccion_id: "u1-l1", comprension_pct: 80 });
+    expect((await tablas(nombre)).sesiones).toEqual([sesion]);
+    expect(premio).toEqual({
+      xp_ganado: 15,
+      xp_total: 15,
+      racha_actual: 1,
+      racha_subio: true,
+      uso_gracia: false,
+      meta: expect.objectContaining({ cumplida_ahora: false }),
+      medallas_nuevas: ["primera-lectura"],
+    });
+    expect(await perfilGuardado(nombre, ana.id)).toMatchObject({
+      xp_total: 15,
+      racha_actual: 1,
+      racha_maxima: 1,
+      ultima_actividad: diaLocal(D1),
+    });
+  });
+
+  for (const [aciertos, xp] of [
+    [3, 10],
+    [4, 15],
+    [5, 20],
+  ] as const)
+    it(`${aciertos} de 5 aprobada: ${xp} XP`, async () => {
+      const r = repo(nombreUnico());
+      const ana = await crear(r, "Ana");
+      const { premio } = await luciernaga(r, ana.id, aciertos, D1);
+      expect(premio).toMatchObject({ xp_ganado: xp, xp_total: xp });
+    });
+
+  it("no llegó a la nota mínima (2 de 5): 0 XP, la XP no baja y la racha cuenta", async () => {
+    const nombre = nombreUnico();
+    const r = repo(nombre);
+    const ana = await crear(r, "Ana");
+    await base(nombre).table("perfiles").update(ana.id, { xp_total: 30 });
+    const { premio } = await luciernaga(r, ana.id, 2, D1);
+    expect(premio).toEqual({
+      xp_ganado: 0,
+      xp_total: 30,
+      racha_actual: 1,
+      racha_subio: true,
+      uso_gracia: false,
+      meta: expect.objectContaining({ cumplida_ahora: false }),
+      medallas_nuevas: ["primera-lectura"],
+    });
+    expect(await perfilGuardado(nombre, ana.id)).toMatchObject({ xp_total: 30, racha_actual: 1 });
+  });
+
+  it("no fiable (5 de 5 demasiado rápido, aprobada: false): 0 XP, sin bonos", async () => {
+    const r = repo(nombreUnico());
+    const ana = await crear(r, "Ana");
+    const { premio } = await luciernaga(r, ana.id, 5, D1, { ppm: 3000, fiable: false });
+    expect(premio.xp_ganado).toBe(0);
+    expect(premio.xp_total).toBe(0);
+  });
+
+  it("practicar una lección ya completada: cada lectura aprobada vuelve a dar su XP", async () => {
+    const nombre = nombreUnico();
+    const r = repo(nombre);
+    const ana = await crear(r, "Ana");
+    await luciernaga(r, ana.id, 4, D1);
+    const otra = await luciernaga(r, ana.id, 5, D1_TARDE, { texto_id: "practica-2" });
+    expect(otra.premio).toEqual({
+      xp_ganado: 20,
+      xp_total: 35,
+      racha_actual: 1,
+      racha_subio: false,
+      uso_gracia: false,
+      meta: expect.objectContaining({ cumplida_ahora: false }),
+      medallas_nuevas: ["comprension-perfecta"],
+    });
+    const fallo = await luciernaga(r, ana.id, 1, D1_TARDE, { texto_id: "practica-3" });
+    expect(fallo.premio).toMatchObject({ xp_ganado: 0, xp_total: 35 });
+    expect(await perfilGuardado(nombre, ana.id)).toMatchObject({ xp_total: 35 });
+  });
+
+  it("el test de lectura (id suelto) es una lección sin mini test: 10 XP la primera vez, aunque tenga 80 %", async () => {
+    const nombre = nombreUnico();
+    const r = repo(nombre);
+    const ana = await crear(r, "Ana");
+    const { premio } = await testDeLectura(r, ana.id, D1, 80);
+    expect(premio).toEqual({
+      xp_ganado: 10,
+      xp_total: 10,
+      racha_actual: 1,
+      racha_subio: true,
+      uso_gracia: false,
+      meta: expect.objectContaining({ cumplida_ahora: false }),
+      medallas_nuevas: ["primera-lectura"],
+    });
+  });
+
+  it("el test de lectura repetido (ya completado): 0 XP", async () => {
+    const r = repo(nombreUnico());
+    const ana = await crear(r, "Ana");
+    await testDeLectura(r, ana.id, D1, 100);
+    const otra = await testDeLectura(r, ana.id, D2, 100);
+    expect(otra.premio).toEqual({
+      xp_ganado: 0,
+      xp_total: 10,
+      racha_actual: 2,
+      racha_subio: true,
+      uso_gracia: false,
+      meta: expect.objectContaining({ cumplida_ahora: false }),
+      medallas_nuevas: [],
+    });
+  });
+
+  it("el test de lectura con 0 de 5 también da sus 10 XP (no tiene nota mínima)", async () => {
+    const r = repo(nombreUnico());
+    const ana = await crear(r, "Ana");
+    const { premio } = await testDeLectura(r, ana.id, D1, 0);
+    expect(premio.xp_ganado).toBe(10);
+  });
+
+  it("sin lección (null): 0 XP, pero la lectura cuenta para la racha", async () => {
+    const r = repo(nombreUnico());
+    const ana = await crear(r, "Ana");
+    relojEn(D1);
+    const res = await r.guardarLectura(
+      ana.id,
+      sesionDeLuciernaga({ leccion_id: null, comprension_pct: 100, creado_en: D1 }),
+      RESPUESTAS_PRACTICA,
+      null,
+    );
+    if (!res.ok) throw new Error(res.error);
+    expect(res.valor.premio).toEqual({
+      xp_ganado: 0,
+      xp_total: 0,
+      racha_actual: 1,
+      racha_subio: true,
+      uso_gracia: false,
+      meta: expect.objectContaining({ cumplida_ahora: false }),
+      medallas_nuevas: ["primera-lectura", "comprension-perfecta"],
+    });
+  });
+
+  it("días seguidos: la racha sube una vez por día, aunque se lea varias veces", async () => {
+    const nombre = nombreUnico();
+    const r = repo(nombre);
+    const ana = await crear(r, "Ana");
+    expect((await luciernaga(r, ana.id, 3, D1)).premio).toMatchObject({
+      racha_actual: 1,
+      racha_subio: true,
+    });
+    expect((await luciernaga(r, ana.id, 3, D1_TARDE)).premio).toMatchObject({
+      racha_actual: 1,
+      racha_subio: false,
+    });
+    expect((await luciernaga(r, ana.id, 1, D2)).premio).toMatchObject({
+      racha_actual: 2,
+      racha_subio: true,
+      uso_gracia: false,
+      meta: expect.objectContaining({ cumplida_ahora: false }),
+    });
+    expect(await perfilGuardado(nombre, ana.id)).toMatchObject({
+      racha_actual: 2,
+      racha_maxima: 2,
+      ultima_actividad: diaLocal(D2),
+      gracia_usada_semana: null,
+    });
+  });
+
+  it("faltó un día con la gracia libre: la racha sigue (uso_gracia) y queda anotada la semana", async () => {
+    const nombre = nombreUnico();
+    const r = repo(nombre);
+    const ana = await crear(r, "Ana");
+    await luciernaga(r, ana.id, 4, D1);
+    const { premio } = await luciernaga(r, ana.id, 4, D3); // faltó el martes 5 (2027-W01)
+    expect(premio).toEqual({
+      xp_ganado: 15,
+      xp_total: 30,
+      racha_actual: 2,
+      racha_subio: true,
+      uso_gracia: true,
+      meta: expect.objectContaining({ cumplida_ahora: false }),
+      medallas_nuevas: [],
+    });
+    expect(await perfilGuardado(nombre, ana.id)).toMatchObject({
+      racha_actual: 2,
+      racha_maxima: 2,
+      gracia_usada_semana: "2027-W01",
+    });
+  });
+
+  it("faltó un día con la gracia de esa semana ya usada: vuelve a 1 y la máxima se conserva", async () => {
+    const nombre = nombreUnico();
+    const r = repo(nombre);
+    const ana = await crear(r, "Ana");
+    await base(nombre).table("perfiles").update(ana.id, {
+      xp_total: 240,
+      racha_actual: 7,
+      racha_maxima: 9,
+      ultima_actividad: "2027-01-04",
+      gracia_usada_semana: "2027-W01",
+    });
+    const { premio } = await luciernaga(r, ana.id, 4, D3);
+    expect(premio).toEqual({
+      xp_ganado: 15,
+      xp_total: 255,
+      racha_actual: 1,
+      racha_subio: true,
+      uso_gracia: false,
+      meta: expect.objectContaining({ cumplida_ahora: false }),
+      medallas_nuevas: ["primera-lectura", "racha-3", "racha-7"],
+    });
+    expect(await perfilGuardado(nombre, ana.id)).toMatchObject({
+      racha_actual: 1,
+      racha_maxima: 9,
+      gracia_usada_semana: "2027-W01",
+      ultima_actividad: diaLocal(D3),
+    });
+  });
+
+  it("reloj que retrocede: la XP se suma, pero la racha y la última actividad no bajan", async () => {
+    const nombre = nombreUnico();
+    const r = repo(nombre);
+    const ana = await crear(r, "Ana");
+    await base(nombre)
+      .table("perfiles")
+      .update(ana.id, {
+        racha_actual: 3,
+        racha_maxima: 3,
+        ultima_actividad: diaLocal(D3),
+      });
+    const { premio } = await luciernaga(r, ana.id, 4, D1);
+    expect(premio).toEqual({
+      xp_ganado: 15,
+      xp_total: 15,
+      racha_actual: 3,
+      racha_subio: false,
+      uso_gracia: false,
+      meta: expect.objectContaining({ cumplida_ahora: false }),
+      medallas_nuevas: ["primera-lectura", "racha-3"],
+    });
+    expect(await perfilGuardado(nombre, ana.id)).toMatchObject({
+      racha_actual: 3,
+      racha_maxima: 3,
+      ultima_actividad: diaLocal(D3),
+    });
+  });
+
+  it("el día de la racha es el de `sesion.creado_en` (reloj inyectado), no otro reloj", async () => {
+    const nombre = nombreUnico();
+    const r = repo(nombre);
+    const ana = await crear(r, "Ana");
+    await luciernaga(r, ana.id, 4, D1);
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date(D3)); // el equipo marca el 6; la sesión es del 5
+    const res = await r.guardarLectura(
+      ana.id,
+      sesionDeLuciernaga({ comprension_pct: 80, creado_en: D2 }),
+      RESPUESTAS_PRACTICA,
+      { id: "u1-l1", aprobada: true },
+    );
+    if (!res.ok) throw new Error(res.error);
+    expect(res.valor.premio).toMatchObject({
+      racha_actual: 2,
+      uso_gracia: false,
+      meta: expect.objectContaining({ cumplida_ahora: false }),
+    });
+    expect((await perfilGuardado(nombre, ana.id)).gracia_usada_semana).toBeNull();
+  });
+
+  it("dos lecturas aprobadas a la vez (dos pestañas, mismo día): las dos XP se suman y la racha cuenta una vez", async () => {
+    for (let i = 0; i < 3; i++) {
+      const nombre = nombreUnico();
+      const r = repo(nombre);
+      const otra = repo(nombre);
+      const ana = await crear(r, "Ana");
+      relojEn(D1);
+      const sesion = sesionDeLuciernaga({ comprension_pct: 80, creado_en: D1 });
+      const [a, b] = await Promise.all([
+        r.guardarLectura(ana.id, sesion, RESPUESTAS_PRACTICA, { id: "u1-l1", aprobada: true }),
+        otra.guardarLectura(ana.id, { ...sesion, creado_en: D1_TARDE }, RESPUESTAS_PRACTICA, {
+          id: "u1-l1",
+          aprobada: true,
+        }),
+      ]);
+      if (!a.ok || !b.ok) throw new Error("las dos debían guardarse");
+      expect(await perfilGuardado(nombre, ana.id), `vuelta ${i + 1}`).toMatchObject({
+        xp_total: 30,
+        racha_actual: 1,
+        racha_maxima: 1,
+      });
+      expect([a.valor.premio.xp_total, b.valor.premio.xp_total].sort((x, y) => x - y)).toEqual([
+        15, 30,
+      ]);
+      expect([a.valor.premio.racha_subio, b.valor.premio.racha_subio].sort()).toEqual([
+        false,
+        true,
+      ]);
+    }
+  });
+
+  it("dos tests de lectura a la vez (doble toque): los 10 XP de la primera vez se dan una sola vez", async () => {
+    const nombre = nombreUnico();
+    const r = repo(nombre);
+    const otra = repo(nombre);
+    const ana = await crear(r, "Ana");
+    relojEn(D1);
+    const [a, b] = await Promise.all([
+      r.guardarLectura(ana.id, sesionDelTest({ creado_en: D1 }), RESPUESTAS, "u0-l1"),
+      otra.guardarLectura(ana.id, sesionDelTest({ creado_en: D1_TARDE }), RESPUESTAS, "u0-l1"),
+    ]);
+    if (!a.ok || !b.ok) throw new Error("las dos debían guardarse");
+    expect([a.valor.premio.xp_ganado, b.valor.premio.xp_ganado].sort()).toEqual([0, 10]);
+    expect(await perfilGuardado(nombre, ana.id)).toMatchObject({ xp_total: 10 });
+  });
+
+  for (const tabla of ["respuestas", "progreso_leccion", "sesiones", "perfiles"]) {
+    it(`si falla la escritura en ${tabla}: nada cambia, ni la lectura ni la XP ni la racha`, async () => {
+      const nombre = nombreUnico();
+      const r = repo(nombre);
+      const ana = await crear(r, "Ana");
+      await base(nombre).table("perfiles").update(ana.id, {
+        xp_total: 40,
+        racha_actual: 2,
+        racha_maxima: 4,
+        ultima_actividad: "2027-01-03",
+        gracia_usada_semana: null,
+      });
+      const antes = await tablas(nombre);
+      romperEscrituras(nombre, tabla);
+      relojEn(D1);
+      const res = await r.guardarLectura(
+        ana.id,
+        sesionDeLuciernaga({ comprension_pct: 100, creado_en: D1 }),
+        RESPUESTAS_PRACTICA,
+        { id: "u1-l1", aprobada: true },
+      );
+      expect(res).toEqual({ ok: false, error: "cuota_llena" });
+      vi.restoreAllMocks();
+      expect(await tablas(nombre)).toEqual(antes);
+    });
+  }
+
+  it("perfil que no existe: perfil_inexistente, sin premio y sin tocar a nadie", async () => {
+    const nombre = nombreUnico();
+    const r = repo(nombre);
+    const ana = await crear(r, "Ana");
+    const res = await r.guardarLectura(
+      "no-existe",
+      sesionDeLuciernaga({ comprension_pct: 100 }),
+      RESPUESTAS_PRACTICA,
+      { id: "u1-l1", aprobada: true },
+    );
+    expect(res).toEqual({ ok: false, error: "perfil_inexistente" });
+    expect(await perfilGuardado(nombre, ana.id)).toMatchObject({ xp_total: 0, racha_actual: 0 });
+  });
+
+  it("no toca la XP ni la racha de otros perfiles", async () => {
+    const nombre = nombreUnico();
+    const r = repo(nombre);
+    const ana = await crear(r, "Ana");
+    const beto = await crear(r, "Beto");
+    await luciernaga(r, ana.id, 5, D1);
+    expect(await perfilGuardado(nombre, beto.id)).toMatchObject({
+      xp_total: 0,
+      racha_actual: 0,
+      racha_maxima: 0,
+      ultima_actividad: null,
+    });
+  });
+});
+
+describe("Bolt 023 (arreglo del lote B): mejor_comprension no cuenta las lecturas no fiables", () => {
+  it("una lectura no fiable aprobada por error del que llama tampoco sube la mejor comprensión", async () => {
+    // La pantalla nunca aprueba una lectura no fiable (D-43); aun así, el repositorio no la cuenta.
+    const r = repo(nombreUnico());
+    const ana = await crear(r, "Ana");
+    await guardarLeccion(
+      r,
+      ana.id,
+      { id: "u1-l1", aprobada: true },
+      sesionDeLuciernaga({ comprension_pct: 60 }),
+    );
+    await guardarLeccion(
+      r,
+      ana.id,
+      { id: "u1-l1", aprobada: true },
+      sesionDeLuciernaga({ comprension_pct: 100, ppm: 3000, fiable: false, creado_en: T2 }),
+    );
+    expect((await filaDe(r, ana.id, "u1-l1"))?.mejor_comprension).toBe(60);
+  });
+
+  it("una fiable después de una no fiable sí cuenta", async () => {
+    const r = repo(nombreUnico());
+    const ana = await crear(r, "Ana");
+    await guardarLeccion(
+      r,
+      ana.id,
+      { id: "u1-l1", aprobada: false },
+      sesionDeLuciernaga({ comprension_pct: 100, ppm: 3000, fiable: false }),
+    );
+    await guardarLeccion(
+      r,
+      ana.id,
+      { id: "u1-l1", aprobada: false },
+      sesionDeLuciernaga({ comprension_pct: 40, creado_en: T2 }),
+    );
+    expect(await filaDe(r, ana.id, "u1-l1")).toMatchObject({
+      estado: "en_curso",
+      intentos: 2,
+      mejor_comprension: 40,
+    });
+  });
+
+  it("el test de lectura no fiable completa la lección, pero sin mejor comprensión", async () => {
+    const r = repo(nombreUnico());
+    const ana = await crear(r, "Ana");
+    await guardar(r, ana.id, sesionDelTest({ comprension_pct: 100, ppm: 2000, fiable: false }));
+    expect(await filaDe(r, ana.id, "u0-l1")).toMatchObject({
+      estado: "completada",
+      intentos: 1,
+      mejor_comprension: null,
     });
   });
 });

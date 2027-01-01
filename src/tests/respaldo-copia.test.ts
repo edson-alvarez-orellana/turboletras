@@ -89,7 +89,9 @@ function registros(): RegistrosPerfil {
       tema: "oscuro",
       creado_en: "2026-12-01T10:00:00.000Z",
       ultimo_respaldo: null,
+      meta_cumplida_dia: null,
       recordatorio_respaldo: false,
+      sonidos: false, // Bolt 027
     },
     progreso_leccion: [
       { perfil_id: "p1", leccion_id: "u1-l1", estado: "completada", mejor_comprension: 80 },
@@ -105,6 +107,28 @@ function registros(): RegistrosPerfil {
       { id: "r3", sesion_id: "s2", pregunta_id: "q3", correcta: true },
     ],
     medallas_perfil: [{ perfil_id: "p1", medalla_id: "m1", obtenida_en: "2026-12-02" }],
+    resultados_juego: [
+      {
+        id: "j1",
+        perfil_id: "p1",
+        leccion_id: "u1-l2",
+        juego: "dedo_y_lapiz",
+        puntaje: 11,
+        total: null,
+        duracion_ms: 120_000,
+        creado_en: "2026-12-03T10:00:00.000Z",
+      },
+      {
+        id: "j2",
+        perfil_id: "p1",
+        leccion_id: "u1-l3",
+        juego: "encuentra_renglon",
+        puntaje: 6,
+        total: 8,
+        duracion_ms: 90_000,
+        creado_en: "2026-12-03T10:05:00.000Z",
+      },
+    ],
   };
 }
 
@@ -187,10 +211,32 @@ describe("comoCopia", () => {
       sesiones: [],
       respuestas: [],
       medallas_perfil: [],
+      resultados_juego: [],
     };
     const c = comoCopia(vacio);
     expect(c.perfil.id).not.toBe("p1");
     expect(c.sesiones).toEqual([]);
     expect(c.respuestas).toEqual([]);
+    expect(c.resultados_juego).toEqual([]);
+  });
+
+  // @QA Bolt 024 (D-44): los resultados de los juegos se copian como las demás tablas.
+  it("Bolt 024: los resultados de los juegos reciben ids nuevos y apuntan al perfil nuevo", () => {
+    const original = registros();
+    const c = comoCopia(original);
+    expect(c.resultados_juego).toHaveLength(2);
+    const ids = c.resultados_juego.map((j) => j.id);
+    for (const id of ids) expect(["j1", "j2", "p1", "s1", "s2"]).not.toContain(id);
+    expect(new Set([...ids, c.perfil.id, ...c.sesiones.map((s) => s.id)]).size).toBe(
+      ids.length + 1 + c.sesiones.length,
+    );
+    expect(c.resultados_juego.every((j) => j.perfil_id === c.perfil.id)).toBe(true);
+    // Todo lo demás de cada fila se conserva.
+    expect(c.resultados_juego.map(({ id: _i, perfil_id: _p, ...r }) => r)).toEqual(
+      original.resultados_juego.map(({ id: _i, perfil_id: _p, ...r }) => r),
+    );
+    // Dos copias no comparten ids de resultados.
+    const otra = comoCopia(registros());
+    expect(otra.resultados_juego.map((j) => j.id).filter((id) => ids.includes(id))).toEqual([]);
   });
 });

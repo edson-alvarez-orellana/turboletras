@@ -139,8 +139,9 @@ test.describe("guardar con descarga directa (Chromium real)", () => {
     const { texto, archivo } = await leerDescarga(descarga);
 
     expect(archivo.formato).toBe("lectura-respaldo");
-    expect(archivo.version_formato).toBe(1);
-    expect(archivo.version_esquema).toBe(1);
+    // Bolt 024 (D-44): formato y esquema 2, con los resultados de los juegos de cada perfil.
+    expect(archivo.version_formato).toBe(2);
+    expect(archivo.version_esquema).toBe(2);
     expect(archivo.app).toMatch(/^\d+\.\d+\.\d+/);
     expect(new Date(archivo.exportado_en).toISOString()).toBe(archivo.exportado_en);
     expect(Math.abs(Date.now() - new Date(archivo.exportado_en).getTime())).toBeLessThan(120_000);
@@ -151,6 +152,7 @@ test.describe("guardar con descarga directa (Chromium real)", () => {
     expect(p?.sesiones).toHaveLength(2);
     expect(p?.respuestas).toHaveLength(3);
     expect(p?.medallas_perfil).toHaveLength(2);
+    expect(p?.resultados_juego).toEqual([]);
     expect(texto).not.toContain("apodo_normalizado");
     expect(texto).not.toContain("Beto");
 

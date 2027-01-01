@@ -1,0 +1,130 @@
+.tarjeta {
+  background: var(--card);
+  border: 2px solid var(--border);
+  border-radius: 20px;
+  box-shadow: 0 4px 0 var(--border);
+  padding: 14px 12px;
+  margin: 12px 0;
+  color: var(--text);
+}
+.tarjeta h3 {
+  margin: 0 0 6px;
+  font-size: 19px;
+}
+.ajuste {
+  margin: 12px 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.ajuste > legend {
+  padding: 0;
+}
+.ajuste > legend,
+.ajuste > b {
+  display: block;
+  margin-bottom: 6px;
+  font-weight: 800;
+}
+.segmentos {
+  display: flex;
+  border: 2px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+}
+.segmentos button {
+  flex: 1 1 0;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 2px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  border: 0;
+  background: var(--card);
+  color: var(--text);
+  cursor: pointer;
+}
+.segmentos button + button {
+  border-left: 2px solid var(--border);
+}
+.segmentos button[aria-pressed="true"] {
+  background: var(--primary);
+  color: var(--primary-ink);
+}
+.segmentos button:focus-visible {
+  outline: 4px solid var(--focus);
+  outline-offset: -4px;
+}
+.lista {
+  width: 100%;
+  min-height: 48px;
+  padding: 8px 10px;
+  font: inherit;
+  color: var(--text);
+  background: var(--card);
+  border: 2px solid var(--border);
+  border-radius: 14px;
+}
+.lista:focus-visible {
+  outline: 4px solid var(--focus);
+  outline-offset: 2px;
+}
+.opcion {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  border: 2px solid var(--border);
+  border-radius: 16px;
+  padding: 12px;
+  margin: 8px 0 12px;
+  background: var(--card);
+  cursor: pointer;
+  min-height: 56px;
+}
+.opcion input {
+  margin-top: 3px;
+  width: 22px;
+  height: 22px;
+  accent-color: var(--primary);
+  flex: none;
+}
+.opcion b {
+  display: block;
+}
+.opcion small {
+  display: block;
+  color: var(--muted);
+  font-size: 15px;
+}
+.opcion:has(input:checked) {
+  border-color: var(--primary);
+  background: var(--soft);
+}
+.opcion:has(input:focus-visible) {
+  outline: 4px solid var(--focus);
+  outline-offset: 2px;
+}
+.privacidad {
+  margin: 0;
+  font-size: 15px;
+  color: var(--text);
+}
+.aviso {
+  min-height: 24px;
+  text-align: center;
+  font-weight: 800;
+  color: var(--ok);
+}
+.fallo {
+  margin: 0;
+  text-align: center;
+  font-weight: 800;
+  color: var(--near);
+}
+@media (min-width: 360px) {
+  .segmentos button {
+    font-size: 15px;
+    padding: 0 6px;
+  }
+}

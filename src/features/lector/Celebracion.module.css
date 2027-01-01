@@ -1,0 +1,118 @@
+.celebracion {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin: 0 0 4px;
+  pointer-events: none;
+}
+.celebracion:empty {
+  display: none;
+}
+/* El anillo que se completa alrededor de 🎯. */
+.anillo {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+}
+.anillo svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  rotate: -90deg;
+}
+.pista,
+.trazo {
+  fill: none;
+  stroke-width: 5;
+}
+.pista {
+  stroke: var(--soft);
+}
+.trazo {
+  stroke: var(--accent);
+  stroke-linecap: round;
+  stroke-dasharray: 126;
+  stroke-dashoffset: 0;
+  animation: anillo 1.2s ease-out both;
+}
+@keyframes anillo {
+  from {
+    stroke-dashoffset: 126;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.diana {
+  font-size: 26px;
+  line-height: 1;
+}
+/* La medalla aparece girando, con un brillo. */
+.medalla {
+  display: inline-grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--soft);
+  border: 2px solid var(--border);
+  font-size: 30px;
+  line-height: 1;
+  animation: medalla 1.2s ease-out both;
+}
+@keyframes medalla {
+  0% {
+    transform: rotateY(0deg) scale(0.4);
+    box-shadow: 0 0 0 0 transparent;
+  }
+  60% {
+    transform: rotateY(540deg) scale(1.1);
+    box-shadow: 0 0 18px 4px #facc15;
+  }
+  100% {
+    transform: rotateY(720deg) scale(1);
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
+/* Confeti de la unidad: encima de todo, sin capturar toques ni crear scroll. */
+.confeti {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 50;
+}
+.confeti i {
+  position: absolute;
+  top: -12px;
+  width: 8px;
+  height: 14px;
+  border-radius: 2px;
+  animation: caer 1.5s ease-in both;
+}
+@keyframes caer {
+  from {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  to {
+    transform: translateY(100vh);
+    opacity: 0;
+  }
+}
+/* Solo para lectores de pantalla. */
+.paraLectores {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}

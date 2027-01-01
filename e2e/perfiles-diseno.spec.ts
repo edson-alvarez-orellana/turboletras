@@ -165,6 +165,9 @@ test("el cuadro de borrar devuelve el foco a quien lo abrió y se anuncia como d
   await sembrarPerfiles(page, [{ apodo: "Ana" }]);
   await page.goto("/");
   await asegurarPerfil(page, "Ana");
+  // Bolt 026: «Borrar este perfil» está en Ajustes.
+  await accion(page, /^(⚙\s*)?Ajustes$/).click();
+  await expect(page).toHaveURL(/\/ajustes$/);
   const abridor = accion(page, "Borrar este perfil");
   await abridor.focus();
   await page.keyboard.press("Enter");

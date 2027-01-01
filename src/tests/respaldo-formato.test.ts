@@ -23,6 +23,7 @@ function perfil(id: string, apodo: string, extra: Record<string, unknown> = {}):
     tema: "auto",
     creado_en: "2026-12-01T10:00:00.000Z",
     ultimo_respaldo: null,
+    meta_cumplida_dia: null,
     recordatorio_respaldo: true,
     ...extra,
   } as Perfil;
@@ -76,23 +77,47 @@ function registros(id: string, apodo: string, conDatos = false): RegistrosPerfil
     medallas_perfil: conDatos
       ? [{ perfil_id: id, medalla_id: "m1", obtenida_en: "2026-12-02T10:00:00.000Z" }]
       : [],
+    // Bolt 024 (D-44): la sexta tabla del perfil.
+    resultados_juego: conDatos
+      ? [
+          {
+            id: `${id}-j1`,
+            perfil_id: id,
+            leccion_id: "u1l2",
+            juego: "dedo_y_lapiz",
+            puntaje: 12,
+            total: null,
+            duracion_ms: 120_000,
+            creado_en: "2026-12-02T10:05:00.000Z",
+          },
+        ]
+      : [],
   };
 }
 
 describe("armarRespaldo: estructura de plan-tecnico 5.4", () => {
-  it("un perfil: cabecera, perfil con sus cinco tablas e integridad SHA-256", async () => {
+  it("un perfil: cabecera, perfil con sus seis tablas e integridad SHA-256 (Bolt 024: formato 2)", async () => {
     const r = await armarRespaldo([registros("p1", "Ana", true)], AHORA, "0.1.0");
     expect(r.formato).toBe("lectura-respaldo");
-    expect(r.version_formato).toBe(1);
+    expect(r.version_formato).toBe(2);
+    expect(r.version_esquema).toBe(2);
     expect(r.version_formato).toBe(VERSION_FORMATO);
     expect(r.version_esquema).toBe(VERSION_ESQUEMA);
     expect(r.exportado_en).toBe("2026-12-07T15:30:00.000Z");
     expect(r.app).toBe("0.1.0");
     expect(r.perfiles).toHaveLength(1);
     expect(Object.keys(r.perfiles[0] ?? {}).sort()).toEqual(
-      ["medallas_perfil", "perfil", "progreso_leccion", "respuestas", "sesiones"].sort(),
+      [
+        "medallas_perfil",
+        "perfil",
+        "progreso_leccion",
+        "respuestas",
+        "resultados_juego",
+        "sesiones",
+      ].sort(),
     );
     expect(r.perfiles[0]?.sesiones).toHaveLength(1);
+    expect(r.perfiles[0]?.resultados_juego).toHaveLength(1);
     expect(r.integridad.algoritmo).toBe("SHA-256");
     expect(r.integridad.huella).toMatch(/^[0-9a-f]{64}$/);
   });
@@ -115,6 +140,7 @@ describe("armarRespaldo: estructura de plan-tecnico 5.4", () => {
       const id = p.perfil.id;
       expect(p.sesiones.every((s: { perfil_id: string }) => s.perfil_id === id)).toBe(true);
       expect(p.progreso_leccion.every((s: { perfil_id: string }) => s.perfil_id === id)).toBe(true);
+      expect(p.resultados_juego.every((s: { perfil_id: string }) => s.perfil_id === id)).toBe(true);
     }
   });
 
@@ -124,6 +150,7 @@ describe("armarRespaldo: estructura de plan-tecnico 5.4", () => {
     expect(r.perfiles[0]?.sesiones).toEqual([]);
     expect(r.perfiles[0]?.respuestas).toEqual([]);
     expect(r.perfiles[0]?.medallas_perfil).toEqual([]);
+    expect(r.perfiles[0]?.resultados_juego).toEqual([]);
   });
 
   it("ocho perfiles a la vez", async () => {
@@ -180,8 +207,8 @@ describe("esquemaRespaldo (zod): el contrato del archivo", () => {
     expect(esquemaRespaldo.safeParse(r).success).toBe(false);
   });
 
-  it("rechaza una version de formato futura (2) y la 0", async () => {
-    for (const v of [2, 99, 0]) {
+  it("rechaza una version de formato futura (3) y la 0", async () => {
+    for (const v of [3, 99, 0]) {
       const r = clon(await valido());
       r.version_formato = v;
       expect(esquemaRespaldo.safeParse(r).success, `version ${v}`).toBe(false);
@@ -257,4 +284,43 @@ describe("esquemaRespaldo (zod): el contrato del archivo", () => {
     esquemaRespaldo.safeParse(hostil);
     expect(({} as Record<string, unknown>).polucion).toBeUndefined();
   });
+});
+
+// @QA Bolt 024 (D-44): la tabla resultados_juego en el contrato del archivo.
+describe("esquemaRespaldo: resultados_juego (Bolt 024)", () => {
+  const valido = () => armarRespaldo([registros("p1", "Ana", true)], AHORA, "0.1.0");
+  // biome-ignore lint/suspicious/noExplicitAny: se alteran campos con tipos invalidos a proposito
+  const clon = (x: unknown): any => JSON.parse(JSON.stringify(x));
+
+  it("acepta los dos juegos, total null u 8 y puntaje 0", async () => {
+    const r = clon(await valido());
+    const base = r.perfiles[0].resultados_juego[0];
+    r.perfiles[0].resultados_juego = [
+      { ...base, id: "a", juego: "dedo_y_lapiz", puntaje: 0, total: null },
+      { ...base, id: "b", juego: "encuentra_renglon", puntaje: 8, total: 8 },
+    ];
+    expect(esquemaRespaldo.safeParse(r).success).toBe(true);
+  });
+
+  it("rechaza si falta la tabla resultados_juego en un perfil del formato actual", async () => {
+    const r = clon(await valido());
+    delete r.perfiles[0].resultados_juego;
+    expect(esquemaRespaldo.safeParse(r).success).toBe(false);
+  });
+
+  for (const [caso, alterar] of [
+    ["puntaje negativo", (j: Record<string, unknown>) => (j.puntaje = -1)],
+    ["puntaje con decimales", (j: Record<string, unknown>) => (j.puntaje = 2.5)],
+    ["puntaje como texto", (j: Record<string, unknown>) => (j.puntaje = "12")],
+    ["juego desconocido", (j: Record<string, unknown>) => (j.juego = "ajedrez")],
+    ["duración negativa", (j: Record<string, unknown>) => (j.duracion_ms = -5)],
+    ["sin id", (j: Record<string, unknown>) => delete j.id],
+    ["sin perfil_id", (j: Record<string, unknown>) => delete j.perfil_id],
+    ["id demasiado largo", (j: Record<string, unknown>) => (j.id = "a".repeat(10_000))],
+  ] as const)
+    it(`rechaza un resultado de juego mal formado: ${caso}`, async () => {
+      const r = clon(await valido());
+      alterar(r.perfiles[0].resultados_juego[0]);
+      expect(esquemaRespaldo.safeParse(r).success).toBe(false);
+    });
 });

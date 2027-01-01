@@ -165,7 +165,7 @@ Cambios a definir en el **Bolt** que corresponda (no se implementan aún):
 
 1. **Tipo de ejercicio** en el contenido de cada lección: `lectura_guiada`, `lectura_automatica`, `test_lectura`, `cuestionario_habitos`, `relampago`, `columna_central`, `cortar_ideas`, `ordenar_trozos`, `elegir_resumen`, `previsualizar`, `mapa_ideas`, `recordar_sin_mirar`, `detective_palabras`, `partes_palabra`, `caza_datos`, `hojear`, `calentamiento`, y los de los libros que entren (`mitad_palabra`, `palabras_huecos`, `cuento_columna`).
 2. **Tipo de pregunta nuevo:** `critica`, que se suma a `literal`, `inferencia`, `vocabulario` e `idea_principal`.
-3. **Resultados por juego:** una tabla `resultados_juego` (perfil, juego, fecha, puntaje y métricas propias como intentos de retroceso o tiempo de exposición), distinta de `sesiones`, que sigue reservada a las lecturas con PPM.
+3. **Resultados por juego:** una tabla `resultados_juego` (perfil, juego, fecha, puntaje y métricas propias como intentos de retroceso o tiempo de exposición), distinta de `sesiones`, que sigue reservada a las lecturas con PPM. **Hecho en el Bolt 024** (esquema versión 2, D-44) para «Encuentra tu renglón» y «Dedo y lápiz»; los juegos nuevos suman su valor de `juego`.
 4. **Datos del perfil:** el resultado de J-0.2 (hábitos) y el **campo cómodo** medido por J-3.6 se guardan en el perfil.
 5. **Repasos programados** para J-5.5 y J-6.4: una tabla `repasos` (perfil, elemento, próxima fecha), calculada localmente.
 6. **Respaldo:** exportar e importar deben incluir las tablas nuevas, con migración del archivo ([plan-tecnico.md](plan-tecnico.md), sección 5.4).

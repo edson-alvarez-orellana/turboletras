@@ -28,6 +28,7 @@ const TABLAS = [
   "sesiones",
   "respuestas",
   "medallas_perfil",
+  "resultados_juego", // Bolt 024 (D-44)
 ] as const;
 
 let n = 0;
@@ -96,6 +97,29 @@ function filas(perfilId: string, prefijo = perfilId) {
       medalla_id: m,
       obtenida_en: "2026-12-02T10:00:00.000Z",
     })),
+    // Bolt 024 (D-44): un resultado de cada juego.
+    resultados_juego: [
+      {
+        id: `${prefijo}-j1`,
+        perfil_id: perfilId,
+        leccion_id: "u1-l2",
+        juego: "dedo_y_lapiz" as const,
+        puntaje: 12,
+        total: null,
+        duracion_ms: 120_000,
+        creado_en: "2026-12-02T10:05:00.000Z",
+      },
+      {
+        id: `${prefijo}-j2`,
+        perfil_id: perfilId,
+        leccion_id: "u1-l3",
+        juego: "encuentra_renglon" as const,
+        puntaje: 7,
+        total: 8,
+        duracion_ms: 95_000,
+        creado_en: "2026-12-02T10:10:00.000Z",
+      },
+    ],
   };
 }
 
@@ -115,7 +139,9 @@ function perfilDelArchivo(id: string, apodo: string, extra: Partial<Perfil> = {}
     tema: "oscuro",
     creado_en: "2026-11-01T10:00:00.000Z",
     ultimo_respaldo: null,
+    meta_cumplida_dia: null,
     recordatorio_respaldo: false,
+    sonidos: false, // Bolt 027
     ...extra,
   };
 }
@@ -160,6 +186,7 @@ async function sembrar(nombre: string, perfilId: string, prefijo = perfilId) {
   await db.table("sesiones").bulkAdd(f.sesiones);
   await db.table("respuestas").bulkAdd(f.respuestas);
   await db.table("medallas_perfil").bulkAdd(f.medallas_perfil);
+  await db.table("resultados_juego").bulkAdd(f.resultados_juego);
 }
 
 const clave = (f: Fila) =>
@@ -259,6 +286,12 @@ describe("Reemplazar", () => {
     expect(t.sesiones?.filter(deAna).map((s) => s.id)).toEqual([`${ana.id}-s1`, `${ana.id}-s2`]);
     expect(t.respuestas?.filter((x) => String(x.id).includes("viejo"))).toEqual([]);
     expect(t.sesiones?.filter((x) => String(x.id).includes("viejo"))).toEqual([]);
+    // Bolt 024: tampoco quedan resultados de juego viejos; entran los del archivo.
+    expect(t.resultados_juego?.filter((x) => String(x.id).includes("viejo"))).toEqual([]);
+    expect(t.resultados_juego?.filter(deAna).map((x) => x.id)).toEqual([
+      `${ana.id}-j1`,
+      `${ana.id}-j2`,
+    ]);
     // Ninguna respuesta queda colgando de una sesión que ya no existe.
     const sesiones = new Set(t.sesiones?.map((s) => s.id));
     expect(t.respuestas?.every((x) => sesiones.has(x.sesion_id))).toBe(true);
@@ -284,7 +317,12 @@ describe("Reemplazar", () => {
 
     const t = await volcar(nombre);
     expect(t.perfiles?.map((p) => [p.id, p.apodo])).toEqual([["f1", "Mateo"]]);
-    for (const tabla of ["progreso_leccion", "sesiones", "medallas_perfil"] as const) {
+    for (const tabla of [
+      "progreso_leccion",
+      "sesiones",
+      "medallas_perfil",
+      "resultados_juego",
+    ] as const) {
       expect(
         t[tabla]?.some((f) => f.perfil_id === local.id),
         tabla,
@@ -344,6 +382,15 @@ describe("Guardar como copia", () => {
     expect(respuestasCopia.some((x) => respuestasArchivo.has(String(x.id)))).toBe(false);
     expect(t.progreso_leccion?.filter((f) => f.perfil_id === copia?.id)).toHaveLength(2);
     expect(t.medallas_perfil?.filter((f) => f.perfil_id === copia?.id)).toHaveLength(2);
+    // Bolt 024: los resultados de juego de la copia tienen ids nuevos y apuntan a la copia.
+    const resultadosArchivo = new Set(delArchivo.resultados_juego.map((x) => String(x.id)));
+    const juegosCopia = t.resultados_juego?.filter((f) => f.perfil_id === copia?.id) ?? [];
+    expect(juegosCopia).toHaveLength(2);
+    expect(juegosCopia.some((x) => resultadosArchivo.has(String(x.id)))).toBe(false);
+    expect(juegosCopia.map((x) => [x.juego, x.puntaje]).sort()).toEqual([
+      ["dedo_y_lapiz", 12],
+      ["encuentra_renglon", 7],
+    ]);
   });
 
   it("choque por id: la copia recibe otro id (no pisa al local)", async () => {
@@ -357,6 +404,7 @@ describe("Guardar como copia", () => {
     expect(t.perfiles?.find((p) => p.id === ana.id)?.apodo).toBe("Ana");
     expect(t.sesiones).toHaveLength(4);
     expect(t.respuestas).toHaveLength(6);
+    expect(t.resultados_juego).toHaveLength(4);
   });
 
   it("si « (copia)» ya existe en el equipo, usa « (copia 2)»", async () => {
@@ -509,6 +557,21 @@ describe("otra pestaña y conflictos de ids", () => {
     await sembrar(nombre, ana.id);
     const beto = registros("f2", "Beto");
     beto.respuestas = beto.respuestas.map((x, i) => (i === 0 ? { ...x, id: `${ana.id}-r1` } : x));
+    const antes = await volcar(nombre);
+    const res = await r.importarRespaldo(informe([beto], [ana]), { f2: "importar" });
+    expect(res).toEqual({ ok: false, error: "conflicto_ids" });
+    expect(await volcar(nombre)).toEqual(antes);
+  });
+
+  it("Bolt 024: un resultado de juego del archivo con el id de uno de otro perfil: conflicto_ids, sin cambios", async () => {
+    const nombre = nombreUnico();
+    const r = repo(nombre);
+    const ana = await crear(r, "Ana");
+    await sembrar(nombre, ana.id);
+    const beto = registros("f2", "Beto");
+    beto.resultados_juego = beto.resultados_juego.map((x, i) =>
+      i === 0 ? { ...x, id: `${ana.id}-j1` } : x,
+    );
     const antes = await volcar(nombre);
     const res = await r.importarRespaldo(informe([beto], [ana]), { f2: "importar" });
     expect(res).toEqual({ ok: false, error: "conflicto_ids" });
