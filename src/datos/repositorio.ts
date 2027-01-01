@@ -8,6 +8,7 @@ import {
   type ErrorRepositorio,
   MAX_PERFILES,
   type Perfil,
+  type Premio,
   type ProgresoLeccion,
   type RegistrosPerfil,
   type RepositorioProgreso,
@@ -27,6 +28,8 @@ import {
 
 export type { FabricaIndexedDB } from "./esquema";
 
+import { actualizarRacha } from "../curso/racha";
+import { type Actividad, xpDeActividad } from "../curso/xp";
 import { diaLocal } from "./dia";
 import { normalizarApodo } from "./normalizar";
 
@@ -85,7 +88,7 @@ function aProgreso(fila: Record<string, unknown>): ProgresoLeccion {
 
 /**
  * Marca una lección como completada: suma un intento, guarda la mayor comprensión y la fecha de la
- * primera vez, y anota la actividad del día. Se llama DENTRO de una transacción de escritura.
+ * primera vez. Se llama DENTRO de una transacción de escritura. Devuelve si ya estaba completada.
  */
 async function marcarCompletada(
   db: BaseLectura,
@@ -93,7 +96,7 @@ async function marcarCompletada(
   leccionId: string,
   comprension: number | null,
   cuando: string,
-): Promise<ProgresoLeccion> {
+): Promise<{ yaCompletada: boolean }> {
   const previa = await db.progreso_leccion.get([perfil.id, leccionId]);
   const antes = previa ? aProgreso(previa) : null;
   const fila: ProgresoLeccion = {
@@ -105,8 +108,7 @@ async function marcarCompletada(
     completada_en: antes?.completada_en ?? cuando,
   };
   await db.progreso_leccion.put(fila);
-  await anotarActividad(db, perfil, cuando);
-  return fila;
+  return { yaCompletada: antes?.estado === "completada" };
 }
 
 /**
@@ -118,8 +120,7 @@ async function marcarIntento(
   perfil: FilaPerfil,
   leccionId: string,
   comprension: number | null,
-  cuando: string,
-): Promise<ProgresoLeccion> {
+): Promise<void> {
   const previa = await db.progreso_leccion.get([perfil.id, leccionId]);
   const antes = previa ? aProgreso(previa) : null;
   const completada = antes?.estado === "completada";
@@ -132,15 +133,43 @@ async function marcarIntento(
     completada_en: completada ? (antes?.completada_en ?? null) : null,
   };
   await db.progreso_leccion.put(fila);
-  await anotarActividad(db, perfil, cuando);
-  return fila;
 }
 
-/** La actividad del día cuenta para los avisos de respaldo (pendiente.ts y analizar.ts). */
-async function anotarActividad(db: BaseLectura, perfil: FilaPerfil, cuando: string) {
-  const dia = diaLocal(cuando);
-  if (perfil.ultima_actividad === null || perfil.ultima_actividad < dia)
-    await db.perfiles.update(perfil.id, { ultima_actividad: dia });
+/**
+ * Anota la actividad del día (la usan la racha y los avisos de respaldo), suma la XP y actualiza
+ * la racha (Bolt 023). Se llama DENTRO de la transacción de escritura, con el perfil recién leído.
+ */
+async function premiar(
+  db: BaseLectura,
+  perfil: FilaPerfil,
+  cuando: string,
+  actividad: Actividad | null,
+): Promise<Premio> {
+  const xp = actividad ? xpDeActividad(actividad) : 0;
+  const racha = actualizarRacha(
+    {
+      racha_actual: perfil.racha_actual,
+      racha_maxima: perfil.racha_maxima,
+      ultima_actividad: perfil.ultima_actividad,
+      gracia_usada_semana: perfil.gracia_usada_semana,
+    },
+    diaLocal(cuando),
+  );
+  const xp_total = perfil.xp_total + xp;
+  await db.perfiles.update(perfil.id, {
+    xp_total,
+    racha_actual: racha.racha_actual,
+    racha_maxima: racha.racha_maxima,
+    ultima_actividad: racha.ultima_actividad,
+    gracia_usada_semana: racha.gracia_usada_semana,
+  });
+  return {
+    xp_ganado: xp,
+    xp_total,
+    racha_actual: racha.racha_actual,
+    racha_subio: racha.subio,
+    uso_gracia: racha.usoGracia,
+  };
 }
 
 /** La mejor comprensión entre la guardada y la nueva; null no cuenta. */
@@ -393,7 +422,17 @@ export function crearRepositorio(
         db.transaction("rw", [db.perfiles, db.progreso_leccion], async () => {
           const perfil = await db.perfiles.get(perfilId);
           if (!perfil) throw new ErrorDeRegla("perfil_inexistente");
-          return marcarCompletada(db, perfil, leccionId, datos.comprension, datos.cuando);
+          const { yaCompletada } = await marcarCompletada(
+            db,
+            perfil,
+            leccionId,
+            datos.comprension,
+            datos.cuando,
+          );
+          return premiar(db, perfil, datos.cuando, {
+            tipo: "sin_texto",
+            primeraVez: !yaCompletada,
+          });
         }),
       ),
 
@@ -413,17 +452,31 @@ export function crearRepositorio(
               sesion_id: fila.id,
             }));
             await db.respuestas.bulkAdd(filas);
-            const l = typeof leccion === "string" ? { id: leccion, aprobada: true } : leccion;
-            if (l === null) await anotarActividad(db, perfil, sesion.creado_en);
-            else
-              await (l.aprobada ? marcarCompletada : marcarIntento)(
+            // Una lectura no fiable no cuenta para la mejor comprensión (revisor del lote B).
+            const comprension = sesion.fiable ? sesion.comprension_pct : null;
+            let actividad: Actividad | null = null;
+            if (typeof leccion === "string") {
+              // Un id suelto (el test de lectura): lección sin mini test, XP solo la primera vez.
+              const { yaCompletada } = await marcarCompletada(
                 db,
                 perfil,
-                l.id,
-                sesion.comprension_pct,
+                leccion,
+                comprension,
                 sesion.creado_en,
               );
-            return fila;
+              actividad = { tipo: "sin_texto", primeraVez: !yaCompletada };
+            } else if (leccion !== null) {
+              if (leccion.aprobada)
+                await marcarCompletada(db, perfil, leccion.id, comprension, sesion.creado_en);
+              else await marcarIntento(db, perfil, leccion.id, comprension);
+              actividad = {
+                tipo: "lectura",
+                aprobada: leccion.aprobada,
+                comprensionPct: sesion.comprension_pct,
+              };
+            }
+            const premio = await premiar(db, perfil, sesion.creado_en, actividad);
+            return { sesion: fila, premio };
           },
         ),
       ),

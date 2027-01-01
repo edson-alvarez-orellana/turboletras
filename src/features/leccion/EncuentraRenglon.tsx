@@ -5,6 +5,7 @@ import type { Leccion } from "../../contenido/curso";
 import { buscarTexto } from "../../contenido/textos";
 import { textoDelIntento } from "../../curso/nota";
 import { PPM_RONDA_RENGLON, RONDAS_RENGLON, rondasDeRenglon } from "../../curso/renglon";
+import type { Premio } from "../../datos/contratos";
 import { Boton } from "../../diseno/Boton";
 import { CuadroConfirmacion } from "../../diseno/CuadroConfirmacion";
 import { Pantalla } from "../../diseno/Pantalla";
@@ -14,6 +15,7 @@ import { arrancar, crearCronometro, pausar, tiempoActivo } from "../../motor/cro
 import { componerRenglones } from "../../motor/renglones";
 import { tiemposDelTexto } from "../../motor/ritmo";
 import evaluacion from "../lector/Evaluacion.module.css";
+import { FranjaPremio } from "../lector/FranjaPremio";
 import estilos from "../lector/LectorPrueba.module.css";
 import { useEscalado } from "../lector/useEscalado";
 import { usePuntoGuia } from "../lector/usePuntoGuia";
@@ -50,6 +52,7 @@ export function EncuentraRenglon({ leccion }: { leccion: Leccion }) {
   const [aciertos, setAciertos] = useState(0);
   const [respuestas, setRespuestas] = useState<number[]>([]);
   const [fallo, setFallo] = useState(false);
+  const [premio, setPremio] = useState<Premio | null>(null);
   const pausadoPorSalir = useRef(false);
   const ocupado = useRef(false);
   const botonPausa = useRef<HTMLButtonElement>(null);
@@ -210,6 +213,7 @@ export function EncuentraRenglon({ leccion }: { leccion: Leccion }) {
         cuando: new Date().toISOString(),
       });
       mal = !r.ok;
+      setPremio(r.ok ? r.valor : null);
     }
     setFallo(mal);
     setEtapa("resultado");
@@ -377,6 +381,7 @@ export function EncuentraRenglon({ leccion }: { leccion: Leccion }) {
           <h2 ref={titulo} tabIndex={-1}>
             ¡Lección completada!
           </h2>
+          {premio && <FranjaPremio premio={premio} aprobo />}
           <p>
             Acertaste {aciertos} de {total}
           </p>

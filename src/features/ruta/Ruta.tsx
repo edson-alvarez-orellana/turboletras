@@ -8,6 +8,7 @@ import { Pantalla } from "../../diseno/Pantalla";
 import { Safy } from "../../diseno/Safy";
 import { Nota } from "../../diseno/Tarjeta";
 import { useFocoEnTitulo } from "../../diseno/useFocoEnTitulo";
+import { Contadores } from "./Contadores";
 import { ConNavegacion } from "./Navegacion";
 import estilos from "./Ruta.module.css";
 
@@ -58,6 +59,7 @@ export function Ruta() {
   return (
     <ConNavegacion>
       <Pantalla>
+        <Contadores />
         <h2 ref={titulo} tabIndex={-1} className={estilos.unidad}>
           Unidad {primera?.numero}: {primera?.titulo}
         </h2>

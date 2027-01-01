@@ -337,9 +337,11 @@ Cambiar una sola variable a la vez (ver [producto.md](producto.md), sección 3):
 | Meta diaria cumplida | +10 |
 
 ### 6.5 Racha
-- Se cuenta un día si hay al menos una sesión guardada ese día (día local del dispositivo).
-- **1 día de gracia por semana:** una falta aislada no rompe la racha.
-- El cálculo es una función pura (`actualizarRacha`), con pruebas para cambios de día, de semana y de mes.
+- Se cuenta un día si ese día (día local del dispositivo) hay al menos una **lectura guardada o una lección terminada**, aunque no llegue a la nota mínima: el esfuerzo cuenta (Bolt 023).
+- **1 día de gracia por semana:** si falta un solo día, la racha sigue, una vez por **semana ISO del día faltado** (`gracia_usada_semana`). Dos días o más sin actividad: la racha vuelve a 1 con la próxima actividad.
+- La ruta muestra la racha que todavía se puede salvar hoy (`rachaVisible`); si ya no se puede, muestra 0. Un perfil sin racha empieza en 1, sin gastar la gracia.
+- El cálculo es una función pura (`actualizarRacha`), con pruebas para cambios de día, de semana, de mes y de año; la XP (6.4) y la racha se guardan en la misma transacción que la actividad.
+- La XP (6.4): las lecturas con mini test la dan **cada vez que se aprueban**; las lecciones sin mini test, **solo la primera vez**. No aprobar da 0 y nunca resta.
 
 ### 6.6 Medallas iniciales
 Primera lectura · **Rápido y claro** (primera vez a 300 PPM con comprensión ≥ 80 %) · Racha de 3 y de 7 días · Leí sin ayuda · Comprensión perfecta · Unidad completada · Mejora del 20 % respecto al punto de partida.

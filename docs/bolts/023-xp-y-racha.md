@@ -3,7 +3,7 @@
 - **UT:** UT-5 (Progreso y gamificación)
 - **Fase:** 7 (Gamificación)
 - **Lote:** C, gamificación (rama `lote/C-gamificacion`), primer Bolt de cinco
-- **Estado:** Aprobado (checkpoint 1 del lote C, 2027-01-01, con todas las recomendaciones de la sección 6)
+- **Estado:** Terminado (en la rama del lote; se publica con el lote C). Plan aprobado en el checkpoint 1 (2027-01-01) con todas las recomendaciones
 - **Fecha de plan:** 2027-01-01
 - **Cierre:** *(pendiente)*
 
@@ -13,7 +13,7 @@ Los dos primeros números del juego: la **XP** (puntos de experiencia) y la **ra
 
 ## 2. Cómo se verá funcionando
 
-- Arriba de la ruta, como en la maqueta aprobada: **🔥 7 días de racha** y **⭐ 240 XP**. En escritorio también en la columna derecha.
+- Arriba de la ruta, como en la maqueta aprobada: **🔥 7 días de racha** y **⭐ 240 XP**, en todos los tamaños (la columna derecha de escritorio de la maqueta queda para cuando haya más que mostrar).
 - Al aprobar una lectura: una franja bajo el resultado con **«+15 XP»** y, si es la primera actividad del día, **«🔥 Racha: 8 días»**. Si la racha se salvó con el día de gracia: «Usaste tu día de gracia de esta semana: tu racha sigue».
 - Al no llegar a la nota mínima: no se gana XP, **nunca se resta**, y la racha del día igual cuenta (el esfuerzo cuenta).
 - Si ayer y anteayer no leíste y ya usaste la gracia de esa semana, la ruta muestra **🔥 0** hasta que vuelvas a leer.
@@ -133,8 +133,8 @@ Casos borde: fechas en el cambio de año, perfil sin actividad previa (`null`), 
 
 ## Resultado *(se completa al cerrar)*
 
-- **Arnés (`npm run check`):** *(resultado)*
-- **Hallazgos del revisor:** *(bloqueantes / sugerencias)*
+- **Verificación rápida (`npm run check:rapido`):** en verde, 2414 pruebas unitarias. Las E2E se corren al cerrar el lote.
+- **Hallazgos del revisor:** un bloqueante, corregido: «Dedo y lápiz» y «Encuentra tu renglón» no mostraban lo ganado; ahora muestran la franja. Sugerencias aplicadas: una racha en 0 (perfil de antes del lote) empieza en 1 **sin gastar la gracia**; los contadores de la ruta empiezan vacíos y leen el perfil fresco (sin parpadeo del valor viejo); [plan-tecnico.md](../plan-tecnico.md), 6.5, al día; la columna derecha de escritorio queda fuera. Queda como interpretación del criterio: «Detective de hábitos» y «Mi meta» no tienen pantalla de resultado, así que lo ganado se ve en el contador ⭐ de la ruta.
 - **Commit en la rama del lote:** *(hash)*
 - **Aprobación de Edson (lote):** *(fecha)*
 - **PR del lote:** *(enlace)*

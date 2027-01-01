@@ -10,6 +10,7 @@ import {
 import { useNavigate } from "react-router";
 import { useDatos } from "../../app/DatosContexto";
 import { contarPalabras, TEST_INICIAL } from "../../contenido/textos";
+import type { Premio } from "../../datos/contratos";
 import { Boton } from "../../diseno/Boton";
 import { CuadroConfirmacion } from "../../diseno/CuadroConfirmacion";
 import { Pantalla } from "../../diseno/Pantalla";
@@ -19,6 +20,7 @@ import { agrupar } from "../../motor/agrupar";
 import { arrancar, crearCronometro, pausar, tiempoActivo } from "../../motor/cronometro";
 import { componerRenglones } from "../../motor/renglones";
 import { calcularResultado, type ResultadoLectura } from "../../motor/resultado";
+import { FranjaPremio } from "../lector/FranjaPremio";
 import estilos from "../lector/LectorPrueba.module.css";
 import { Preguntas } from "../lector/Preguntas";
 import { Resultados } from "../lector/Resultados";
@@ -43,6 +45,7 @@ export function TestLectura() {
   const [salir, setSalir] = useState(false);
   const [resultado, setResultado] = useState<ResultadoLectura | null>(null);
   const [fallo, setFallo] = useState(false);
+  const [premio, setPremio] = useState<Premio | null>(null);
   const [tiempo, setTiempo] = useState(0);
   const [guardando, setGuardando] = useState(false);
   const crono = useRef(crearCronometro());
@@ -178,6 +181,7 @@ export function TestLectura() {
       LECCION,
     );
     setFallo(!res.ok);
+    setPremio(res.ok ? res.valor.premio : null);
     setGuardando(false);
     setResultado(r);
     setEtapa("resultados");
@@ -259,7 +263,11 @@ export function TestLectura() {
               <p>No pudimos guardar tu resultado en este dispositivo. Igual puedes verlo aquí.</p>
             </div>
           )}
-          <Resultados resultado={resultado} alContinuar={() => navegar("/inicio")} />
+          <Resultados
+            resultado={resultado}
+            alContinuar={() => navegar("/inicio")}
+            extra={premio && <FranjaPremio premio={premio} aprobo />}
+          />
         </>
       )}
       {salir && (

@@ -72,19 +72,20 @@ export interface RepositorioProgreso {
     perfilId: string,
     leccionId: string,
     datos: { comprension: number | null; cuando: string },
-  ): Promise<Resultado<ProgresoLeccion>>;
+  ): Promise<Resultado<Premio>>;
   /**
    * En UNA transacción: la sesión, sus respuestas y, si se indica, la lección. Aprobada: queda
    * completada con su comprensión. No aprobada (Bolt 020, D-43): suma un intento y, si no estaba
    * completada, queda en curso; una completada nunca vuelve atrás. Un id solo equivale a aprobada.
-   * También anota la actividad del día. Perfil que no existe: `perfil_inexistente`.
+   * También anota la actividad del día, la XP y la racha (Bolt 023). Perfil que no existe:
+   * `perfil_inexistente`.
    */
   guardarLectura(
     perfilId: string,
     sesion: Omit<Sesion, "id" | "perfil_id">,
     respuestas: Omit<Respuesta, "id" | "sesion_id">[],
     leccion: string | LeccionDeLaLectura | null,
-  ): Promise<Resultado<Sesion>>;
+  ): Promise<Resultado<{ sesion: Sesion; premio: Premio }>>;
   /**
    * Cambia solo género, minutos por día y tamaño de letra (Bolt 019). Un valor fuera de la lista:
    * `preferencia_invalida`, sin escribir nada. Perfil que no existe: `perfil_inexistente`.
@@ -203,6 +204,16 @@ export type Sesion = {
 };
 /** Qué hacer con la lección al guardar una lectura (Bolt 020). */
 export type LeccionDeLaLectura = { id: string; aprobada: boolean };
+
+/** Lo que ganó una actividad guardada, para la pantalla de resultados (Bolt 023). */
+export type Premio = {
+  xp_ganado: number;
+  xp_total: number;
+  racha_actual: number;
+  /** Hoy contó como un día nuevo de racha (la primera actividad del día). */
+  racha_subio: boolean;
+  uso_gracia: boolean;
+};
 export type Respuesta = {
   id: string;
   sesion_id: string;

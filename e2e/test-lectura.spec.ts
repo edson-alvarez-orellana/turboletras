@@ -655,7 +655,8 @@ test.describe("Historia 2: resultados y lo que se guarda", () => {
       const dos = (n: number) => String(n).padStart(2, "0");
       return `${d.getFullYear()}-${dos(d.getMonth() + 1)}-${dos(d.getDate())}`;
     }, s.creado_en as string);
-    expect(t.perfiles[0]).toMatchObject({ ultima_actividad: dia, xp_total: 0 });
+    // Bolt 023: el test de lectura es una lección sin mini test: 10 XP la primera vez y racha 1.
+    expect(t.perfiles[0]).toMatchObject({ ultima_actividad: dia, xp_total: 10, racha_actual: 1 });
 
     // «Continuar» vuelve a la ruta con el test hecho y «Detective de hábitos» como actual.
     await accion(page, "Continuar").click();

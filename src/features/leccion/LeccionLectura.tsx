@@ -5,6 +5,7 @@ import { CURSO, type Leccion } from "../../contenido/curso";
 import { buscarTexto, type TextoCurso } from "../../contenido/textos";
 import { capitulosEnOrden, NOMBRE_GENERO } from "../../curso/capitulos";
 import { aprobada, INTENTOS_PARA_AYUDA, NOTA_MINIMA_PCT, textoDelIntento } from "../../curso/nota";
+import type { Premio } from "../../datos/contratos";
 import { Boton } from "../../diseno/Boton";
 import { CuadroConfirmacion } from "../../diseno/CuadroConfirmacion";
 import { Pantalla } from "../../diseno/Pantalla";
@@ -12,6 +13,7 @@ import { Safy } from "../../diseno/Safy";
 import { calcularResultado, type ResultadoLectura } from "../../motor/resultado";
 import { type Regularidad, regularidadDelRitmo } from "../../motor/ritmo";
 import evaluacion from "../lector/Evaluacion.module.css";
+import { FranjaPremio } from "../lector/FranjaPremio";
 import { LectorGuiado, type LecturaGuiada } from "../lector/LectorGuiado";
 import estilos from "../lector/LectorPrueba.module.css";
 import { Preguntas } from "../lector/Preguntas";
@@ -60,6 +62,8 @@ type Final = {
   ritmo: Regularidad | null;
   ayuda: boolean;
   fallo: boolean;
+  /** Lo ganado (Bolt 023); null si no se pudo guardar. */
+  premio: Premio | null;
   /** Número de la unidad que se acaba de terminar, si es el caso. */
   unidad: number | null;
 };
@@ -162,6 +166,7 @@ export function LeccionLectura({ leccion }: { leccion: Leccion }) {
     const fallidos = aprobo ? 0 : completada ? fallosVisita + 1 : intentos + 1;
     const ritmo = propio.conRitmo ? regularidadDelRitmo(lectura.intervalosMs, lectura.pesos) : null;
     let fallo = true;
+    let premio: Premio | null = null;
     if (activo && elegidas.length === texto.preguntas.length) {
       setGuardando(true);
       const res = await repositorio.guardarLectura(
@@ -192,6 +197,7 @@ export function LeccionLectura({ leccion }: { leccion: Leccion }) {
       );
       setGuardando(false);
       fallo = !res.ok;
+      if (res.ok) premio = res.valor.premio;
     }
     if (aprobo) setCompletada(true);
     else setFallosVisita((n) => n + 1);
@@ -201,6 +207,7 @@ export function LeccionLectura({ leccion }: { leccion: Leccion }) {
       ritmo,
       ayuda: fallidos >= INTENTOS_PARA_AYUDA,
       fallo,
+      premio,
       // Si no se pudo guardar, la ruta no avanza: no se celebra el fin de la unidad.
       unidad: aprobo && !completada && !fallo ? unidadQueTermina(leccion.id) : null,
     });
@@ -282,6 +289,7 @@ export function LeccionLectura({ leccion }: { leccion: Leccion }) {
             }
             extra={
               <>
+                {final.premio && <FranjaPremio premio={final.premio} aprobo={final.aprobo} />}
                 {final.unidad !== null && FIN_DE_UNIDAD[final.unidad] && (
                   <p>{FIN_DE_UNIDAD[final.unidad]}</p>
                 )}

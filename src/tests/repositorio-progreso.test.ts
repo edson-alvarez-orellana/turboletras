@@ -8,12 +8,17 @@
 // entre la anterior y la nueva (null no cuenta); completada_en = la primera vez; perfil que no
 // existe -> perfil_inexistente sin escribir nada.
 // Ajuste tras la revisión del Bolt 017: también deja `perfil.ultima_actividad` en el día LOCAL de
-// `cuando` (sin tocar XP ni racha), para «progreso sin respaldo» y «local más reciente» al importar.
+// `cuando`, para «progreso sin respaldo» y «local más reciente» al importar.
+// Bolt 023 (docs/bolts/023-xp-y-racha.md, sección 4): completarLeccion pasa a devolver
+// Resultado<Premio> (Premio = { xp_ganado, xp_total, racha_actual, racha_subio, uso_gracia }) y, en
+// la MISMA transacción, suma la XP (10 la primera vez que se completa; 0 si ya estaba completada:
+// es una lección sin mini test) y actualiza la racha con el día local de `cuando`. La fila de
+// progreso se lee con obtenerProgreso.
 import "fake-indexeddb/auto";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { CURSO } from "../contenido/curso";
 import { estadoDeLaRuta } from "../curso/ruta";
-import type { Perfil, ProgresoLeccion, RepositorioProgreso } from "../datos/contratos";
+import type { Perfil, Premio, ProgresoLeccion, RepositorioProgreso } from "../datos/contratos";
 import { abrirBase } from "../datos/esquema";
 import { crearRepositorio } from "../datos/repositorio";
 import { analizarRespaldo } from "../respaldo/analizar";
@@ -50,6 +55,7 @@ async function crear(r: Repo, apodo: string): Promise<Perfil> {
   if (!res.ok) throw new Error(`no se pudo crear ${apodo}: ${res.error}`);
   return res.valor;
 }
+/** Completa la lección y devuelve su fila de progreso tal como quedó guardada. */
 async function completar(
   r: Repo,
   perfilId: string,
@@ -59,7 +65,11 @@ async function completar(
 ): Promise<ProgresoLeccion> {
   const res = await r.completarLeccion(perfilId, leccionId, { comprension, cuando });
   if (!res.ok) throw new Error(`no se pudo completar ${leccionId}: ${res.error}`);
-  return res.valor;
+  const leido = await r.obtenerProgreso(perfilId);
+  if (!leido.ok) throw new Error(`no se pudo leer el progreso: ${leido.error}`);
+  const fila = leido.valor.find((f) => f.leccion_id === leccionId);
+  if (!fila) throw new Error(`no quedó la fila de ${leccionId}`);
+  return fila;
 }
 async function progreso(r: Repo, perfilId: string): Promise<ProgresoLeccion[]> {
   const res = await r.obtenerProgreso(perfilId);
@@ -241,18 +251,19 @@ describe("completarLeccion: actualiza la fila", () => {
     expect(await filasGuardadas(nombre)).toHaveLength(3);
   });
 
-  it("no cambia XP ni racha ni las demás tablas; ultima_actividad pasa al día local de `cuando`", async () => {
+  it("no toca las demás tablas; ultima_actividad pasa al día local de `cuando` (Bolt 023: con XP y racha)", async () => {
     // Ajuste tras la revisión del Bolt 017: completarLeccion deja `ultima_actividad` en el día
     // LOCAL (AAAA-MM-DD, reloj del dispositivo) de `datos.cuando`, para los avisos de respaldo.
+    // Bolt 023: la primera vez suma 10 XP y la racha empieza en 1.
     const nombre = nombreUnico();
     const r = repo(nombre);
     const ana = await crear(r, "Ana");
     await completar(r, ana.id, "u0-l1", 80, T1);
     const db = base(nombre);
     expect(await db.table("perfiles").get(ana.id)).toMatchObject({
-      xp_total: 0,
-      racha_actual: 0,
-      racha_maxima: 0,
+      xp_total: 10,
+      racha_actual: 1,
+      racha_maxima: 1,
       ultima_actividad: diaLocal(T1),
     });
     expect(await db.table("sesiones").count()).toBe(0);
@@ -537,5 +548,303 @@ describe("progreso, borrar perfil y respaldo", () => {
       { leccionId: "u1-l3", estado: "bloqueada" },
       { leccionId: "u1-l4", estado: "bloqueada" },
     ]);
+  });
+});
+
+// ---------- Bolt 023: XP y racha al completar una lección sin mini test ----------
+// completarLeccion(perfilId, leccionId, { comprension, cuando }) -> Resultado<Premio>.
+// La lección sin mini test da 10 XP solo la primera vez (decisión 1); la racha cuenta siempre
+// (decisión 2) y usa el día LOCAL de `cuando` (reloj inyectado, como ultima_actividad).
+
+describe("Bolt 023: completarLeccion devuelve el premio", () => {
+  // Mediodía UTC: el mismo día local en cualquier zona de América.
+  const D1 = "2027-01-04T12:00:00.000Z";
+  const D1_TARDE = "2027-01-04T14:00:00.000Z";
+  const D2 = "2027-01-05T12:00:00.000Z";
+  const D3 = "2027-01-06T12:00:00.000Z";
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+  /** El reloj del equipo en `iso` (solo Date: IndexedDB simulada sigue con sus tiempos reales). */
+  function relojEn(iso: string) {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date(iso));
+  }
+  async function premio(r: Repo, perfilId: string, leccionId: string, cuando: string) {
+    relojEn(cuando);
+    const res = await r.completarLeccion(perfilId, leccionId, { comprension: null, cuando });
+    if (!res.ok) throw new Error(`no se pudo completar ${leccionId}: ${res.error}`);
+    return res.valor;
+  }
+  async function perfilGuardado(nombre: string, id: string) {
+    return (await base(nombre).table("perfiles").get(id)) as Fila;
+  }
+
+  it("la primera vez: 10 XP, la racha empieza en 1 y se anuncia", async () => {
+    const nombre = nombreUnico();
+    const r = repo(nombre);
+    const ana = await crear(r, "Ana");
+    const p: Premio = await premio(r, ana.id, "u0-l2", D1);
+    expect(p).toEqual({
+      xp_ganado: 10,
+      xp_total: 10,
+      racha_actual: 1,
+      racha_subio: true,
+      uso_gracia: false,
+    });
+    expect(await perfilGuardado(nombre, ana.id)).toMatchObject({
+      xp_total: 10,
+      racha_actual: 1,
+      racha_maxima: 1,
+      ultima_actividad: diaLocal(D1),
+      gracia_usada_semana: null,
+    });
+  });
+
+  it("repetirla ya completada («Mi meta» otra vez): 0 XP, la XP no baja y la racha del día no sube dos veces", async () => {
+    const nombre = nombreUnico();
+    const r = repo(nombre);
+    const ana = await crear(r, "Ana");
+    await premio(r, ana.id, "u0-l3", D1);
+    const otra = await premio(r, ana.id, "u0-l3", D1_TARDE);
+    expect(otra).toEqual({
+      xp_ganado: 0,
+      xp_total: 10,
+      racha_actual: 1,
+      racha_subio: false,
+      uso_gracia: false,
+    });
+    expect(await perfilGuardado(nombre, ana.id)).toMatchObject({ xp_total: 10, racha_actual: 1 });
+  });
+
+  it("repetida otro día: 0 XP pero la racha cuenta (sube a 2)", async () => {
+    const r = repo(nombreUnico());
+    const ana = await crear(r, "Ana");
+    await premio(r, ana.id, "u0-l3", D1);
+    expect(await premio(r, ana.id, "u0-l3", D2)).toEqual({
+      xp_ganado: 0,
+      xp_total: 10,
+      racha_actual: 2,
+      racha_subio: true,
+      uso_gracia: false,
+    });
+  });
+
+  it("una lección que estaba en curso (nunca completada) da sus 10 XP al completarse", async () => {
+    const nombre = nombreUnico();
+    const r = repo(nombre);
+    const ana = await crear(r, "Ana");
+    await base(nombre).table("progreso_leccion").add({
+      perfil_id: ana.id,
+      leccion_id: "u1-l2",
+      estado: "en_curso",
+      mejor_comprension: null,
+      intentos: 2,
+      completada_en: null,
+    });
+    expect((await premio(r, ana.id, "u1-l2", D1)).xp_ganado).toBe(10);
+  });
+
+  it("lecciones distintas suman: 10 + 10 + 10 el mismo día, con la racha en 1", async () => {
+    const nombre = nombreUnico();
+    const r = repo(nombre);
+    const ana = await crear(r, "Ana");
+    await premio(r, ana.id, "u0-l2", D1);
+    await premio(r, ana.id, "u0-l3", D1_TARDE);
+    const p = await premio(r, ana.id, "u1-l2", D1_TARDE);
+    expect(p).toMatchObject({ xp_ganado: 10, xp_total: 30, racha_actual: 1, racha_subio: false });
+  });
+
+  it("días seguidos y el día de gracia: la racha sube y se informa uso_gracia", async () => {
+    const nombre = nombreUnico();
+    const r = repo(nombre);
+    const ana = await crear(r, "Ana");
+    await premio(r, ana.id, "u0-l2", D1); // lunes 4 (2027-W01)
+    // Faltó el martes 5: el miércoles 6 la gracia de W01 la salva.
+    expect(await premio(r, ana.id, "u0-l3", D3)).toEqual({
+      xp_ganado: 10,
+      xp_total: 20,
+      racha_actual: 2,
+      racha_subio: true,
+      uso_gracia: true,
+    });
+    expect(await perfilGuardado(nombre, ana.id)).toMatchObject({
+      racha_actual: 2,
+      racha_maxima: 2,
+      gracia_usada_semana: "2027-W01",
+      ultima_actividad: diaLocal(D3),
+    });
+  });
+
+  it("perfil con una racha guardada (sembrada) y la gracia de esa semana ya usada: vuelve a 1, la máxima queda", async () => {
+    const nombre = nombreUnico();
+    const r = repo(nombre);
+    const ana = await crear(r, "Ana");
+    await base(nombre).table("perfiles").update(ana.id, {
+      xp_total: 240,
+      racha_actual: 7,
+      racha_maxima: 7,
+      ultima_actividad: "2027-01-04",
+      gracia_usada_semana: "2027-W01",
+    });
+    expect(await premio(r, ana.id, "u0-l2", D3)).toEqual({
+      xp_ganado: 10,
+      xp_total: 250,
+      racha_actual: 1,
+      racha_subio: true,
+      uso_gracia: false,
+    });
+    expect(await perfilGuardado(nombre, ana.id)).toMatchObject({
+      racha_actual: 1,
+      racha_maxima: 7,
+      gracia_usada_semana: "2027-W01",
+    });
+  });
+
+  it("reloj que retrocede: la racha y la última actividad no bajan", async () => {
+    const nombre = nombreUnico();
+    const r = repo(nombre);
+    const ana = await crear(r, "Ana");
+    await base(nombre)
+      .table("perfiles")
+      .update(ana.id, {
+        racha_actual: 3,
+        racha_maxima: 3,
+        ultima_actividad: diaLocal(D3),
+      });
+    const p = await premio(r, ana.id, "u0-l2", D1);
+    expect(p).toMatchObject({
+      xp_ganado: 10,
+      racha_actual: 3,
+      racha_subio: false,
+      uso_gracia: false,
+    });
+    expect(await perfilGuardado(nombre, ana.id)).toMatchObject({
+      racha_actual: 3,
+      racha_maxima: 3,
+      ultima_actividad: diaLocal(D3),
+    });
+  });
+
+  it("el día de la racha es el de `cuando` (reloj inyectado), no otro reloj", async () => {
+    const nombre = nombreUnico();
+    const r = repo(nombre);
+    const ana = await crear(r, "Ana");
+    await premio(r, ana.id, "u0-l2", D1);
+    // El reloj del equipo marca el 6, pero la lección se completó el 5 (`cuando`): es el día siguiente.
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date(D3));
+    const res = await r.completarLeccion(ana.id, "u0-l3", { comprension: null, cuando: D2 });
+    expect(res).toEqual({
+      ok: true,
+      valor: { xp_ganado: 10, xp_total: 20, racha_actual: 2, racha_subio: true, uso_gracia: false },
+    });
+    expect((await perfilGuardado(nombre, ana.id)).gracia_usada_semana).toBeNull();
+  });
+
+  it("no toca la XP ni la racha de otros perfiles", async () => {
+    const nombre = nombreUnico();
+    const r = repo(nombre);
+    const ana = await crear(r, "Ana");
+    const beto = await crear(r, "Beto");
+    await premio(r, ana.id, "u0-l2", D1);
+    expect(await perfilGuardado(nombre, beto.id)).toMatchObject({
+      xp_total: 0,
+      racha_actual: 0,
+      racha_maxima: 0,
+      ultima_actividad: null,
+    });
+  });
+
+  it("dos completaciones a la vez de la misma lección nueva (dos pestañas): los 10 XP se dan una sola vez", async () => {
+    for (let i = 0; i < 3; i++) {
+      const nombre = nombreUnico();
+      const r = repo(nombre);
+      const otra = repo(nombre);
+      const ana = await crear(r, "Ana");
+      relojEn(D1);
+      const [a, b] = await Promise.all([
+        r.completarLeccion(ana.id, "u0-l3", { comprension: null, cuando: D1 }),
+        otra.completarLeccion(ana.id, "u0-l3", { comprension: null, cuando: D1_TARDE }),
+      ]);
+      if (!a.ok || !b.ok) throw new Error("las dos debían guardarse");
+      expect([a.valor.xp_ganado, b.valor.xp_ganado].sort(), `vuelta ${i + 1}`).toEqual([0, 10]);
+      expect(await perfilGuardado(nombre, ana.id), `vuelta ${i + 1}`).toMatchObject({
+        xp_total: 10,
+        racha_actual: 1,
+      });
+      expect(Math.max(a.valor.xp_total, b.valor.xp_total)).toBe(10);
+    }
+  });
+
+  for (const tabla of ["progreso_leccion", "perfiles"]) {
+    it(`si falla la escritura en ${tabla} (sin espacio): cuota_llena y ni la XP ni la racha cambian`, async () => {
+      const nombre = nombreUnico();
+      const r = repo(nombre);
+      const ana = await crear(r, "Ana");
+      await base(nombre).table("perfiles").update(ana.id, {
+        xp_total: 40,
+        racha_actual: 2,
+        racha_maxima: 4,
+        ultima_actividad: "2027-01-03",
+        gracia_usada_semana: null,
+      });
+      const antes = await perfilGuardado(nombre, ana.id);
+      const progresoAntes = await filasGuardadas(nombre);
+
+      type Metodo = (this: { name: string }, ...a: unknown[]) => unknown;
+      let proto = Object.getPrototypeOf(base(nombre).table(tabla));
+      while (proto && !Object.hasOwn(proto, "bulkAdd")) proto = Object.getPrototypeOf(proto);
+      if (!proto) throw new Error("no se encontró el prototipo de las tablas de Dexie");
+      const metodos = proto as Record<string, Metodo>;
+      for (const metodo of ["add", "put", "update", "bulkAdd", "bulkPut", "upsert"]) {
+        const original = metodos[metodo];
+        if (typeof original !== "function") continue;
+        vi.spyOn(metodos, metodo).mockImplementation(function (this: { name: string }, ...args) {
+          if (this.name === tabla)
+            return Promise.reject(new DOMException("sin espacio", "QuotaExceededError"));
+          return original.apply(this, args);
+        });
+      }
+      relojEn(D2);
+      const res = await r.completarLeccion(ana.id, "u0-l2", { comprension: null, cuando: D2 });
+      expect(res).toEqual({ ok: false, error: "cuota_llena" });
+      vi.restoreAllMocks();
+      expect(await perfilGuardado(nombre, ana.id)).toEqual(antes);
+      expect(await filasGuardadas(nombre)).toEqual(progresoAntes);
+    });
+  }
+
+  it("perfil que no existe: perfil_inexistente, sin premio y sin tocar a nadie", async () => {
+    const nombre = nombreUnico();
+    const r = repo(nombre);
+    const ana = await crear(r, "Ana");
+    const res = await r.completarLeccion("no-existe", "u0-l2", { comprension: null, cuando: D1 });
+    expect(res).toEqual({ ok: false, error: "perfil_inexistente" });
+    expect(await perfilGuardado(nombre, ana.id)).toMatchObject({ xp_total: 0, racha_actual: 0 });
+  });
+
+  it("la XP y la racha viajan en el respaldo y vuelven igual al importarlo", async () => {
+    const origen = nombreUnico();
+    const ro = repo(origen);
+    const ana = await crear(ro, "Ana");
+    await premio(ro, ana.id, "u0-l2", D1);
+    await premio(ro, ana.id, "u0-l3", D3);
+    const antes = await perfilGuardado(origen, ana.id);
+    const leidos = await ro.leerParaRespaldo([ana.id]);
+    if (!leidos.ok) throw new Error(leidos.error);
+    const texto = JSON.stringify(await armarRespaldo(leidos.valor, new Date(D3), "0.1.0"));
+    const analisis = await analizarRespaldo(texto, { perfiles: [], ultimaSesionPorPerfil: {} });
+    if (!analisis.ok) throw new Error(`no pasó el análisis: ${analisis.error}`);
+    const destino = nombreUnico();
+    const rd = repo(destino);
+    expect((await rd.importarRespaldo(analisis.informe, { [ana.id]: "importar" })).ok).toBe(true);
+    expect(await perfilGuardado(destino, ana.id)).toMatchObject({
+      xp_total: antes.xp_total,
+      racha_actual: antes.racha_actual,
+      racha_maxima: antes.racha_maxima,
+      gracia_usada_semana: "2027-W01",
+    });
   });
 });

@@ -551,6 +551,10 @@ test.describe("Historia 2: «Mi meta»", () => {
       tamano_letra: "grande",
       // completarLeccion puede anotar la actividad del día.
       ultima_actividad: d.perfiles[0]?.ultima_actividad,
+      // Bolt 023: completar «Mi meta» por primera vez suma 10 XP y cuenta para la racha.
+      xp_total: (antes.xp_total as number) + 10,
+      racha_actual: 1,
+      racha_maxima: 1,
     });
     expect(filaDe(d.progreso, "u0-l3")).toMatchObject({
       perfil_id: id,

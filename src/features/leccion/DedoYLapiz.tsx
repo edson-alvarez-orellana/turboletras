@@ -3,6 +3,7 @@ import { useNavigate } from "react-router";
 import { useDatos } from "../../app/DatosContexto";
 import type { Leccion } from "../../contenido/curso";
 import { DURACION_DEDO_Y_LAPIZ_MS, LINEAS_MAXIMAS, leerLineas } from "../../curso/dedo";
+import type { Premio } from "../../datos/contratos";
 import { Boton } from "../../diseno/Boton";
 import { CampoTexto } from "../../diseno/CampoTexto";
 import { CuadroConfirmacion } from "../../diseno/CuadroConfirmacion";
@@ -10,6 +11,7 @@ import { Pantalla } from "../../diseno/Pantalla";
 import { Safy } from "../../diseno/Safy";
 import { arrancar, crearCronometro, pausar, tiempoActivo } from "../../motor/cronometro";
 import { formatoTiempo } from "../../motor/medidas";
+import { FranjaPremio } from "../lector/FranjaPremio";
 import estilos from "../lector/LectorPrueba.module.css";
 import propios from "./Leccion.module.css";
 
@@ -35,6 +37,7 @@ export function DedoYLapiz({ leccion }: { leccion: Leccion }) {
   const [error, setError] = useState(false);
   const [lineas, setLineas] = useState<number | null>(null);
   const [fallo, setFallo] = useState(false);
+  const [premio, setPremio] = useState<Premio | null>(null);
   const pausadoPorSalir = useRef(false);
   const ocupado = useRef(false);
   const botonPausa = useRef<HTMLButtonElement>(null);
@@ -117,6 +120,7 @@ export function DedoYLapiz({ leccion }: { leccion: Leccion }) {
         cuando: new Date().toISOString(),
       });
       mal = !r.ok;
+      setPremio(r.ok ? r.valor : null);
     }
     setFallo(mal);
     setEtapa("resultado");
@@ -259,6 +263,7 @@ export function DedoYLapiz({ leccion }: { leccion: Leccion }) {
           <h2 ref={titulo} tabIndex={-1}>
             ¡Lección completada!
           </h2>
+          {premio && <FranjaPremio premio={premio} aprobo />}
           <p>
             {lineas === null
               ? `Practicaste ${duracion(transcurrido)} con el dedo como guía.`
