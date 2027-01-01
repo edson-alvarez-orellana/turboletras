@@ -253,7 +253,11 @@ export function TestLectura() {
       {etapa === "preguntas" && (
         <>
           {botonSalir}
-          <Preguntas preguntas={TEST_INICIAL.preguntas} alTerminar={alTerminar} />
+          <Preguntas
+            preguntas={TEST_INICIAL.preguntas}
+            alTerminar={alTerminar}
+            sonidos={activo?.sonidos ?? false}
+          />
         </>
       )}
       {etapa === "resultados" && resultado && (

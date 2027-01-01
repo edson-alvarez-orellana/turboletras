@@ -12,6 +12,7 @@ import { Pantalla } from "../../diseno/Pantalla";
 import { Safy } from "../../diseno/Safy";
 import { calcularResultado, type ResultadoLectura } from "../../motor/resultado";
 import { type Regularidad, regularidadDelRitmo } from "../../motor/ritmo";
+import { Celebracion } from "../lector/Celebracion";
 import evaluacion from "../lector/Evaluacion.module.css";
 import { FranjaPremio } from "../lector/FranjaPremio";
 import { LectorGuiado, type LecturaGuiada } from "../lector/LectorGuiado";
@@ -230,7 +231,7 @@ export function LeccionLectura({ leccion }: { leccion: Leccion }) {
     <Pantalla>
       {etapa === "explicacion" && (
         <>
-          <Safy pose="saludo" tamano={110} />
+          <Safy pose="saludo" tamano={110} animacion="viva" />
           <h2 ref={titulo} tabIndex={-1}>
             {leccion.titulo}
           </h2>
@@ -267,7 +268,11 @@ export function LeccionLectura({ leccion }: { leccion: Leccion }) {
           <button type="button" className={estilos.control} onClick={() => setSalir(true)}>
             <span aria-hidden="true">✕ </span>Salir
           </button>
-          <Preguntas preguntas={texto.preguntas} alTerminar={alTerminarPreguntas} />
+          <Preguntas
+            preguntas={texto.preguntas}
+            alTerminar={alTerminarPreguntas}
+            sonidos={activo?.sonidos ?? false}
+          />
         </>
       )}
       {etapa === "resultados" && final && (
@@ -277,7 +282,17 @@ export function LeccionLectura({ leccion }: { leccion: Leccion }) {
               <p>No pudimos guardar tu resultado en este dispositivo. Igual puedes verlo aquí.</p>
             </div>
           )}
-          <Safy pose={final.aprobo ? "celebrando" : "pensando"} tamano={90} />
+          <Safy
+            pose={final.aprobo ? "celebrando" : "animo"}
+            tamano={90}
+            animacion={final.aprobo && final.premio ? "festejo" : undefined}
+          />
+          <Celebracion
+            premio={final.premio}
+            aprobada={final.aprobo}
+            terminaUnidad={final.unidad !== null}
+            sonidos={activo?.sonidos ?? false}
+          />
           <Resultados
             resultado={final.resultado}
             titulo={

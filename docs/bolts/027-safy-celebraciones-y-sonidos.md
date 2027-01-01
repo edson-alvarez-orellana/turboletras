@@ -3,7 +3,7 @@
 - **UT:** UT-5 (Progreso y gamificación)
 - **Fase:** 7 (Gamificación)
 - **Lote:** C, gamificación (rama `lote/C-gamificacion`), quinto Bolt de cinco
-- **Estado:** Aprobado (checkpoint 1 del lote C, 2027-01-01, con todas las recomendaciones de la sección 6)
+- **Estado:** Terminado (en la rama del lote; falta el checkpoint 2 del lote C)
 - **Fecha de plan:** 2027-01-01
 - **Cierre:** *(pendiente)*
 
@@ -106,8 +106,18 @@ Ninguna. Las animaciones son CSS y los sonidos se generan con Web Audio, que vie
 
 ## Resultado *(se completa al cerrar)*
 
-- **Arnés (`npm run check`):** *(resultado)*
-- **Hallazgos del revisor:** *(bloqueantes / sugerencias)*
-- **Commit en la rama del lote:** *(hash)*
-- **Aprobación de Edson (lote):** *(fecha)*
-- **PR del lote:** *(enlace)*
+- **Arnés:** `npm run check:rapido` en verde (2781 pruebas unitarias). Las E2E (`e2e/celebraciones-y-sonidos.spec.ts`) se corren al cerrar el lote.
+- **Diferencias con el plan, para el checkpoint 2:**
+  - **El «+N XP» aparece con un salto, no contando.** Una cifra que cuenta pone números intermedios en pantalla, y eso confunde a los lectores de pantalla y a las pruebas que leen la XP.
+  - **El test inicial no celebra.** Muestra su franja de premio como antes. Las celebraciones están en las lecciones de lectura y en los juegos.
+  - **Cumplir la meta en una lectura no aprobada** celebra «meta» y suena el acorde: la meta se festeja igual (Bolt 024).
+  - **La muestra de Ajustes suena al tocar el interruptor**, aunque después el guardado falle. Tiene que sonar dentro del toque para que el navegador la deje sonar; si el guardado falla, el interruptor vuelve a apagado.
+- **Hallazgos del revisor:** sin bloqueantes. Sugerencias aplicadas:
+  - «Empezar» en los juegos prepara el audio dentro del toque, para que el sonido del final también funcione en Safari de iOS;
+  - Safy no festeja si el guardado falló;
+  - se quitó código repetido;
+  - un comentario explica por qué no se reintenta el audio si el navegador lo bloquea.
+- **Queda anotado:** el anuncio se llena en cuanto aparece el resultado. Algunos lectores de pantalla podrían no leer una región viva recién insertada; hay que probarlo con NVDA o VoiceOver en la fase 9.
+- **Commit en la rama del lote:** *(este commit)*
+- **Aprobación de Edson (lote):** *(pendiente)*
+- **PR del lote:** *(pendiente)*

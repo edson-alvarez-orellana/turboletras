@@ -6,6 +6,7 @@ import type { GeneroPreferido, Perfil, TamanoLetra, Tema } from "../../datos/con
 import { EnlaceBoton } from "../../diseno/Boton";
 import { Pantalla } from "../../diseno/Pantalla";
 import { useFocoEnTitulo } from "../../diseno/useFocoEnTitulo";
+import { tocar } from "../../sonido/sonidos";
 import { BorrarPerfil } from "../perfiles/BorrarPerfil";
 import { ConNavegacion } from "../ruta/Navegacion";
 import estilos from "./Ajustes.module.css";
@@ -16,7 +17,12 @@ export const NO_SE_PUDO = "No se pudo guardar. Intenta de nuevo.";
 
 type Preferencias = Pick<
   Perfil,
-  "tema" | "tamano_letra" | "meta_diaria_min" | "genero_preferido" | "recordatorio_respaldo"
+  | "tema"
+  | "tamano_letra"
+  | "meta_diaria_min"
+  | "genero_preferido"
+  | "recordatorio_respaldo"
+  | "sonidos"
 >;
 
 const TEMAS: [Tema, string][] = [
@@ -43,6 +49,7 @@ const elegir = (p: Perfil): Preferencias => ({
   meta_diaria_min: p.meta_diaria_min,
   genero_preferido: p.genero_preferido,
   recordatorio_respaldo: p.recordatorio_respaldo,
+  sonidos: p.sonidos,
 });
 
 function Segmentos<T extends string | number>({
@@ -176,6 +183,23 @@ export function Ajustes() {
               ))}
             </select>
           </div>
+          <label className={estilos.opcion}>
+            <input
+              type="checkbox"
+              role="switch"
+              aria-checked={prefs.sonidos}
+              checked={prefs.sonidos}
+              onChange={(e) => {
+                // La muestra suena dentro del toque: así el navegador deja sonar.
+                if (e.target.checked) tocar("muestra", true);
+                cambiar("sonidos", e.target.checked);
+              }}
+            />
+            <span>
+              <b>Sonidos</b>
+              <small>Apagados por defecto. Se hacen en tu dispositivo, nunca mientras lees.</small>
+            </span>
+          </label>
         </section>
 
         <section className={estilos.tarjeta}>

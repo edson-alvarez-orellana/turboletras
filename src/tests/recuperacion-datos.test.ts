@@ -133,6 +133,7 @@ function informeDe(id: string, apodo: string): InformeRespaldo {
     ultimo_respaldo: null,
     meta_cumplida_dia: null,
     recordatorio_respaldo: true,
+    sonidos: false, // Bolt 027
   };
   const registros = {
     perfil,

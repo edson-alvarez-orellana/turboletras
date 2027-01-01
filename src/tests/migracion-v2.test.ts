@@ -204,8 +204,9 @@ describe("migración v1 → v2", () => {
       ultima_actividad: null,
     });
     expect(lista.valor).toEqual([
-      { ...ana, meta_cumplida_dia: null },
-      { ...beto, meta_cumplida_dia: null },
+      // Bolt 027: las filas viejas no tienen `sonidos`; se leen apagados.
+      { ...ana, meta_cumplida_dia: null, sonidos: false },
+      { ...beto, meta_cumplida_dia: null, sonidos: false },
     ]);
     const progreso = await r.obtenerProgreso("p1");
     expect(progreso.ok && progreso.valor.map((p) => [p.leccion_id, p.estado])).toEqual([

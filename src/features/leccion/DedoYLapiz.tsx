@@ -11,6 +11,8 @@ import { Pantalla } from "../../diseno/Pantalla";
 import { Safy } from "../../diseno/Safy";
 import { arrancar, crearCronometro, pausar, tiempoActivo } from "../../motor/cronometro";
 import { formatoTiempo } from "../../motor/medidas";
+import { prepararAudio } from "../../sonido/sonidos";
+import { Celebracion } from "../lector/Celebracion";
 import { FranjaPremio } from "../lector/FranjaPremio";
 import estilos from "../lector/LectorPrueba.module.css";
 import propios from "./Leccion.module.css";
@@ -96,6 +98,8 @@ export function DedoYLapiz({ leccion }: { leccion: Leccion }) {
   }, [etapa, pausado]);
 
   const empezar = () => {
+    // Dentro del toque: así el sonido del final puede sonar también en Safari (Bolt 027).
+    prepararAudio(activo?.sonidos ?? false);
     crono.current = arrancar(crearCronometro(), performance.now());
     setTranscurrido(0);
     setPausado(false);
@@ -164,7 +168,7 @@ export function DedoYLapiz({ leccion }: { leccion: Leccion }) {
     <Pantalla>
       {etapa === "explicacion" && (
         <>
-          <Safy pose="saludo" tamano={110} />
+          <Safy pose="saludo" tamano={110} animacion="viva" />
           <h2 ref={titulo} tabIndex={-1}>
             {leccion.titulo}
           </h2>
@@ -264,7 +268,8 @@ export function DedoYLapiz({ leccion }: { leccion: Leccion }) {
               <p>No pudimos guardar tu avance en este dispositivo. Igual puedes verlo aquí.</p>
             </div>
           )}
-          <Safy pose="celebrando" tamano={90} />
+          <Safy pose="celebrando" tamano={90} animacion={premio ? "festejo" : undefined} />
+          <Celebracion premio={premio} aprobada sonidos={activo?.sonidos ?? false} />
           <h2 ref={titulo} tabIndex={-1}>
             ¡Lección completada!
           </h2>

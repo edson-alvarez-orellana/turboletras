@@ -57,6 +57,7 @@ function perfil(id: string, apodo: string): Perfil {
     ultimo_respaldo: null,
     recordatorio_respaldo: true,
     meta_cumplida_dia: "2027-01-03",
+    sonidos: false, // Bolt 027
   };
 }
 
@@ -148,7 +149,8 @@ async function errorDe(obj: Crudo) {
 /** Un archivo tal como lo exportaba la versión publicada (formato 1, esquema 1). */
 async function archivoV1(): Promise<Crudo> {
   const r = registros("p1", "Ana");
-  const { meta_cumplida_dia: _m, ...perfilViejo } = r.perfil;
+  // Los archivos v1 tampoco traían `sonidos` (Bolt 027).
+  const { meta_cumplida_dia: _m, sonidos: _s, ...perfilViejo } = r.perfil;
   const contenido = {
     formato: "lectura-respaldo",
     version_formato: 1,
@@ -214,7 +216,11 @@ describe("importar: versiones 1 y 2", () => {
     if (!r.ok) throw new Error(`el archivo v1 debía aceptarse y dio ${r.error}`);
     const reg = r.informe.perfiles[0]?.registros;
     expect(reg?.resultados_juego).toEqual([]);
-    expect(reg?.perfil).toEqual({ ...v1.perfiles[0].perfil, meta_cumplida_dia: null });
+    expect(reg?.perfil).toEqual({
+      ...v1.perfiles[0].perfil,
+      meta_cumplida_dia: null,
+      sonidos: false, // Bolt 027: sin el campo, apagados
+    });
     expect(reg?.progreso_leccion).toEqual(v1.perfiles[0].progreso_leccion);
     expect(reg?.sesiones).toEqual(v1.perfiles[0].sesiones);
     expect(reg?.respuestas).toEqual(v1.perfiles[0].respuestas);

@@ -14,3 +14,45 @@
     transform: translateY(-6px);
   }
 }
+/* Viva (Bolt 027): se balancea y parpadea, en bucle, solo en las explicaciones. */
+.viva svg {
+  transform-origin: 50% 90%;
+  animation: balanceo 3.2s ease-in-out infinite;
+}
+.viva [data-ojos] {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: parpadeo 4s infinite;
+}
+@keyframes balanceo {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(-3deg);
+  }
+}
+@keyframes parpadeo {
+  0%,
+  92%,
+  100% {
+    transform: scaleY(1);
+  }
+  96% {
+    transform: scaleY(0.1);
+  }
+}
+/* Festejo: dos saltitos al completar (termina solo). */
+.festejo {
+  animation: festejo 0.5s ease-out 2;
+}
+@keyframes festejo {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  40% {
+    transform: translateY(-14px);
+  }
+}

@@ -25,6 +25,8 @@ export type Perfil = {
   recordatorio_respaldo: boolean;
   /** Día local (AAAA-MM-DD) en que se cumplió la meta diaria; null si nunca (Bolt 024). */
   meta_cumplida_dia: string | null;
+  /** Sonidos de la app (Bolt 027); apagados por defecto, también en perfiles y respaldos viejos. */
+  sonidos: boolean;
 };
 
 export type DatosPerfilNuevo = { apodo: string; avatar: string };
@@ -92,7 +94,7 @@ export interface RepositorioProgreso {
   ): Promise<Resultado<{ sesion: Sesion; premio: Premio }>>;
   /**
    * Cambia solo género, minutos por día, tamaño de letra (Bolt 019), tema y recordatorio de respaldo
-   * (Bolt 026). Un valor fuera de la lista:
+   * (Bolt 026) y sonidos (Bolt 027). Un valor fuera de la lista:
    * `preferencia_invalida`, sin escribir nada. Perfil que no existe: `perfil_inexistente`.
    */
   actualizarPreferencias(
@@ -100,7 +102,12 @@ export interface RepositorioProgreso {
     cambios: Partial<
       Pick<
         Perfil,
-        "genero_preferido" | "meta_diaria_min" | "tamano_letra" | "tema" | "recordatorio_respaldo"
+        | "genero_preferido"
+        | "meta_diaria_min"
+        | "tamano_letra"
+        | "tema"
+        | "recordatorio_respaldo"
+        | "sonidos"
       >
     >,
   ): Promise<Resultado<Perfil>>;

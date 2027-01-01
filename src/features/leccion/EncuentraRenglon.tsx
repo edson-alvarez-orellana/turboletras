@@ -14,6 +14,8 @@ import { agrupar } from "../../motor/agrupar";
 import { arrancar, crearCronometro, pausar, tiempoActivo } from "../../motor/cronometro";
 import { componerRenglones } from "../../motor/renglones";
 import { tiemposDelTexto } from "../../motor/ritmo";
+import { prepararAudio } from "../../sonido/sonidos";
+import { Celebracion } from "../lector/Celebracion";
 import evaluacion from "../lector/Evaluacion.module.css";
 import { FranjaPremio } from "../lector/FranjaPremio";
 import estilos from "../lector/LectorPrueba.module.css";
@@ -180,6 +182,8 @@ export function EncuentraRenglon({ leccion }: { leccion: Leccion }) {
   }, [etapa, fase, pausado, salir]);
 
   const empezar = () => {
+    // Dentro del toque: así el sonido del final puede sonar también en Safari (Bolt 027).
+    prepararAudio(activo?.sonidos ?? false);
     partida.current = arrancar(crearCronometro(), performance.now());
     setRonda(0);
     setPaso(0);
@@ -255,7 +259,7 @@ export function EncuentraRenglon({ leccion }: { leccion: Leccion }) {
     <Pantalla>
       {etapa === "explicacion" && (
         <>
-          <Safy pose="saludo" tamano={110} />
+          <Safy pose="saludo" tamano={110} animacion="viva" />
           <h2 ref={titulo} tabIndex={-1}>
             {leccion.titulo}
           </h2>
@@ -388,7 +392,8 @@ export function EncuentraRenglon({ leccion }: { leccion: Leccion }) {
               <p>No pudimos guardar tu avance en este dispositivo. Igual puedes verlo aquí.</p>
             </div>
           )}
-          <Safy pose="celebrando" tamano={90} />
+          <Safy pose="celebrando" tamano={90} animacion={premio ? "festejo" : undefined} />
+          <Celebracion premio={premio} aprobada sonidos={activo?.sonidos ?? false} />
           <h2 ref={titulo} tabIndex={-1}>
             ¡Lección completada!
           </h2>

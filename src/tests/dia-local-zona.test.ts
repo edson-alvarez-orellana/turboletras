@@ -34,6 +34,7 @@ function perfil(extra: Partial<Perfil> = {}): Perfil {
     ultimo_respaldo: null,
     meta_cumplida_dia: null,
     recordatorio_respaldo: true,
+    sonidos: false, // Bolt 027
     ...extra,
   };
 }

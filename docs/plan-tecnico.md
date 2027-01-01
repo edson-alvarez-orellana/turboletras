@@ -188,6 +188,7 @@ Almacenamiento: **IndexedDB** con **Dexie**. Convenciones: nombres en español, 
 | `ultimo_respaldo` | fecha-hora | última vez que se exportó este perfil; vacío si nunca |
 | `recordatorio_respaldo` | booleano | `true` por defecto; el usuario puede desactivarlo |
 | `meta_cumplida_dia` | fecha local `AAAA-MM-DD` | día en que se cumplió la meta diaria, para dar sus 10 XP una sola vez por día (Bolt 024); `null` en perfiles anteriores |
+| `sonidos` | booleano | sonidos de la app, generados con Web Audio (sin archivos); `false` por defecto, también al leer perfiles y respaldos anteriores, que no tienen el campo (Bolt 027). No cambia la versión del esquema ni la del formato del respaldo |
 
 **`progreso_leccion`** (clave: `perfil_id` + `leccion_id`)
 | Campo | Tipo | Notas |

@@ -12,3 +12,21 @@
 .franja p {
   margin: 4px 0;
 }
+/* La XP aparece con un salto (Bolt 027); con «reducir movimiento», quieta. */
+.xp {
+  font-size: 20px;
+  animation: aparecer 0.6s ease-out both;
+}
+@keyframes aparecer {
+  0% {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+  70% {
+    transform: scale(1.15);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+  }
+}

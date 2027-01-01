@@ -91,6 +91,7 @@ function registros(): RegistrosPerfil {
       ultimo_respaldo: null,
       meta_cumplida_dia: null,
       recordatorio_respaldo: false,
+      sonidos: false, // Bolt 027
     },
     progreso_leccion: [
       { perfil_id: "p1", leccion_id: "u1-l1", estado: "completada", mejor_comprension: 80 },

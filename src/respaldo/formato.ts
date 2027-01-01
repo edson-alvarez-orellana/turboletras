@@ -32,6 +32,8 @@ const perfil = z.object({
   recordatorio_respaldo: z.boolean(),
   // Desde el Bolt 024: un perfil sin el campo (archivo migrado de la versión 1) queda en null.
   meta_cumplida_dia: fecha.nullable().default(null),
+  // Desde el Bolt 027: un perfil sin el campo (archivo de antes) queda con los sonidos apagados.
+  sonidos: z.boolean().default(false),
 });
 
 const progresoLeccion = z.object({

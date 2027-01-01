@@ -141,6 +141,7 @@ function perfilDelArchivo(id: string, apodo: string, extra: Partial<Perfil> = {}
     ultimo_respaldo: null,
     meta_cumplida_dia: null,
     recordatorio_respaldo: false,
+    sonidos: false, // Bolt 027
     ...extra,
   };
 }

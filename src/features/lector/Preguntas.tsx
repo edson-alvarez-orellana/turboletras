@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { Pregunta } from "../../contenido/textos";
 import { Boton } from "../../diseno/Boton";
+import { tocar } from "../../sonido/sonidos";
 import estilos from "./Evaluacion.module.css";
 
 /**
@@ -11,9 +12,12 @@ import estilos from "./Evaluacion.module.css";
 export function Preguntas({
   preguntas,
   alTerminar,
+  sonidos = false,
 }: {
   preguntas: Pregunta[];
   alTerminar: (aciertos: number, elegidas: number[]) => void;
+  /** Con los sonidos encendidos, un «tic» al elegir (Bolt 027). */
+  sonidos?: boolean;
 }) {
   const [indice, setIndice] = useState(0);
   const [elegida, setElegida] = useState<number | null>(null);
@@ -41,6 +45,7 @@ export function Preguntas({
 
   const elegir = (k: number) => {
     if (respondida) return;
+    tocar("respuesta", sonidos);
     setElegida(k);
     setElegidas((e) => [...e, k]);
     if (k === p.correcta) setAciertos((a) => a + 1);

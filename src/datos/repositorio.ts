@@ -274,6 +274,7 @@ async function borrarConFilas(db: BaseLectura, id: string): Promise<void> {
 const aPerfil = ({ apodo_normalizado: _interno, ...perfil }: FilaPerfil): Perfil => ({
   ...perfil,
   meta_cumplida_dia: perfil.meta_cumplida_dia ?? null,
+  sonidos: perfil.sonidos ?? false,
 });
 
 type BaseExistente = { version: number; tablas: string[] };
@@ -450,6 +451,7 @@ export function crearRepositorio(
           ultimo_respaldo: null,
           recordatorio_respaldo: true,
           meta_cumplida_dia: null,
+          sonidos: false,
         };
         // Las comprobaciones van dentro de la misma transacción que la escritura: así dos
         // creaciones a la vez (también desde dos pestañas) no pasan del límite ni repiten apodo.
@@ -477,6 +479,7 @@ export function crearRepositorio(
             tamano_letra: ["pequena", "normal", "grande"],
             tema: ["auto", "claro", "oscuro"],
             recordatorio_respaldo: [true, false],
+            sonidos: [true, false],
           };
           const limpio: Record<string, unknown> = {};
           for (const [k, lista] of Object.entries(validos))
