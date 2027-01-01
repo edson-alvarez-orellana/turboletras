@@ -35,6 +35,7 @@ function perfil(id: string, apodo: string, extra: Partial<Perfil> = {}): Perfil 
     tema: "oscuro",
     creado_en: "2026-12-01T10:00:00.000Z",
     ultimo_respaldo: null,
+    meta_cumplida_dia: null,
     recordatorio_respaldo: true,
     ...extra,
   };
@@ -83,6 +84,19 @@ function registros(id: string, apodo: string, extra: Partial<Perfil> = {}): Regi
       medalla_id: m,
       obtenida_en: "2026-12-02T10:00:00.000Z",
     })),
+    // Bolt 024 (D-44): los resultados de los juegos viajan con el perfil.
+    resultados_juego: [
+      {
+        id: `${id}-j1`,
+        perfil_id: id,
+        leccion_id: "u1-l2",
+        juego: "encuentra_renglon",
+        puntaje: 7,
+        total: 8,
+        duracion_ms: 95_000,
+        creado_en: "2026-12-02T10:10:00.000Z",
+      },
+    ],
   };
 }
 
@@ -164,6 +178,7 @@ describe("archivo válido", () => {
       sesiones: [],
       respuestas: [],
       medallas_perfil: [],
+      resultados_juego: [],
     };
     const inf = await informeDe(JSON.stringify(await archivo([vacio])));
     expect(inf.perfiles[0]?.resumen).toEqual({ sesiones: 0, xp: 0, medallas: 0 });
@@ -314,7 +329,7 @@ describe("huella (dañado o incompleto)", () => {
 describe("versión más nueva", () => {
   it("version_formato futura: version_nueva", async () => {
     const a = await archivo();
-    a.version_formato = 2;
+    a.version_formato = 3; // Bolt 024: la 2 ya es la actual
     expect(await errorDe(JSON.stringify(await rehuella(a)))).toBe("version_nueva");
   });
 
@@ -326,7 +341,7 @@ describe("versión más nueva", () => {
 
   it("se revisa ANTES de la huella: versión futura con huella rota sigue siendo version_nueva", async () => {
     const a = await archivo();
-    a.version_formato = 2;
+    a.version_formato = 3;
     expect(await errorDe(JSON.stringify(a))).toBe("version_nueva");
   });
 

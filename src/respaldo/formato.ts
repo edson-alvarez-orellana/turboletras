@@ -5,7 +5,7 @@ import { MAX_PERFILES, type Respaldo } from "../datos/contratos";
 z.config({ jitless: true });
 
 /** Versión de la estructura del archivo. Solo cambia si cambia la estructura (plan-tecnico 5.4). */
-export const VERSION_FORMATO = 1;
+export const VERSION_FORMATO = 2;
 
 // Límites generosos pero finitos: el archivo es una entrada no confiable (se valida al importar).
 const MAX_FILAS = 100_000;
@@ -30,6 +30,8 @@ const perfil = z.object({
   creado_en: fecha,
   ultimo_respaldo: fecha.nullable(),
   recordatorio_respaldo: z.boolean(),
+  // Desde el Bolt 024: un perfil sin el campo (archivo migrado de la versión 1) queda en null.
+  meta_cumplida_dia: fecha.nullable().default(null),
 });
 
 const progresoLeccion = z.object({
@@ -75,6 +77,19 @@ const medalla = z.object({
   obtenida_en: fecha.optional(),
 });
 
+// Bolt 024 (D-44): el resultado de un juego. Todos los campos son obligatorios.
+const resultadoJuego = z.object({
+  id,
+  perfil_id: id,
+  leccion_id: id,
+  juego: z.enum(["encuentra_renglon", "dedo_y_lapiz"]),
+  puntaje: z.number().int().min(0),
+  total: z.number().int().min(0).nullable(),
+  // Un juego no dura más de un día: un archivo editado a mano no puede inflar la meta.
+  duracion_ms: numero.min(0).max(86_400_000),
+  creado_en: fecha,
+});
+
 /** Única definición del formato del archivo: la usa la exportación y la usará la importación. */
 export const esquemaRespaldo = z.object({
   formato: z.literal("lectura-respaldo"),
@@ -90,6 +105,7 @@ export const esquemaRespaldo = z.object({
         sesiones: z.array(sesion).max(MAX_FILAS),
         respuestas: z.array(respuesta).max(MAX_FILAS * 10),
         medallas_perfil: z.array(medalla).max(MAX_FILAS),
+        resultados_juego: z.array(resultadoJuego).max(MAX_FILAS),
       }),
     )
     .min(1)

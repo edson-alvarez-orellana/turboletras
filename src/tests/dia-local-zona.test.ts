@@ -32,6 +32,7 @@ function perfil(extra: Partial<Perfil> = {}): Perfil {
     tema: "auto",
     creado_en: "2026-12-01T10:00:00.000Z",
     ultimo_respaldo: null,
+    meta_cumplida_dia: null,
     recordatorio_respaldo: true,
     ...extra,
   };
@@ -44,6 +45,7 @@ function registros(extra: Partial<Perfil> = {}): RegistrosPerfil {
     sesiones: [],
     respuestas: [],
     medallas_perfil: [],
+    resultados_juego: [],
   };
 }
 

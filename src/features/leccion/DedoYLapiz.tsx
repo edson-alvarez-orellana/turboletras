@@ -115,9 +115,14 @@ export function DedoYLapiz({ leccion }: { leccion: Leccion }) {
     setLineas(n);
     let mal = true;
     if (activo) {
-      const r = await repositorio.completarLeccion(activo.id, leccion.id, {
-        comprension: null,
-        cuando: new Date().toISOString(),
+      // Se guarda el resultado del juego (Bolt 024): las líneas y el tiempo activo de la cuenta.
+      const r = await repositorio.guardarJuego(activo.id, {
+        leccion_id: leccion.id,
+        juego: "dedo_y_lapiz",
+        puntaje: n ?? 0,
+        total: null,
+        duracion_ms: Math.round(transcurrido),
+        creado_en: new Date().toISOString(),
       });
       mal = !r.ok;
       setPremio(r.ok ? r.valor : null);

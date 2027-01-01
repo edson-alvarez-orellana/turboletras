@@ -39,7 +39,14 @@ describe("progreso en el modo temporal", () => {
     // Bolt 023: completarLeccion devuelve el premio; la fila se lee con obtenerProgreso.
     expect(res).toEqual({
       ok: true,
-      valor: { xp_ganado: 10, xp_total: 10, racha_actual: 1, racha_subio: true, uso_gracia: false },
+      valor: {
+        xp_ganado: 10,
+        xp_total: 10,
+        racha_actual: 1,
+        racha_subio: true,
+        uso_gracia: false,
+        meta: { minutos_hoy: 0, meta_min: 5, cumplida_ahora: false },
+      },
     });
     const leido = await r.obtenerProgreso(id);
     if (!leido.ok) throw new Error(leido.error);
@@ -93,12 +100,26 @@ describe("progreso en el modo temporal", () => {
     const uno = await r.completarLeccion(id, "u0-l2", { comprension: null, cuando });
     expect(uno).toEqual({
       ok: true,
-      valor: { xp_ganado: 10, xp_total: 10, racha_actual: 1, racha_subio: true, uso_gracia: false },
+      valor: {
+        xp_ganado: 10,
+        xp_total: 10,
+        racha_actual: 1,
+        racha_subio: true,
+        uso_gracia: false,
+        meta: { minutos_hoy: 0, meta_min: 5, cumplida_ahora: false },
+      },
     });
     const otra = await r.completarLeccion(id, "u0-l2", { comprension: null, cuando });
     expect(otra).toEqual({
       ok: true,
-      valor: { xp_ganado: 0, xp_total: 10, racha_actual: 1, racha_subio: false, uso_gracia: false },
+      valor: {
+        xp_ganado: 0,
+        xp_total: 10,
+        racha_actual: 1,
+        racha_subio: false,
+        uso_gracia: false,
+        meta: { minutos_hoy: 0, meta_min: 5, cumplida_ahora: false },
+      },
     });
     const siguiente = await r.completarLeccion(id, "u0-l3", {
       comprension: null,
@@ -106,7 +127,14 @@ describe("progreso en el modo temporal", () => {
     });
     expect(siguiente).toEqual({
       ok: true,
-      valor: { xp_ganado: 10, xp_total: 20, racha_actual: 2, racha_subio: true, uso_gracia: false },
+      valor: {
+        xp_ganado: 10,
+        xp_total: 20,
+        racha_actual: 2,
+        racha_subio: true,
+        uso_gracia: false,
+        meta: { minutos_hoy: 0, meta_min: 5, cumplida_ahora: false },
+      },
     });
     const p = await r.obtenerPerfil(id);
     if (!p.ok || !p.valor) throw new Error("no se pudo leer el perfil");

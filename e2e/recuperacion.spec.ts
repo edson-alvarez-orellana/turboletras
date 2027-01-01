@@ -197,7 +197,8 @@ test.describe("base de una versión más nueva", () => {
     await d.getByRole("button", { name: "Borrar todo" }).click();
     await expect(bienvenida(page)).toBeVisible();
     const foto = await fotoBase(page);
-    expect(foto.version === 10 || !foto.existe).toBe(true);
+    // Bolt 024 (D-44): la base nueva es la del esquema v2 (nativa 20).
+    expect(foto.version === 20 || !foto.existe).toBe(true);
     await baseVacia(page);
   });
 });
@@ -223,7 +224,7 @@ test.describe("recuperar desde un respaldo", () => {
       nombre: "versión futura",
       archivo: () =>
         comoArchivo(
-          conHuella({ ...armarArchivo([{ id: "f1", apodo: "Ana" }]), version_esquema: 2 }),
+          conHuella({ ...armarArchivo([{ id: "f1", apodo: "Ana" }]), version_esquema: 3 }),
         ),
       mensaje: MENSAJES.version_nueva,
     },
@@ -288,9 +289,17 @@ test.describe("recuperar desde un respaldo", () => {
     expect(base.respuestas).toHaveLength(2);
     expect(base.medallas_perfil).toHaveLength(1);
     const foto = await fotoBase(page);
-    expect(foto.version).toBe(10);
+    // Bolt 024 (D-44): la base que queda es la del esquema v2, con resultados_juego.
+    expect(foto.version).toBe(20);
     expect(foto.tablas).toEqual(
-      ["medallas_perfil", "perfiles", "progreso_leccion", "respuestas", "sesiones"].sort(),
+      [
+        "medallas_perfil",
+        "perfiles",
+        "progreso_leccion",
+        "respuestas",
+        "resultados_juego",
+        "sesiones",
+      ].sort(),
     );
 
     await page

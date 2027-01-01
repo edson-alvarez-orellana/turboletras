@@ -50,6 +50,10 @@ async function sembrar(nombre: string, perfilId: string) {
     { perfil_id: perfilId, medalla_id: "m1" },
     { perfil_id: perfilId, medalla_id: "m2" },
   ]);
+  // Bolt 024 (D-44): los resultados de los juegos también van al respaldo.
+  await db
+    .table("resultados_juego")
+    .bulkAdd([{ id: `${perfilId}-j1`, perfil_id: perfilId, juego: "dedo_y_lapiz", puntaje: 10 }]);
 }
 async function contarTodo(nombre: string) {
   const db = base(nombre);
@@ -83,7 +87,13 @@ describe("leerParaRespaldo", () => {
     expect(reg.sesiones).toHaveLength(2);
     expect(reg.respuestas).toHaveLength(3);
     expect(reg.medallas_perfil).toHaveLength(2);
-    const filas = [...reg.progreso_leccion, ...reg.sesiones, ...reg.medallas_perfil] as {
+    expect(reg.resultados_juego).toHaveLength(1);
+    const filas = [
+      ...reg.progreso_leccion,
+      ...reg.sesiones,
+      ...reg.medallas_perfil,
+      ...reg.resultados_juego,
+    ] as {
       perfil_id: string;
     }[];
     expect(filas.every((f) => f.perfil_id === ana.id)).toBe(true);
@@ -125,7 +135,14 @@ describe("leerParaRespaldo", () => {
     expect(res).toEqual({
       ok: true,
       valor: [
-        { perfil: ana, progreso_leccion: [], sesiones: [], respuestas: [], medallas_perfil: [] },
+        {
+          perfil: ana,
+          progreso_leccion: [],
+          sesiones: [],
+          respuestas: [],
+          medallas_perfil: [],
+          resultados_juego: [],
+        },
       ],
     });
   });

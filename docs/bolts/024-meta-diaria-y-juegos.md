@@ -3,7 +3,7 @@
 - **UT:** UT-5 (Progreso y gamificación)
 - **Fase:** 7 (Gamificación)
 - **Lote:** C, gamificación (rama `lote/C-gamificacion`), segundo Bolt de cinco
-- **Estado:** Aprobado (checkpoint 1 del lote C, 2027-01-01, con todas las recomendaciones de la sección 6)
+- **Estado:** Terminado (en la rama del lote; se publica con el lote C). Plan aprobado en el checkpoint 1 (2027-01-01) con todas las recomendaciones
 - **Fecha de plan:** 2027-01-01
 - **Cierre:** *(pendiente)*
 
@@ -128,8 +128,9 @@ Casos borde: actividad justo antes y después de medianoche, meta cambiada despu
 
 ## Resultado *(se completa al cerrar)*
 
-- **Arnés (`npm run check`):** *(resultado)*
-- **Hallazgos del revisor:** *(bloqueantes / sugerencias)*
+- **Verificación rápida (`npm run check:rapido`):** en verde. Las E2E se corren al cerrar el lote.
+- **Versiones del esquema:** 1 (publicada hasta el lote B, diciembre de 2026) y **2** (este Bolt, enero de 2027), que solo agrega `resultados_juego`. Archivo de respaldo: formato 1 y **2**; el 1 se sigue importando. **Excepción a la skill `esquema-datos-local`:** la versión 2 no tiene `upgrade` que rellene `meta_cumplida_dia` en las filas viejas; el valor por defecto (`null`) se pone al leer, como dice el contrato, para que la subida no toque ninguna fila.
+- **Hallazgos del revisor:** dos bloqueantes, corregidos: (1) una lectura no aprobada que cumplía la meta decía a la vez «No sumaste XP» y «+10 XP»; ahora solo se anuncia la meta; (2) «Encuentra tu renglón» contaba las pausas y el tiempo en segundo plano como minutos de la meta; ahora guarda el tiempo activo de la partida (como «Dedo y lápiz»). Sugerencias aplicadas: tope de un día para `duracion_ms` en el respaldo; [juegos-y-ejercicios.md](../juegos-y-ejercicios.md) al día. Para el lote D: con «No llevé la cuenta» se guarda 0 líneas, que no se distingue de «escribí 0» (importa para mostrar la evolución); leer solo las actividades del día cuando haya muchas; el 🎯 no cambia solo si la ruta queda abierta a medianoche.
 - **Commit en la rama del lote:** *(hash)*
 - **Aprobación de Edson (lote):** *(fecha)*
 - **PR del lote:** *(enlace)*

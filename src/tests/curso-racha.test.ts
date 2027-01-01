@@ -155,6 +155,52 @@ describe("actualizarRacha: hoy, ayer y nunca", () => {
     const r = actualizarRacha(estado({ ultima_actividad: "2027-01-04" }), "2027-01-05");
     expect(r).toMatchObject({ racha_actual: 1, racha_maxima: 1, subio: true });
   });
+
+  // Arreglo del revisor del Bolt 023: una racha en 0 (o negativa) nunca se "salva" ni sigue en 0.
+  it("una racha en 0 con actividad hoy (perfil de antes de este lote) pasa a 1 y sube", () => {
+    const r = actualizarRacha(estado({ ultima_actividad: "2027-01-05" }), "2027-01-05");
+    expect(r).toMatchObject({ racha_actual: 1, racha_maxima: 1, subio: true, usoGracia: false });
+  });
+
+  it("una racha negativa (llegada de un respaldo) con actividad hoy pasa a 1", () => {
+    const r = actualizarRacha(
+      estado({ racha_actual: -3, ultima_actividad: "2027-01-05" }),
+      "2027-01-05",
+    );
+    expect(r).toMatchObject({ racha_actual: 1, subio: true, usoGracia: false });
+  });
+});
+
+describe("actualizarRacha: racha en 0 o negativa con anteayer y la gracia libre (arreglo del Bolt 023)", () => {
+  // Domingo 3 (2026-W53), faltó el lunes 4 (2027-W01, gracia libre), hoy martes 5.
+  for (const racha of [0, -2]) {
+    it(`racha ${racha}: empieza en 1, sin gastar la gracia (no hay racha que salvar)`, () => {
+      const e = estado({
+        racha_actual: racha,
+        racha_maxima: 4,
+        ultima_actividad: "2027-01-03",
+        gracia_usada_semana: "2026-W50",
+      });
+      expect(actualizarRacha(e, "2027-01-05")).toEqual({
+        racha_actual: 1,
+        racha_maxima: 4,
+        ultima_actividad: "2027-01-05",
+        gracia_usada_semana: "2026-W50",
+        subio: true,
+        usoGracia: false,
+      });
+    });
+  }
+
+  it("racha 0 sin gracia usada nunca (null): la gracia sigue en null", () => {
+    const e = estado({ ultima_actividad: "2027-01-03" });
+    expect(actualizarRacha(e, "2027-01-05")).toMatchObject({
+      racha_actual: 1,
+      gracia_usada_semana: null,
+      subio: true,
+      usoGracia: false,
+    });
+  });
 });
 
 describe("actualizarRacha: anteayer y el día de gracia", () => {

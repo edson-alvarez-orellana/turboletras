@@ -1,4 +1,5 @@
 // @QA Bolt 009: esquema v1 con las cinco tablas del modelo, sus indices y los nombres fijados.
+// Bolt 024 (D-44): el esquema pasa a la version 2 y agrega la tabla resultados_juego (id, perfil_id).
 import "fake-indexeddb/auto";
 import { afterEach, describe, expect, it } from "vitest";
 import { MAX_PERFILES, VERSION_ESQUEMA } from "../datos/contratos";
@@ -13,14 +14,14 @@ afterEach(() => {
 });
 
 describe("constantes del contrato", () => {
-  it("VERSION_ESQUEMA es 1, MAX_PERFILES es 8 y la base se llama lectura_datos", () => {
-    expect(VERSION_ESQUEMA).toBe(1);
+  it("VERSION_ESQUEMA es 2, MAX_PERFILES es 8 y la base se llama lectura_datos", () => {
+    expect(VERSION_ESQUEMA).toBe(2);
     expect(MAX_PERFILES).toBe(8);
     expect(NOMBRE_BASE).toBe("lectura_datos");
   });
 });
 
-describe("abrirBase (esquema v1)", () => {
+describe("abrirBase (esquema v2)", () => {
   async function abrir() {
     const db = abrirBase(nombreUnico());
     abiertas.push(db);
@@ -28,11 +29,24 @@ describe("abrirBase (esquema v1)", () => {
     return db;
   }
 
-  it("declara exactamente las cinco tablas", async () => {
+  it("declara exactamente las seis tablas", async () => {
     const db = await abrir();
     expect(db.tables.map((t) => t.name).sort()).toEqual(
-      ["medallas_perfil", "perfiles", "progreso_leccion", "respuestas", "sesiones"].sort(),
+      [
+        "medallas_perfil",
+        "perfiles",
+        "progreso_leccion",
+        "respuestas",
+        "resultados_juego",
+        "sesiones",
+      ].sort(),
     );
+  });
+
+  it("resultados_juego: clave id e indice perfil_id", async () => {
+    const t = (await abrir()).table("resultados_juego");
+    expect(t.schema.primKey.keyPath).toBe("id");
+    expect(t.schema.indexes.map((i) => i.name)).toContain("perfil_id");
   });
 
   it("perfiles: clave id e indices apodo_normalizado y creado_en", async () => {
@@ -65,7 +79,7 @@ describe("abrirBase (esquema v1)", () => {
     expect(t.schema.primKey.keyPath).toEqual(["perfil_id", "medalla_id"]);
   });
 
-  it("la version de Dexie es 1 y las tablas arrancan vacias", async () => {
+  it("la version de Dexie es 2 y las tablas arrancan vacias", async () => {
     const db = await abrir();
     expect(db.verno).toBe(VERSION_ESQUEMA);
     for (const t of db.tables) expect(await t.count()).toBe(0);

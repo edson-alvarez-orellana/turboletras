@@ -30,6 +30,9 @@ async function crear(r: Repositorio, apodo: string): Promise<Perfil> {
 /** Versión nativa de IndexedDB que usa el esquema v1 (Dexie guarda la versión × 10). */
 const VERSION_NATIVA_V1 = 10;
 const TABLAS_V1 = ["perfiles", "progreso_leccion", "sesiones", "respuestas", "medallas_perfil"];
+/** Bolt 024 (D-44): la base nueva que deja reiniciar es la del esquema v2, con resultados_juego. */
+const VERSION_NATIVA_ACTUAL = 20;
+const TABLAS_ACTUALES = [...TABLAS_V1, "resultados_juego"];
 
 /** Abre una base con la API nativa (sin Dexie) y SIN manejador de versionchange: no cede. */
 function abrirNativa(
@@ -128,6 +131,7 @@ function informeDe(id: string, apodo: string): InformeRespaldo {
     tema: "oscuro",
     creado_en: "2026-11-01T10:00:00.000Z",
     ultimo_respaldo: null,
+    meta_cumplida_dia: null,
     recordatorio_respaldo: true,
   };
   const registros = {
@@ -136,6 +140,18 @@ function informeDe(id: string, apodo: string): InformeRespaldo {
     sesiones: [{ id: `${id}-s1`, perfil_id: id, creado_en: "2026-12-03T10:00:00.000Z" }],
     respuestas: [{ id: `${id}-r1`, sesion_id: `${id}-s1` }],
     medallas_perfil: [{ perfil_id: id, medalla_id: "m1" }],
+    resultados_juego: [
+      {
+        id: `${id}-j1`,
+        perfil_id: id,
+        leccion_id: "u1-l2",
+        juego: "dedo_y_lapiz",
+        puntaje: 12,
+        total: null,
+        duracion_ms: 120_000,
+        creado_en: "2026-12-03T10:05:00.000Z",
+      },
+    ],
   } as RegistrosPerfil;
   return {
     exportado_en: "2026-12-07T15:30:00.000Z",
@@ -168,9 +184,9 @@ describe("reiniciarDatos: borra la base completa", () => {
 
     // La base nueva es de esta versión, con todas sus tablas y sin filas.
     const foto = await fotografiar(nombre);
-    expect(foto.version).toBe(VERSION_NATIVA_V1);
-    expect(foto.tablas).toEqual([...TABLAS_V1].sort());
-    for (const t of TABLAS_V1) expect(foto.filas[t]).toEqual([]);
+    expect(foto.version).toBe(VERSION_NATIVA_ACTUAL);
+    expect(foto.tablas).toEqual([...TABLAS_ACTUALES].sort());
+    for (const t of TABLAS_ACTUALES) expect(foto.filas[t]).toEqual([]);
   });
 
   it("después de reiniciar se puede crear un perfil con el mismo apodo", async () => {
@@ -188,7 +204,7 @@ describe("reiniciarDatos: borra la base completa", () => {
     expect((await r.reiniciarDatos()).ok).toBe(true);
     expect((await r.listarPerfiles()).ok).toBe(true);
     const foto = await fotografiar(nombre);
-    for (const t of TABLAS_V1) expect(foto.filas[t]).toEqual([]);
+    for (const t of TABLAS_ACTUALES) expect(foto.filas[t]).toEqual([]);
   });
 
   it("funciona con una base dañada (le falta una tabla): después la base está completa y vacía", async () => {
@@ -200,8 +216,8 @@ describe("reiniciarDatos: borra la base completa", () => {
     expect(await r.reiniciarDatos()).toEqual({ ok: true, valor: undefined });
     expect(await r.listarPerfiles()).toEqual({ ok: true, valor: [] });
     const foto = await fotografiar(nombre);
-    expect(foto.version).toBe(VERSION_NATIVA_V1);
-    expect(foto.tablas).toEqual([...TABLAS_V1].sort());
+    expect(foto.version).toBe(VERSION_NATIVA_ACTUAL);
+    expect(foto.tablas).toEqual([...TABLAS_ACTUALES].sort());
     expect(foto.filas.perfiles).toEqual([]);
   });
 
@@ -214,7 +230,7 @@ describe("reiniciarDatos: borra la base completa", () => {
     expect((await r.reiniciarDatos()).ok).toBe(true);
     expect(await r.listarPerfiles()).toEqual({ ok: true, valor: [] });
     const foto = await fotografiar(nombre);
-    expect(foto.version).toBe(VERSION_NATIVA_V1);
+    expect(foto.version).toBe(VERSION_NATIVA_ACTUAL);
     expect(foto.tablas).not.toContain("tabla_futura");
   });
 
@@ -241,6 +257,7 @@ describe("reiniciarDatos: borra la base completa", () => {
     expect(foto.filas.sesiones).toHaveLength(1);
     expect(foto.filas.respuestas).toHaveLength(1);
     expect(foto.filas.medallas_perfil).toHaveLength(1);
+    expect(foto.filas.resultados_juego).toHaveLength(1);
   });
 
   it("nunca lanza: si el navegador no deja usar IndexedDB devuelve un error", async () => {

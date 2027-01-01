@@ -422,7 +422,7 @@ test.describe("respaldo en el modo temporal", () => {
     await crearPrimero(page, "Ana");
     const { texto, archivo } = await guardarDesdeLaFranja(page);
     expect(archivo.formato).toBe("lectura-respaldo");
-    expect(archivo.version_formato).toBe(1);
+    expect(archivo.version_formato).toBe(2); // Bolt 024 (D-44)
     expect(archivo.integridad.algoritmo).toBe("SHA-256");
     expect(archivo.integridad.huella).toBe(huellaDe(archivo));
     expect(archivo.perfiles.map((p) => p.perfil.apodo)).toEqual(["Ana"]);

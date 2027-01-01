@@ -17,7 +17,7 @@ export async function armarRespaldo(
   });
   const contenido = {
     formato: "lectura-respaldo" as const,
-    version_formato: VERSION_FORMATO as 1,
+    version_formato: VERSION_FORMATO as 2,
     version_esquema: VERSION_ESQUEMA,
     exportado_en: ahora.toISOString(),
     app: versionApp,

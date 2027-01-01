@@ -8,6 +8,7 @@
 //   muestra el aviso amable y no navega.
 // - La barra «Principal» solo tiene «Ruta» y «Perfil» (Logros llega en el lote C); en la ruta no se
 //   ven la meta del día ni Logros. Bolt 023: sí se ven 🔥 racha y ⭐ XP (e2e/xp-y-racha.spec.ts).
+//   Bolt 024: también 🎯 la meta de hoy (e2e/meta-diaria.spec.ts); Logros todavía no.
 // - En móvil (390 px o menos) la barra va abajo y no tapa contenido; a 1280 px va a la izquierda.
 // - Sin una lección real que completar en este Bolt, el progreso se siembra en IndexedDB (como lo
 //   guardarán los Bolts 018 y 019). En el modo temporal no hay cómo sembrar la memoria: el avance
@@ -235,7 +236,7 @@ test.describe("Historia 1: ver mi ruta", () => {
     expect(v.ajenas).toEqual([]);
   });
 
-  test("muestra 🔥 y ⭐ (Bolt 023), pero no la meta del día ni Logros (llegan más adelante en el lote C)", async ({
+  test("muestra 🔥, ⭐ (Bolt 023) y 🎯 la meta de hoy (Bolt 024), pero no Logros (llega más adelante en el lote C)", async ({
     page,
   }) => {
     await anaConProgreso(page);
@@ -246,7 +247,13 @@ test.describe("Historia 1: ver mi ruta", () => {
     await expect(
       page.getByRole("img", { name: /^\d+ XP$/ }).filter({ visible: true }),
     ).not.toHaveCount(0);
-    await expect(page.getByText(/meta del día|Logros/i)).toHaveCount(0);
+    // Bolt 024: la meta de hoy (e2e/meta-diaria.spec.ts); Logros sigue sin verse.
+    await expect(
+      page
+        .getByRole("img", { name: /^\d+ de \d+ minutos de tu meta de hoy$/ })
+        .filter({ visible: true }),
+    ).not.toHaveCount(0);
+    await expect(page.getByText(/Logros/i)).toHaveCount(0);
     await expect(navPrincipal(page).getByRole("link")).toHaveCount(2);
     await expect(enlaceRuta(page)).toBeVisible();
     await expect(enlacePerfil(page)).toBeVisible();

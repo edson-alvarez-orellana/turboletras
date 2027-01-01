@@ -480,22 +480,37 @@ export async function filaDe(page: Page, leccionId: string): Promise<FilaCruda |
   return (await tablas(page)).progreso.find((p) => p.leccion_id === leccionId);
 }
 
-/** El perfil no cambia (salvo, como mucho, la actividad del día) y no hay sesiones ni respuestas. */
+/**
+ * El perfil no cambia salvo lo que dejan los premios (la actividad del día y, desde el lote C, la XP
+ * y la racha del Bolt 023 y la meta del día del Bolt 024), y no hay sesiones ni respuestas. Los
+ * resultados de los juegos (Bolt 024) se revisan en e2e/meta-diaria.spec.ts.
+ */
 export function sinNadaMas(
   antes: Awaited<ReturnType<typeof tablas>>,
   despues: Awaited<ReturnType<typeof tablas>>,
 ) {
-  const pa = (antes.perfiles[0] ?? {}) as FilaCruda;
-  const pd = (despues.perfiles[0] ?? {}) as FilaCruda;
+  const DE_PREMIOS = [
+    "ultima_actividad",
+    "xp_total",
+    "racha_actual",
+    "racha_maxima",
+    "gracia_usada_semana",
+    "meta_cumplida_dia",
+  ];
+  const sinPremios = (p: FilaCruda) =>
+    Object.fromEntries(Object.entries(p).filter(([k]) => !DE_PREMIOS.includes(k)));
+  const pa = sinPremios((antes.perfiles[0] ?? {}) as FilaCruda);
+  const pd = sinPremios((despues.perfiles[0] ?? {}) as FilaCruda);
   expect(Object.keys(pd).sort()).toEqual(Object.keys(pa).sort());
-  const { ultima_actividad: _a, ...restoAntes } = pa;
-  const { ultima_actividad: _d, ...restoDespues } = pd;
-  expect(restoDespues).toEqual(restoAntes);
+  expect(pd).toEqual(pa);
   expect(despues.sesiones).toEqual(antes.sesiones);
   expect(despues.respuestas).toEqual(antes.respuestas);
 }
 
-/** Las claves de una fila de progreso: las de siempre, sin campos nuevos (no se guardan líneas). */
+/**
+ * Las claves de una fila de progreso: las de siempre, sin campos nuevos (las líneas y los aciertos
+ * no van en la lección: desde el Bolt 024 van en la tabla resultados_juego).
+ */
 export const CLAVES_PROGRESO = [
   "completada_en",
   "estado",

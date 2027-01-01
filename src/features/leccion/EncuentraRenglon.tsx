@@ -55,6 +55,8 @@ export function EncuentraRenglon({ leccion }: { leccion: Leccion }) {
   const [premio, setPremio] = useState<Premio | null>(null);
   const pausadoPorSalir = useRef(false);
   const ocupado = useRef(false);
+  /** Tiempo activo de toda la partida, sin pausas ni segundo plano: cuenta para la meta (Bolt 024). */
+  const partida = useRef(crearCronometro());
   const botonPausa = useRef<HTMLButtonElement>(null);
   const primeraOpcion = useRef<HTMLButtonElement>(null);
   const letra = activo?.tamano_letra ?? "normal";
@@ -141,11 +143,15 @@ export function EncuentraRenglon({ leccion }: { leccion: Leccion }) {
   }, [jugando, fase, pausado, salir, paso, grupoActual, gruposDelRenglon.length, armado]);
 
   const pausarJuego = () => {
-    if (fase === "pregunta") crono.current = pausar(crono.current, performance.now());
+    const ahora = performance.now();
+    if (fase === "pregunta") crono.current = pausar(crono.current, ahora);
+    partida.current = pausar(partida.current, ahora);
     setPausado(true);
   };
   const seguir = () => {
-    if (fase === "pregunta") crono.current = arrancar(crono.current, performance.now());
+    const ahora = performance.now();
+    if (fase === "pregunta") crono.current = arrancar(crono.current, ahora);
+    partida.current = arrancar(partida.current, ahora);
     setPausado(false);
   };
 
@@ -174,6 +180,7 @@ export function EncuentraRenglon({ leccion }: { leccion: Leccion }) {
   }, [etapa, fase, pausado, salir]);
 
   const empezar = () => {
+    partida.current = arrancar(crearCronometro(), performance.now());
     setRonda(0);
     setPaso(0);
     setFase("punto");
@@ -208,9 +215,13 @@ export function EncuentraRenglon({ leccion }: { leccion: Leccion }) {
     ocupado.current = true;
     let mal = true;
     if (activo) {
-      const r = await repositorio.completarLeccion(activo.id, leccion.id, {
-        comprension: null,
-        cuando: new Date().toISOString(),
+      const r = await repositorio.guardarJuego(activo.id, {
+        leccion_id: leccion.id,
+        juego: "encuentra_renglon",
+        puntaje: aciertos,
+        total: armado.rondas.length,
+        duracion_ms: Math.max(0, Math.round(tiempoActivo(partida.current, performance.now()))),
+        creado_en: new Date().toISOString(),
       });
       mal = !r.ok;
       setPremio(r.ok ? r.valor : null);

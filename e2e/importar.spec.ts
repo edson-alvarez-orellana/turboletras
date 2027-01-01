@@ -174,7 +174,7 @@ test.describe("revisar el archivo antes de tocar nada", () => {
       "versión más nueva de la app",
       () =>
         comoArchivo(
-          conHuella({ ...armarArchivo([{ id: "f1", apodo: "Mateo" }]), version_esquema: 2 }),
+          conHuella({ ...armarArchivo([{ id: "f1", apodo: "Mateo" }]), version_esquema: 3 }),
         ),
       "version_nueva",
     ],

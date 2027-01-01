@@ -22,7 +22,7 @@ export function apodoDeCopia(apodo: string, apodosOcupados: string[]): string {
   }
 }
 
-/** Los mismos datos con ids nuevos (perfil, sesiones y respuestas) y sus referencias al día. */
+/** Los mismos datos con ids nuevos (perfil, sesiones, respuestas y juegos) y sus referencias al día. */
 export function comoCopia(registros: RegistrosPerfil): RegistrosPerfil {
   const perfilId = crypto.randomUUID();
   const sesionNueva = new Map(registros.sesiones.map((s) => [s.id, crypto.randomUUID()]));
@@ -40,5 +40,10 @@ export function comoCopia(registros: RegistrosPerfil): RegistrosPerfil {
       sesion_id: sesionNueva.get(r.sesion_id) ?? r.sesion_id,
     })),
     medallas_perfil: registros.medallas_perfil.map((m) => ({ ...m, perfil_id: perfilId })),
+    resultados_juego: registros.resultados_juego.map((j) => ({
+      ...j,
+      id: crypto.randomUUID(),
+      perfil_id: perfilId,
+    })),
   };
 }

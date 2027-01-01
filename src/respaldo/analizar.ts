@@ -42,6 +42,7 @@ function esCoherente(perfiles: RegistrosPerfil[]): boolean {
   const apodosVistos = new Set<string>();
   const sesionesVistas = new Set<string>();
   const respuestasVistas = new Set<string>();
+  const juegosVistos = new Set<string>();
   for (const r of perfiles) {
     const id = r.perfil.id;
     if (perfilesVistos.has(id)) return false;
@@ -54,13 +55,22 @@ function esCoherente(perfiles: RegistrosPerfil[]): boolean {
     const medallas = r.medallas_perfil.map((f) => String(f.medalla_id));
     if (new Set(lecciones).size !== lecciones.length) return false;
     if (new Set(medallas).size !== medallas.length) return false;
-    const filasDelPerfil = [...r.progreso_leccion, ...r.sesiones, ...r.medallas_perfil];
+    const filasDelPerfil = [
+      ...r.progreso_leccion,
+      ...r.sesiones,
+      ...r.medallas_perfil,
+      ...r.resultados_juego,
+    ];
     if (filasDelPerfil.some((f) => f.perfil_id !== id)) return false;
     const sesionesDelPerfil = new Set<string>();
     for (const s of r.sesiones) {
       if (sesionesVistas.has(s.id)) return false;
       sesionesVistas.add(s.id);
       sesionesDelPerfil.add(s.id);
+    }
+    for (const j of r.resultados_juego) {
+      if (juegosVistos.has(j.id)) return false;
+      juegosVistos.add(j.id);
     }
     for (const x of r.respuestas) {
       if (respuestasVistas.has(x.id) || !sesionesDelPerfil.has(x.sesion_id)) return false;

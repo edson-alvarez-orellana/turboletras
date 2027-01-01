@@ -592,6 +592,7 @@ describe("Bolt 023: completarLeccion devuelve el premio", () => {
       racha_actual: 1,
       racha_subio: true,
       uso_gracia: false,
+      meta: { minutos_hoy: 0, meta_min: 5, cumplida_ahora: false },
     });
     expect(await perfilGuardado(nombre, ana.id)).toMatchObject({
       xp_total: 10,
@@ -614,6 +615,7 @@ describe("Bolt 023: completarLeccion devuelve el premio", () => {
       racha_actual: 1,
       racha_subio: false,
       uso_gracia: false,
+      meta: { minutos_hoy: 0, meta_min: 5, cumplida_ahora: false },
     });
     expect(await perfilGuardado(nombre, ana.id)).toMatchObject({ xp_total: 10, racha_actual: 1 });
   });
@@ -628,6 +630,7 @@ describe("Bolt 023: completarLeccion devuelve el premio", () => {
       racha_actual: 2,
       racha_subio: true,
       uso_gracia: false,
+      meta: { minutos_hoy: 0, meta_min: 5, cumplida_ahora: false },
     });
   });
 
@@ -668,6 +671,7 @@ describe("Bolt 023: completarLeccion devuelve el premio", () => {
       racha_actual: 2,
       racha_subio: true,
       uso_gracia: true,
+      meta: { minutos_hoy: 0, meta_min: 5, cumplida_ahora: false },
     });
     expect(await perfilGuardado(nombre, ana.id)).toMatchObject({
       racha_actual: 2,
@@ -694,6 +698,7 @@ describe("Bolt 023: completarLeccion devuelve el premio", () => {
       racha_actual: 1,
       racha_subio: true,
       uso_gracia: false,
+      meta: { minutos_hoy: 0, meta_min: 5, cumplida_ahora: false },
     });
     expect(await perfilGuardado(nombre, ana.id)).toMatchObject({
       racha_actual: 1,
@@ -719,6 +724,7 @@ describe("Bolt 023: completarLeccion devuelve el premio", () => {
       racha_actual: 3,
       racha_subio: false,
       uso_gracia: false,
+      meta: { minutos_hoy: 0, meta_min: 5, cumplida_ahora: false },
     });
     expect(await perfilGuardado(nombre, ana.id)).toMatchObject({
       racha_actual: 3,
@@ -738,7 +744,14 @@ describe("Bolt 023: completarLeccion devuelve el premio", () => {
     const res = await r.completarLeccion(ana.id, "u0-l3", { comprension: null, cuando: D2 });
     expect(res).toEqual({
       ok: true,
-      valor: { xp_ganado: 10, xp_total: 20, racha_actual: 2, racha_subio: true, uso_gracia: false },
+      valor: {
+        xp_ganado: 10,
+        xp_total: 20,
+        racha_actual: 2,
+        racha_subio: true,
+        uso_gracia: false,
+        meta: { minutos_hoy: 0, meta_min: 5, cumplida_ahora: false },
+      },
     });
     expect((await perfilGuardado(nombre, ana.id)).gracia_usada_semana).toBeNull();
   });

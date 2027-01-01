@@ -238,6 +238,8 @@ export type ArchivoRespaldo = {
     sesiones: Record<string, unknown>[];
     respuestas: Record<string, unknown>[];
     medallas_perfil: Record<string, unknown>[];
+    /** Bolt 024 (D-44): solo en el formato 2; los archivos v1 no la traen. */
+    resultados_juego?: Record<string, unknown>[];
   }[];
   integridad: { algoritmo: string; huella: string };
 };
