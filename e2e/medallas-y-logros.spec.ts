@@ -271,6 +271,20 @@ test.describe("Historia 2: la colección", () => {
       expect(a).toBe("true");
     const arbol = await listaMedallas(page).ariaSnapshot();
     for (const m of MEDALLAS_E2E) expect(arbol, m.icono).not.toContain(m.icono);
+    // Arreglo del revisor: solo el icono lleva aria-hidden; el nombre, la condición y el estado no
+    // (ni ellos ni nada que los envuelva dentro del `li`). El `li` sigue con su aria-label.
+    const ocultos = await listaMedallas(page)
+      .getByRole("listitem")
+      .evaluateAll((lis) =>
+        lis.flatMap((li) =>
+          [...li.querySelectorAll('[aria-hidden="true"]')]
+            .filter((e) => e.getAttribute("data-testid") !== "icono-medalla")
+            .map((e) => `${li.getAttribute("aria-label")}: ${e.textContent?.trim()}`),
+        ),
+      );
+    expect(ocultos).toEqual([]);
+    for (const li of await listaMedallas(page).getByRole("listitem").all())
+      expect(await li.getAttribute("aria-label")).toBeTruthy();
   });
 
   test("una fila con un id fuera del catálogo (de un respaldo) no cuenta ni se muestra", async ({

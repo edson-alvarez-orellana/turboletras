@@ -32,6 +32,7 @@ export type { FabricaIndexedDB } from "./esquema";
 
 import { CURSO } from "../contenido/curso";
 import { esMedalla, MEDALLAS, type MedallaId } from "../contenido/medallas";
+import { puntoDePartida } from "../curso/evolucion";
 import { medallasGanadas } from "../curso/medallas";
 import { metaCumplidaAhora, minutosDelDia, XP_META } from "../curso/meta";
 import { actualizarRacha } from "../curso/racha";
@@ -39,20 +40,8 @@ import { type Actividad, xpDeActividad } from "../curso/xp";
 import { diaLocal } from "./dia";
 import { normalizarApodo } from "./normalizar";
 
-/** Id del texto del test del punto de partida (src/contenido/textos.json). */
-const TEXTO_PUNTO_DE_PARTIDA = "test-inicial";
-
-/**
- * El punto de partida entre las lecturas de un perfil: el test inicial más reciente. El test final
- * (Unidad 8) también es `es_test`, por eso se mira el texto. Lo usan `obtenerPuntoDePartida` y las
- * medallas, para que nunca se separen.
- */
-function puntoDePartida(sesiones: Sesion[]): Sesion | null {
-  const tests = sesiones
-    .filter((x) => x.es_test === true && x.texto_id === TEXTO_PUNTO_DE_PARTIDA)
-    .sort((a, b) => String(b.creado_en).localeCompare(String(a.creado_en)));
-  return tests[0] ?? null;
-}
+// El punto de partida (test inicial más reciente) vive en curso/evolucion.ts: lo comparten
+// obtenerPuntoDePartida, las medallas y la evolución de Perfil.
 
 /** Nombre de la base. No cambia nunca, aunque cambie el nombre de la app (P-01). */
 export const NOMBRE_BASE = "lectura_datos";
@@ -486,6 +475,8 @@ export function crearRepositorio(
             genero_preferido: ["misterio", "aventura", "ciencia_ficcion", "mezclar"],
             meta_diaria_min: [5, 10, 15, 20],
             tamano_letra: ["pequena", "normal", "grande"],
+            tema: ["auto", "claro", "oscuro"],
+            recordatorio_respaldo: [true, false],
           };
           const limpio: Record<string, unknown> = {};
           for (const [k, lista] of Object.entries(validos))
@@ -664,6 +655,11 @@ export function crearRepositorio(
           .sort((a, b) => String(b.creado_en).localeCompare(String(a.creado_en)));
         return deLaLeccion[0] ?? null;
       }),
+
+    obtenerLecturas: (perfilId) =>
+      ejecutar(
+        async (db) => (await db.sesiones.where("perfil_id").equals(perfilId).toArray()) as Sesion[],
+      ),
 
     obtenerPuntoDePartida: (perfilId) =>
       ejecutar(async (db) => {

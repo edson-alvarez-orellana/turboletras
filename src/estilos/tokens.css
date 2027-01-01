@@ -1,4 +1,7 @@
-/* Paleta C de la maqueta aprobada. Mismos nombres de variable. El tema sigue al dispositivo. */
+/*
+ * Paleta C de la maqueta aprobada. Mismos nombres de variable. El tema es de cada perfil (Bolt 026):
+ * <html data-tema="auto|claro|oscuro">. Con «auto» sigue al dispositivo; «claro» nunca se oscurece.
+ */
 :root {
   --primary: #6d3fd6;
   --primary-dark: #4f2aa8;
@@ -18,10 +21,33 @@
   --near: #92400e;
   --near-bg: #fef3c7;
   --focus: #0e8a7c;
+  color-scheme: light;
+}
+
+:root[data-tema="oscuro"] {
+  --primary: #a78bfa;
+  --primary-dark: #7c5ce0;
+  --primary-ink: #1e1147;
+  --accent: #14b8a6;
+  --accent-dark: #0e8a7c;
+  --accent-ink: #052e2b;
+  --text: #e5e7eb;
+  --muted: #b4bbc8;
+  --bg: #111827;
+  --card: #1f2937;
+  --border: #374151;
+  --soft: #273244;
+  --dot: #ff4d5e;
+  --ok: #4ade80;
+  --ok-bg: #14532d;
+  --near: #fcd34d;
+  --near-bg: #4a3a0a;
+  --focus: #2dd4bf;
+  color-scheme: dark;
 }
 
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-tema="claro"]) {
     --primary: #a78bfa;
     --primary-dark: #7c5ce0;
     --primary-ink: #1e1147;
@@ -40,5 +66,6 @@
     --near: #fcd34d;
     --near-bg: #4a3a0a;
     --focus: #2dd4bf;
+    color-scheme: dark;
   }
 }

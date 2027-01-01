@@ -258,6 +258,7 @@ Almacenamiento: **IndexedDB** con **Dexie**. Convenciones: nombres en español, 
 | `analizarRespaldo(texto)` | Lee y valida el archivo **sin escribir nada**; devuelve un informe (perfiles que contiene, conflictos, versión) o un error claro. |
 | `importarRespaldo(respaldo, decisiones)` | En una sola transacción aplica la decisión del usuario para cada perfil (reemplazar o guardar como copia). Si algo falla, no cambia nada. |
 | `guardarLectura(perfilId, sesion, respuestas, leccion)` / `obtenerPuntoDePartida(perfilId)` / `obtenerUltimaLectura(perfilId, leccionId)` | En una sola transacción guarda una lectura con sus respuestas y, si corresponde, actualiza la lección: `{ id, aprobada: true }` (o solo el id) la completa; `{ id, aprobada: false }` suma un intento y la deja en curso, salvo que ya estuviera completada, que nunca vuelve atrás (Bolt 020, D-43). `obtenerUltimaLectura` da la sesión más reciente de una lección, para no repetir el texto fallado. También devuelve el test del punto de partida guardado (Bolt 018). Es la primera parte de `guardarSesion`: XP, racha y medallas se suman en el lote C. |
+| `obtenerLecturas(perfilId)` / `actualizarPreferencias(perfilId, cambios)` | Todas las sesiones del perfil, sin filtrar (la evolución de Perfil las filtra con la función pura `puntosDeEvolucion`; perfil inexistente: lista vacía). `actualizarPreferencias` cambia solo género, minutos por día, tamaño de letra, tema y recordatorio de respaldo; un valor fuera de la lista no escribe nada (Bolts 019 y 026). |
 | `obtenerMedallas(perfilId)` / `revisarMedallas(perfilId)` | Las medallas ganadas (en el orden del catálogo) y, sin celebrar, las que el historial ya cumple y faltan (Bolt 025). |
 | `guardarJuego(perfilId, resultado)` / `obtenerHoy(perfilId)` | En una sola transacción guarda el resultado de un juego y completa su lección, con XP, racha y meta del día (Bolt 024). `obtenerHoy` da los minutos de hoy y la meta. |
 | `obtenerProgreso(perfilId)` / `completarLeccion(perfilId, leccionId, datos)` | Lee las filas de `progreso_leccion` del perfil y, en una sola transacción, marca una lección como completada: suma un intento, guarda la mayor comprensión y la fecha de la primera vez (Bolt 017). |
@@ -323,7 +324,9 @@ Al abrir la base, la versión y las tablas se leen primero con la API nativa de 
 
 **Qué no hace (decisión de alcance):** no combina progresos de dos dispositivos en uno (fusionar sesiones, XP y rachas introduce conflictos difíciles de explicar a un niño). Quien use dos dispositivos exporta de uno e importa en el otro, con "Reemplazar". Fusionar queda como mejora futura si el piloto lo pide.
 
-**Recordatorio de respaldo:** se muestra un aviso discreto en la ruta del curso cuando el perfil no tiene respaldo y ya tiene al menos 5 sesiones, o cuando el último respaldo tiene más de 14 días y hay actividad nueva. Se puede cerrar y desactivar en Ajustes.
+**Recordatorio de respaldo:** se muestra un aviso discreto en la ruta del curso cuando el perfil no tiene respaldo y ya tiene al menos 5 sesiones, o cuando el último respaldo tiene más de 14 días y hay actividad nueva (un día local posterior al del respaldo). Se puede cerrar («Más tarde», hasta la próxima vez que se abre la app) y desactivar en Ajustes. Implementado en el Bolt 026 con la función pura `debeRecordarRespaldo` (`src/respaldo/recordatorio.ts`).
+
+**Tema:** es de cada perfil (`tema`: auto, claro u oscuro). Se aplica con `data-tema` en `<html>`; con «auto» (y sin perfil activo) sigue a `prefers-color-scheme` (Bolt 026).
 
 ---
 

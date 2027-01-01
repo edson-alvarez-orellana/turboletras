@@ -368,6 +368,20 @@ describe("revisarMedallas: las que ya cumple el historial, sin celebrar (decisi�
     ]);
   });
 
+  it("revisarMedallas también toma como base solo el test inicial (no un test final más reciente)", async () => {
+    const nombre = nombreUnico();
+    const r = repo(nombre);
+    const ana = await crear(r);
+    await sembrarSesion(nombre, ana.id, elTest({ ppm_efectiva: 100 }));
+    await sembrarSesion(
+      nombre,
+      ana.id,
+      elTest({ texto_id: "test-final", leccion_id: null, ppm_efectiva: 200, creado_en: D1_TARDE }),
+    );
+    await sembrarSesion(nombre, ana.id, luciernaga({ ppm_efectiva: 125, creado_en: D2 }));
+    expect(await revisar(r, ana.id, D3)).toContain("mejora-20");
+  });
+
   it("el test de lectura no da «Leí sin ayuda» (decisión 1)", async () => {
     const nombre = nombreUnico();
     const r = repo(nombre);
@@ -537,6 +551,40 @@ describe("guardarLectura: medallas_nuevas en el premio, en la misma transacción
     expect(debajo.medallas_nuevas).toEqual([]);
     const premio = await leer(r, ana.id, luciernaga({ ppm_efectiva: 120, creado_en: D2 }));
     expect(premio.medallas_nuevas).toEqual(["mejora-20"]);
+  });
+
+  // Arreglo del revisor del Bolt 025: la base es SOLO el test inicial (texto_id "test-inicial",
+  // es_test true), igual que obtenerPuntoDePartida. Otro test (el futuro test final) no cuenta.
+  it("otro test más reciente y con PPM efectiva alta (test final) no es la base: 125 sobre el test inicial de 100 la gana", async () => {
+    const nombre = nombreUnico();
+    const r = repo(nombre);
+    const ana = await crear(r);
+    await leer(r, ana.id, elTest({ ppm_efectiva: 100 }), "u0-l1");
+    await sembrarSesion(
+      nombre,
+      ana.id,
+      elTest({
+        texto_id: "test-final",
+        leccion_id: null,
+        ppm_efectiva: 200,
+        creado_en: D1_TARDE,
+      }),
+    );
+    const premio = await leer(r, ana.id, luciernaga({ ppm_efectiva: 125, creado_en: D2 }));
+    expect(premio.medallas_nuevas).toContain("mejora-20");
+  });
+
+  it("solo con otro test (sin test inicial) no hay base: una lectura de 300 no da «Mejora del 20 %»", async () => {
+    const nombre = nombreUnico();
+    const r = repo(nombre);
+    const ana = await crear(r);
+    await sembrarSesion(
+      nombre,
+      ana.id,
+      elTest({ texto_id: "test-final", leccion_id: null, ppm_efectiva: 50 }),
+    );
+    const premio = await leer(r, ana.id, luciernaga({ ppm_efectiva: 300, creado_en: D2 }));
+    expect(premio.medallas_nuevas).not.toContain("mejora-20");
   });
 
   it("sin punto de partida, una lectura muy rápida y entendida no da «Mejora del 20 %»", async () => {

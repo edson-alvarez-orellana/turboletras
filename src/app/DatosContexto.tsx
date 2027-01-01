@@ -12,6 +12,7 @@ import type { Perfil, Resultado } from "../datos/contratos";
 import { crearRepositorio, type Repositorio } from "../datos/repositorio";
 import { crearRepositorioTemporal } from "../datos/temporal";
 import { hayProgresoSinRespaldo } from "../respaldo/pendiente";
+import { aplicarTema } from "./tema";
 
 type Contexto = {
   repositorio: Repositorio;
@@ -37,6 +38,7 @@ const LECTURAS = new Set([
   "obtenerUltimaLectura",
   "obtenerHoy",
   "obtenerMedallas",
+  "obtenerLecturas",
   "cerrar",
 ]);
 
@@ -109,6 +111,10 @@ export function DatosProvider({
     window.addEventListener("beforeunload", alSalir);
     return () => window.removeEventListener("beforeunload", alSalir);
   }, [temporal]);
+
+  // El tema es de cada perfil (Bolt 026): sin perfil activo, «Automático» (sigue al sistema).
+  const tema = activo?.tema ?? "auto";
+  useEffect(() => aplicarTema(tema), [tema]);
 
   const valor = useMemo(
     () => ({ repositorio: repo, activo, fijarActivo, temporal, usarSinGuardar }),

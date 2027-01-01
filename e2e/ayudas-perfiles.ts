@@ -41,8 +41,19 @@ export async function esperarCuadroBorrar(page: Page): Promise<Locator> {
   return d;
 }
 
-/** Toca «Borrar este perfil» y espera a que el cuadro esté listo. */
+/**
+ * Toca «Borrar este perfil» y espera a que el cuadro esté listo. Bolt 026: en la pestaña Perfil el
+ * botón pasó a Ajustes; si se llama desde /perfil, primero abre «⚙ Ajustes».
+ */
 export async function abrirCuadroBorrar(page: Page): Promise<Locator> {
+  if (/\/perfil$/.test(new URL(page.url()).pathname)) {
+    const ajustes = page
+      .getByRole("main")
+      .getByRole("link", { name: /^(⚙\s*)?Ajustes$/ })
+      .or(page.getByRole("main").getByRole("button", { name: /^(⚙\s*)?Ajustes$/ }));
+    await ajustes.click();
+    await expect(page).toHaveURL(/\/ajustes$/);
+  }
   await accion(page, "Borrar este perfil").click();
   return esperarCuadroBorrar(page);
 }

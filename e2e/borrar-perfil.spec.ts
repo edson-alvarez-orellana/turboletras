@@ -4,6 +4,8 @@
 // «entra directo a ese perfil» ahora significa: llega a la ruta y en Perfil está su apodo.
 // Bolt 018: «¡Perfil creado!» ya no tiene «Continuar»; aquí se usa el enlace «Más tarde», que lleva
 // a la ruta como antes («Ir al punto de partida» abre el test).
+// Bolt 026: con el perfil abierto, «Borrar este perfil» está en Ajustes (abrirCuadroBorrar entra
+// desde Perfil).
 import { expect, type Page, test } from "@playwright/test";
 import {
   abrirCuadroBorrar,
@@ -38,9 +40,8 @@ async function borrarConfirmando(page: Page, apodo: string) {
 }
 
 test.describe("el enlace «Borrar este perfil»", () => {
-  test("está en «¡Perfil creado!» y en la pestaña Perfil, como acción secundaria", async ({
-    page,
-  }) => {
+  // Bolt 026: en el perfil ya abierto, «Borrar este perfil» vive al final de Ajustes (no en Perfil).
+  test("está en «¡Perfil creado!» y en Ajustes, como acción secundaria", async ({ page }) => {
     await crearConLaInterfaz(page, "Mateo");
     await expect(borrarEste(page)).toBeVisible();
     // Bolt 018: las acciones de «¡Perfil creado!» son «Ir al punto de partida» y «Más tarde».
@@ -48,9 +49,16 @@ test.describe("el enlace «Borrar este perfil»", () => {
     await expect(accion(page, "Más tarde")).toBeVisible();
     await accion(page, "Más tarde").click();
     await esperarRuta(page);
-    // La ruta no ofrece borrar: eso vive en Perfil.
+    // La ruta y Perfil no ofrecen borrar: eso vive en Ajustes.
     await expect(borrarEste(page)).toHaveCount(0);
     await irAPerfil(page, "Mateo");
+    await expect(borrarEste(page)).toHaveCount(0);
+    await page
+      .getByRole("main")
+      .getByRole("link", { name: /^(⚙\s*)?Ajustes$/ })
+      .or(page.getByRole("main").getByRole("button", { name: /^(⚙\s*)?Ajustes$/ }))
+      .click();
+    await expect(page).toHaveURL(/\/ajustes$/);
     await expect(borrarEste(page)).toBeVisible();
     // No compite con lo principal: no es el primer control de la pantalla.
     const primero = await page.evaluate(() => {
@@ -107,7 +115,7 @@ test.describe("el cuadro de confirmación", () => {
     await abrirCuadroBorrar(page);
     await page.keyboard.press("Escape");
     await expect(dialogo(page)).toHaveCount(0);
-    await expect(page).toHaveURL(/\/perfil$/);
+    await expect(page).toHaveURL(/\/ajustes$/);
     await expect(borrarEste(page)).toBeFocused();
     expect((await leerBase(page)).perfiles).toHaveLength(1);
   });

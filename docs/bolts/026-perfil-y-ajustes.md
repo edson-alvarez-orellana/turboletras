@@ -3,7 +3,7 @@
 - **UT:** UT-5 (Progreso y gamificación)
 - **Fase:** 7 (Gamificación)
 - **Lote:** C, gamificación (rama `lote/C-gamificacion`), cuarto Bolt de cinco
-- **Estado:** Aprobado (checkpoint 1 del lote C, 2027-01-01, con todas las recomendaciones de la sección 6)
+- **Estado:** Terminado (en la rama del lote; falta el checkpoint 2 del lote C)
 - **Fecha de plan:** 2027-01-01
 - **Cierre:** *(pendiente)*
 
@@ -101,8 +101,20 @@ Ninguna. El gráfico se dibuja con HTML y CSS, sin librería.
 
 ## Resultado *(se completa al cerrar)*
 
-- **Arnés (`npm run check`):** *(resultado)*
-- **Hallazgos del revisor:** *(bloqueantes / sugerencias)*
-- **Commit en la rama del lote:** *(hash)*
-- **Aprobación de Edson (lote):** *(fecha)*
-- **PR del lote:** *(enlace)*
+- **Arnés:** `npm run check:rapido` en verde (2716 pruebas unitarias). Las E2E (`e2e/perfil-y-ajustes.spec.ts` y los ajustes a `borrar-perfil`, `ruta`, `perfiles-diseno` y `medallas-y-logros`) se corren al cerrar el lote.
+- **Qué se hizo además del plan:**
+  - **El aviso de respaldo de la ruta** no existía y el criterio 4 de la historia 2 lo supone. Se construyó con la regla de `plan-tecnico.md` 5.4, en la función pura `debeRecordarRespaldo` (`src/respaldo/recordatorio.ts`, con sus pruebas). «Más tarde» lo esconde hasta la próxima vez que se abre la app.
+  - **«Borrar este perfil»** pasó de Perfil al final de Ajustes, como en la maqueta.
+  - **`puntoDePartida`** se movió a `src/curso/evolucion.ts`: lo comparten `obtenerPuntoDePartida`, las medallas y la evolución.
+- **Hallazgos del revisor:** sin bloqueantes. Sugerencias aplicadas:
+  - botones de los grupos más angostos a menos de 360 px, para que «Automático» quepa a 320 px;
+  - al fallar un guardado, el control vuelve al último valor guardado (antes podía quedar mal con dos toques seguidos);
+  - marca ⚑ del punto de partida en el gráfico;
+  - «No se pudo cargar tu evolución» si leer falla, en vez de «Aún no hay lecturas»;
+  - «Guardado» se borra a los 4 segundos;
+  - Respaldo y Privacidad en tarjetas separadas;
+  - el aviso solo cuenta las sesiones cuando nunca hubo respaldo.
+- **Queda anotado:** al recargar con el tema Oscuro (y el sistema en claro), la app se ve un instante en claro hasta que se abre el perfil.
+- **Commit en la rama del lote:** *(este commit)*
+- **Aprobación de Edson (lote):** *(pendiente)*
+- **PR del lote:** *(pendiente)*

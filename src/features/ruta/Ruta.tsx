@@ -10,6 +10,7 @@ import { Nota } from "../../diseno/Tarjeta";
 import { useFocoEnTitulo } from "../../diseno/useFocoEnTitulo";
 import { Contadores } from "./Contadores";
 import { ConNavegacion } from "./Navegacion";
+import { RecordatorioRespaldo } from "./RecordatorioRespaldo";
 import estilos from "./Ruta.module.css";
 
 const AVISO_BLOQUEADA = "Termina la lección anterior para abrir esta";
@@ -62,6 +63,7 @@ export function Ruta() {
     <ConNavegacion>
       <Pantalla>
         <Contadores />
+        <RecordatorioRespaldo />
         <h2 ref={titulo} tabIndex={-1} className={estilos.unidad}>
           Unidad {primera?.numero}: {primera?.titulo}
         </h2>

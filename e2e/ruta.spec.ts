@@ -355,7 +355,8 @@ test.describe("Historia 1: ver mi ruta", () => {
     await esperarMeta(page);
   });
 
-  test("Perfil tiene apodo, avatar, «Probar el lector», «Cambiar de perfil», «Guardar un respaldo» y «Borrar perfil»; Ruta vuelve", async ({
+  // Bolt 026: «Borrar este perfil» pasó a Ajustes; Perfil tiene «⚙ Ajustes».
+  test("Perfil tiene apodo, avatar, «Probar el lector», «Cambiar de perfil», «Guardar un respaldo» y «Ajustes» (con «Borrar perfil»); Ruta vuelve", async ({
     page,
   }) => {
     await sembrarPerfiles(page, [{ apodo: "Ana", avatar: "pulpo" }, { apodo: "Beto" }]);
@@ -369,15 +370,20 @@ test.describe("Historia 1: ver mi ruta", () => {
     await expect(accion(page, "Probar el lector (vista previa)")).toBeVisible();
     await expect(accion(page, "Cambiar de perfil")).toBeVisible();
     await expect(accion(page, /^Guardar un respaldo$/)).toBeVisible();
-    await expect(accion(page, /^Borrar (este )?perfil$/)).toBeVisible();
+    await expect(accion(page, /^Borrar (este )?perfil$/)).toHaveCount(0);
+    await expect(accion(page, /^(⚙\s*)?Ajustes$/)).toBeVisible();
     // La ruta ya no está aquí.
     await expect(nodoCualquiera(page, "Test de lectura")).toHaveCount(0);
 
-    // Funcionan como hoy.
+    // Funcionan como hoy (borrar, desde Ajustes).
+    await accion(page, /^(⚙\s*)?Ajustes$/).click();
+    await expect(page).toHaveURL(/\/ajustes$/);
     await accion(page, /^Borrar (este )?perfil$/).click();
     await expect(cuadroBorrar(page)).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(cuadroBorrar(page)).toHaveCount(0);
+    await page.goBack();
+    await expect(tituloPerfil(page)).toBeVisible();
     await accion(page, /^Guardar un respaldo$/).click();
     await expect(page).toHaveURL(/\/respaldo$/);
     await page.goBack();
@@ -464,7 +470,7 @@ test.describe("Historia 1: diseño y accesibilidad", () => {
         chicos: [],
         fuera: [],
       });
-      expect(await noTapado(accion(page, /^Borrar (este )?perfil$/))).toBe(true);
+      expect(await noTapado(accion(page, /^(⚙\s*)?Ajustes$/))).toBe(true);
     });
   }
 

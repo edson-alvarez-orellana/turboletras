@@ -12,7 +12,8 @@
 //     ganada:    «<nombre>, ganada el <D> de <mes>»   (p. ej. «Racha de 3 días, ganada el 2 de enero»)
 //     sin ganar: «<nombre>, aún no: <condición>»     (p. ej. «Leí sin ayuda, aún no: Termina una
 //                                                     lectura sin el punto rojo.»)
-//   y a la vista: el icono (aria-hidden="true", data-testid="icono-medalla"), el nombre y
+//   y a la vista: el icono (aria-hidden="true", data-testid="icono-medalla"; es lo ÚNICO con
+//   aria-hidden dentro del `li`: arreglo del revisor), el nombre y
 //     ganada:    «✓ Ganada el <D> <mmm>» (mes corto: «ene», «feb»…; fecha LOCAL del dispositivo);
 //     sin ganar: la condición y «Aún no»; el icono en gris (filter: grayscale).
 //   Cada `li` lleva data-ganada="true" o "false".

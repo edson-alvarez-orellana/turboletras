@@ -374,6 +374,19 @@ describe("📈 Mejora del 20 % (sobre la PPM efectiva del punto de partida)", ()
       expect(gana("mejora-20", { sesiones: [pp, con(500)], puntoDePartida: pp })).toBe(false);
     }
   });
+  // Arreglo del revisor del Bolt 025: un punto de partida no fiable no es una medición.
+  it("un punto de partida NO fiable no permite ganarla, aunque su PPM efectiva sea baja", () => {
+    const noFiable = test({ ppm_efectiva: 50, fiable: false });
+    expect(() =>
+      ganadas({ sesiones: [noFiable, con(500)], puntoDePartida: noFiable }),
+    ).not.toThrow();
+    expect(gana("mejora-20", { sesiones: [noFiable, con(500)], puntoDePartida: noFiable })).toBe(
+      false,
+    );
+    expect(gana("mejora-20", { sesiones: [noFiable, con(60)], puntoDePartida: noFiable })).toBe(
+      false,
+    );
+  });
   it("una lectura NO fiable no cuenta", () => {
     expect(
       gana("mejora-20", { sesiones: [PP, con(300, { fiable: false })], puntoDePartida: PP }),

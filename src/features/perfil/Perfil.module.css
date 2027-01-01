@@ -1,0 +1,137 @@
+.cifras {
+  display: flex;
+  gap: 8px;
+  margin: 4px 0 12px;
+}
+.cifra {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 8px 6px;
+  border: 2px solid var(--border);
+  border-radius: 16px;
+  background: var(--card);
+  color: var(--text);
+  font-size: 20px;
+  font-weight: 900;
+  text-align: center;
+}
+.cifra small {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--muted);
+}
+.tarjeta {
+  background: var(--card);
+  border: 2px solid var(--border);
+  border-radius: 20px;
+  box-shadow: 0 4px 0 var(--border);
+  padding: 14px 16px;
+  margin: 12px 0;
+  color: var(--text);
+}
+.tarjeta h3 {
+  margin: 0 0 6px;
+  font-size: 19px;
+}
+.tarjeta p {
+  margin: 0;
+}
+.metaBarra {
+  height: 14px;
+  margin-top: 8px;
+  border-radius: 99px;
+  background: var(--soft);
+  border: 2px solid var(--border);
+  overflow: hidden;
+}
+.metaBarra i {
+  display: block;
+  height: 100%;
+  background: var(--primary);
+  border-radius: 99px;
+}
+.nota {
+  font-size: 15px;
+  color: var(--muted);
+  font-weight: 700;
+  margin: 8px 0 0;
+}
+.grafico {
+  display: flex;
+  gap: 6px;
+  margin: 10px 0 0;
+}
+.columna {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.zona {
+  height: 136px;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  border-bottom: 2px solid var(--border);
+}
+.valor {
+  font-size: 13px;
+  font-weight: 900;
+  line-height: 18px;
+  color: var(--text);
+}
+.barra {
+  display: block;
+  width: 100%;
+  height: calc(var(--r, 0) * 112px);
+  min-height: 4px;
+  background: var(--primary);
+  border-radius: 8px 8px 0 0;
+}
+.pct {
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 18px;
+  margin-top: 4px;
+  color: var(--muted);
+  text-align: center;
+}
+.detalles summary {
+  cursor: pointer;
+  font-weight: 800;
+  color: var(--primary);
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+}
+.detalles summary:focus-visible {
+  outline: 4px solid var(--focus);
+  outline-offset: 2px;
+}
+.tabla {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+  margin-top: 4px;
+}
+.tabla th,
+.tabla td {
+  text-align: left;
+  padding: 6px 8px;
+  border-bottom: 2px solid var(--soft);
+}
+.tabla th {
+  color: var(--muted);
+  font-weight: 800;
+}
+.partida {
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--primary);
+}

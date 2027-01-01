@@ -14,6 +14,7 @@
 //   lista, de otro tipo o null. Con un solo valor inválido no se escribe NADA (tampoco los válidos).
 // - Otras claves que lleguen en `cambios` (a la fuerza, fuera del tipo) nunca se escriben: se
 //   ignoran o se rechazan con preferencia_invalida, pero el perfil no cambia en esos campos.
+// - Bolt 026: también acepta `tema` y `recordatorio_respaldo` (ver repositorio-ajustes.test.ts).
 // - `cambios` vacío: ok, devuelve el perfil sin cambios.
 // - Perfil que no existe: perfil_inexistente, sin crear nada. Fallo de escritura: cuota_llena.
 // - No toca progreso_leccion ni sesiones. Sin cambio de esquema ni de formato del respaldo: las
@@ -233,7 +234,8 @@ describe("actualizarPreferencias: valores no válidos", () => {
     expect(await filaPerfil(nombre, ana.id)).toEqual(antes);
   });
 
-  it("otras claves a la fuerza (XP, apodo, id, tema) nunca se escriben", async () => {
+  // Bolt 026: `tema` y `recordatorio_respaldo` ya son preferencias (repositorio-ajustes.test.ts).
+  it("otras claves a la fuerza (XP, apodo, id) nunca se escriben", async () => {
     const nombre = nombreUnico();
     const r = repo(nombre);
     const ana = await crear(r, "Ana");
@@ -244,13 +246,12 @@ describe("actualizarPreferencias: valores no válidos", () => {
       apodo: "Otra",
       apodo_normalizado: "otra",
       id: "otro-id",
-      tema: "oscuro",
       racha_actual: 50,
     } as unknown as Cambios);
     if (!res.ok) expect(res.error).toBe("preferencia_invalida");
     const despues = (await filaPerfil(nombre, ana.id)) as Fila;
     expect(despues).toBeDefined();
-    for (const k of ["xp_total", "apodo", "apodo_normalizado", "id", "tema", "racha_actual"])
+    for (const k of ["xp_total", "apodo", "apodo_normalizado", "id", "racha_actual"])
       expect(despues[k], k).toEqual(antes[k]);
     expect(await base(nombre).table("perfiles").count()).toBe(1);
   });

@@ -91,13 +91,21 @@ export interface RepositorioProgreso {
     leccion: string | LeccionDeLaLectura | null,
   ): Promise<Resultado<{ sesion: Sesion; premio: Premio }>>;
   /**
-   * Cambia solo género, minutos por día y tamaño de letra (Bolt 019). Un valor fuera de la lista:
+   * Cambia solo género, minutos por día, tamaño de letra (Bolt 019), tema y recordatorio de respaldo
+   * (Bolt 026). Un valor fuera de la lista:
    * `preferencia_invalida`, sin escribir nada. Perfil que no existe: `perfil_inexistente`.
    */
   actualizarPreferencias(
     perfilId: string,
-    cambios: Partial<Pick<Perfil, "genero_preferido" | "meta_diaria_min" | "tamano_letra">>,
+    cambios: Partial<
+      Pick<
+        Perfil,
+        "genero_preferido" | "meta_diaria_min" | "tamano_letra" | "tema" | "recordatorio_respaldo"
+      >
+    >,
   ): Promise<Resultado<Perfil>>;
+  /** Todas las lecturas (sesiones) del perfil, sin filtrar; perfil que no existe: lista vacía (Bolt 026). */
+  obtenerLecturas(perfilId: string): Promise<Resultado<Sesion[]>>;
   /** El test del punto de partida guardado (la sesión `es_test` más reciente), o null. */
   obtenerPuntoDePartida(perfilId: string): Promise<Resultado<Sesion | null>>;
   /**
