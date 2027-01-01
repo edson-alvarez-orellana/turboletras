@@ -3,7 +3,7 @@
 - **UT:** UT-5 (Progreso y gamificación)
 - **Fase:** 7 (Gamificación)
 - **Lote:** C, gamificación (rama `lote/C-gamificacion`), tercer Bolt de cinco
-- **Estado:** Aprobado (checkpoint 1 del lote C, 2027-01-01, con todas las recomendaciones de la sección 6)
+- **Estado:** Terminado (en la rama del lote; se publica con el lote C). Plan aprobado en el checkpoint 1 (2027-01-01) con todas las recomendaciones
 - **Fecha de plan:** 2027-01-01
 - **Cierre:** *(pendiente)*
 
@@ -114,8 +114,8 @@ Ninguna.
 
 ## Resultado *(se completa al cerrar)*
 
-- **Arnés (`npm run check`):** *(resultado)*
-- **Hallazgos del revisor:** *(bloqueantes / sugerencias)*
+- **Verificación rápida (`npm run check:rapido`):** en verde. Las E2E se corren al cerrar el lote.
+- **Hallazgos del revisor:** un bloqueante, corregido: «Mejora del 20 %» tomaba como base el test más reciente de cualquier tipo; con el test final de la Unidad 8 habría usado una base equivocada para siempre (una medalla no se pierde). Ahora una sola función elige el punto de partida (el test inicial) para `obtenerPuntoDePartida` y para las medallas. Sugerencias aplicadas: el punto de partida debe ser fiable; el nombre, la condición y el estado de cada medalla quedan a la vista de los lectores de pantalla (algunos ignoran el `aria-label` de un elemento no interactivo; conviene probarlo con un lector real en el checkpoint 2); [plan-tecnico.md](../plan-tecnico.md), 6.6, aclara que las medallas del historial llevan la fecha del día en que se dan. Queda anotado: `revisarMedallas` relee las sesiones en cada visita a la ruta (sin impacto con pocos usuarios).
 - **Commit en la rama del lote:** *(hash)*
 - **Aprobación de Edson (lote):** *(fecha)*
 - **PR del lote:** *(enlace)*

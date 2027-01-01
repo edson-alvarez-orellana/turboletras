@@ -208,6 +208,7 @@ describe("guardarJuego: «Dedo y lápiz»", () => {
       racha_subio: true,
       uso_gracia: false,
       meta: { minutos_hoy: 2, meta_min: 5, cumplida_ahora: false },
+      medallas_nuevas: [],
     });
     const t = await tablas(nombre);
     expect(t.resultados_juego).toHaveLength(1);
@@ -283,6 +284,7 @@ describe("guardarJuego: «Encuentra tu renglón»", () => {
       racha_subio: true,
       uso_gracia: false,
       meta: { minutos_hoy: 1, meta_min: 5, cumplida_ahora: false },
+      medallas_nuevas: [],
     });
     const t = await tablas(nombre);
     expect(t.resultados_juego).toEqual([
@@ -520,6 +522,7 @@ describe("la meta del día en el premio", () => {
       racha_subio: false,
       uso_gracia: false,
       meta: { minutos_hoy: 5, meta_min: 5, cumplida_ahora: true },
+      medallas_nuevas: ["primera-lectura"], // Bolt 025: la primera lectura guardada
     });
     expect(await perfilGuardado(nombre, ana.id)).toMatchObject({
       xp_total: 45,
@@ -613,6 +616,8 @@ describe("la meta del día en el premio", () => {
         racha_subio: true,
         uso_gracia: false,
         meta: { minutos_hoy: 4, meta_min: 5, cumplida_ahora: false },
+        // Bolt 025: los minutos sembrados son lecturas guardadas, así que gana «Primera lectura».
+        medallas_nuevas: ["primera-lectura"],
       },
     });
     expect((await perfilGuardado(nombre, ana.id)).meta_cumplida_dia ?? null).toBeNull();

@@ -205,6 +205,7 @@ describe("lectura del test en el modo temporal", () => {
       racha_subio: true,
       uso_gracia: false,
       meta: expect.objectContaining({ cumplida_ahora: false }),
+      medallas_nuevas: ["primera-lectura"],
     });
     const luciernaga = {
       ...SESION,
@@ -229,6 +230,7 @@ describe("lectura del test en el modo temporal", () => {
       racha_subio: true,
       uso_gracia: false,
       meta: expect.objectContaining({ cumplida_ahora: false }),
+      medallas_nuevas: [],
     });
     const mal = await r.guardarLectura(
       id,
@@ -244,6 +246,7 @@ describe("lectura del test en el modo temporal", () => {
       racha_subio: false,
       uso_gracia: false,
       meta: expect.objectContaining({ cumplida_ahora: false }),
+      medallas_nuevas: [],
     });
     const p = await r.obtenerPerfil(id);
     if (!p.ok || !p.valor) throw new Error("no se pudo leer el perfil");

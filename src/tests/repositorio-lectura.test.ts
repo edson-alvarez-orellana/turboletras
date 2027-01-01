@@ -1247,6 +1247,7 @@ describe("Bolt 023: guardarLectura devuelve la sesión y el premio", () => {
       racha_subio: true,
       uso_gracia: false,
       meta: expect.objectContaining({ cumplida_ahora: false }),
+      medallas_nuevas: ["primera-lectura"],
     });
     expect(await perfilGuardado(nombre, ana.id)).toMatchObject({
       xp_total: 15,
@@ -1281,6 +1282,7 @@ describe("Bolt 023: guardarLectura devuelve la sesión y el premio", () => {
       racha_subio: true,
       uso_gracia: false,
       meta: expect.objectContaining({ cumplida_ahora: false }),
+      medallas_nuevas: ["primera-lectura"],
     });
     expect(await perfilGuardado(nombre, ana.id)).toMatchObject({ xp_total: 30, racha_actual: 1 });
   });
@@ -1306,6 +1308,7 @@ describe("Bolt 023: guardarLectura devuelve la sesión y el premio", () => {
       racha_subio: false,
       uso_gracia: false,
       meta: expect.objectContaining({ cumplida_ahora: false }),
+      medallas_nuevas: ["comprension-perfecta"],
     });
     const fallo = await luciernaga(r, ana.id, 1, D1_TARDE, { texto_id: "practica-3" });
     expect(fallo.premio).toMatchObject({ xp_ganado: 0, xp_total: 35 });
@@ -1324,6 +1327,7 @@ describe("Bolt 023: guardarLectura devuelve la sesión y el premio", () => {
       racha_subio: true,
       uso_gracia: false,
       meta: expect.objectContaining({ cumplida_ahora: false }),
+      medallas_nuevas: ["primera-lectura"],
     });
   });
 
@@ -1339,6 +1343,7 @@ describe("Bolt 023: guardarLectura devuelve la sesión y el premio", () => {
       racha_subio: true,
       uso_gracia: false,
       meta: expect.objectContaining({ cumplida_ahora: false }),
+      medallas_nuevas: [],
     });
   });
 
@@ -1367,6 +1372,7 @@ describe("Bolt 023: guardarLectura devuelve la sesión y el premio", () => {
       racha_subio: true,
       uso_gracia: false,
       meta: expect.objectContaining({ cumplida_ahora: false }),
+      medallas_nuevas: ["primera-lectura", "comprension-perfecta"],
     });
   });
 
@@ -1409,6 +1415,7 @@ describe("Bolt 023: guardarLectura devuelve la sesión y el premio", () => {
       racha_subio: true,
       uso_gracia: true,
       meta: expect.objectContaining({ cumplida_ahora: false }),
+      medallas_nuevas: [],
     });
     expect(await perfilGuardado(nombre, ana.id)).toMatchObject({
       racha_actual: 2,
@@ -1436,6 +1443,7 @@ describe("Bolt 023: guardarLectura devuelve la sesión y el premio", () => {
       racha_subio: true,
       uso_gracia: false,
       meta: expect.objectContaining({ cumplida_ahora: false }),
+      medallas_nuevas: ["primera-lectura", "racha-3", "racha-7"],
     });
     expect(await perfilGuardado(nombre, ana.id)).toMatchObject({
       racha_actual: 1,
@@ -1464,6 +1472,7 @@ describe("Bolt 023: guardarLectura devuelve la sesión y el premio", () => {
       racha_subio: false,
       uso_gracia: false,
       meta: expect.objectContaining({ cumplida_ahora: false }),
+      medallas_nuevas: ["primera-lectura", "racha-3"],
     });
     expect(await perfilGuardado(nombre, ana.id)).toMatchObject({
       racha_actual: 3,

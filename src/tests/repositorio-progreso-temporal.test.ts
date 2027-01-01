@@ -46,6 +46,7 @@ describe("progreso en el modo temporal", () => {
         racha_subio: true,
         uso_gracia: false,
         meta: { minutos_hoy: 0, meta_min: 5, cumplida_ahora: false },
+        medallas_nuevas: [],
       },
     });
     const leido = await r.obtenerProgreso(id);
@@ -107,6 +108,7 @@ describe("progreso en el modo temporal", () => {
         racha_subio: true,
         uso_gracia: false,
         meta: { minutos_hoy: 0, meta_min: 5, cumplida_ahora: false },
+        medallas_nuevas: [],
       },
     });
     const otra = await r.completarLeccion(id, "u0-l2", { comprension: null, cuando });
@@ -119,6 +121,7 @@ describe("progreso en el modo temporal", () => {
         racha_subio: false,
         uso_gracia: false,
         meta: { minutos_hoy: 0, meta_min: 5, cumplida_ahora: false },
+        medallas_nuevas: [],
       },
     });
     const siguiente = await r.completarLeccion(id, "u0-l3", {
@@ -134,6 +137,7 @@ describe("progreso en el modo temporal", () => {
         racha_subio: true,
         uso_gracia: false,
         meta: { minutos_hoy: 0, meta_min: 5, cumplida_ahora: false },
+        medallas_nuevas: [],
       },
     });
     const p = await r.obtenerPerfil(id);

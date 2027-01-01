@@ -30,6 +30,9 @@ import {
 
 export type { FabricaIndexedDB } from "./esquema";
 
+import { CURSO } from "../contenido/curso";
+import { esMedalla, MEDALLAS, type MedallaId } from "../contenido/medallas";
+import { medallasGanadas } from "../curso/medallas";
 import { metaCumplidaAhora, minutosDelDia, XP_META } from "../curso/meta";
 import { actualizarRacha } from "../curso/racha";
 import { type Actividad, xpDeActividad } from "../curso/xp";
@@ -38,6 +41,18 @@ import { normalizarApodo } from "./normalizar";
 
 /** Id del texto del test del punto de partida (src/contenido/textos.json). */
 const TEXTO_PUNTO_DE_PARTIDA = "test-inicial";
+
+/**
+ * El punto de partida entre las lecturas de un perfil: el test inicial más reciente. El test final
+ * (Unidad 8) también es `es_test`, por eso se mira el texto. Lo usan `obtenerPuntoDePartida` y las
+ * medallas, para que nunca se separen.
+ */
+function puntoDePartida(sesiones: Sesion[]): Sesion | null {
+  const tests = sesiones
+    .filter((x) => x.es_test === true && x.texto_id === TEXTO_PUNTO_DE_PARTIDA)
+    .sort((a, b) => String(b.creado_en).localeCompare(String(a.creado_en)));
+  return tests[0] ?? null;
+}
 
 /** Nombre de la base. No cambia nunca, aunque cambie el nombre de la app (P-01). */
 export const NOMBRE_BASE = "lectura_datos";
@@ -74,6 +89,12 @@ function clasificar(e: unknown): ErrorRepositorio {
 const filasDeProgreso = (db: BaseLectura, perfilId: string) =>
   db.progreso_leccion
     .where("[perfil_id+leccion_id]")
+    .between([perfilId, Dexie.minKey], [perfilId, Dexie.maxKey]);
+
+/** Las medallas de un perfil (clave compuesta perfil + medalla). */
+const filasDeMedallas = (db: BaseLectura, perfilId: string) =>
+  db.medallas_perfil
+    .where("[perfil_id+medalla_id]")
     .between([perfilId, Dexie.minKey], [perfilId, Dexie.maxKey]);
 
 /** Lee una fila guardada (o importada de un respaldo viejo) con valores seguros. */
@@ -185,7 +206,38 @@ async function premiar(
     racha_subio: racha.subio,
     uso_gracia: racha.usoGracia,
     meta: { minutos_hoy: despues, meta_min, cumplida_ahora: cumplida },
+    // Las de racha se miran con la racha ya actualizada, en la misma transacción.
+    medallas_nuevas: await darMedallas(db, perfil.id, racha.racha_maxima, cuando),
   };
+}
+
+/**
+ * Escribe las medallas que el perfil ya cumple y todavía no tiene (Bolt 025), con `obtenida_en` =
+ * `cuando`. Nunca repite ni borra una. Se llama DENTRO de una transacción de escritura.
+ */
+async function darMedallas(
+  db: BaseLectura,
+  perfilId: string,
+  rachaMaxima: number,
+  cuando: string,
+): Promise<MedallaId[]> {
+  // Las sesiones importadas pueden traer campos opcionales: medallasGanadas compara de forma
+  // estricta (=== true, === false, ?? 0) a propósito, así que un campo que falta no gana nada.
+  const sesiones = (await db.sesiones.where("perfil_id").equals(perfilId).toArray()) as Sesion[];
+  const progreso = (await filasDeProgreso(db, perfilId).toArray()).map(aProgreso);
+  const ganadas = medallasGanadas(
+    { sesiones, progreso, racha_maxima: rachaMaxima, puntoDePartida: puntoDePartida(sesiones) },
+    CURSO,
+  );
+  const tiene = new Set(
+    (await filasDeMedallas(db, perfilId).toArray()).map((f) => String(f.medalla_id)),
+  );
+  const nuevas = ganadas.filter((id) => !tiene.has(id));
+  if (nuevas.length > 0)
+    await db.medallas_perfil.bulkAdd(
+      nuevas.map((medalla_id) => ({ perfil_id: perfilId, medalla_id, obtenida_en: cuando })),
+    );
+  return nuevas;
 }
 
 type ConDuracion = { creado_en: string; duracion_ms: number };
@@ -465,7 +517,7 @@ export function crearRepositorio(
       ejecutar((db) =>
         db.transaction(
           "rw",
-          [db.perfiles, db.progreso_leccion, db.sesiones, db.resultados_juego],
+          [db.perfiles, db.progreso_leccion, db.sesiones, db.resultados_juego, db.medallas_perfil],
           async () => {
             const perfil = await db.perfiles.get(perfilId);
             if (!perfil) throw new ErrorDeRegla("perfil_inexistente");
@@ -486,7 +538,7 @@ export function crearRepositorio(
       ejecutar((db) =>
         db.transaction(
           "rw",
-          [db.perfiles, db.progreso_leccion, db.sesiones, db.resultados_juego],
+          [db.perfiles, db.progreso_leccion, db.sesiones, db.resultados_juego, db.medallas_perfil],
           async () => {
             const perfil = await db.perfiles.get(perfilId);
             if (!perfil) throw new ErrorDeRegla("perfil_inexistente");
@@ -509,6 +561,33 @@ export function crearRepositorio(
         ),
       ),
 
+    obtenerMedallas: (perfilId) =>
+      ejecutar(async (db) => {
+        const filas = await filasDeMedallas(db, perfilId).toArray();
+        const porId = new Map(
+          filas
+            .filter((f) => esMedalla(f.medalla_id))
+            .map((f) => [f.medalla_id as MedallaId, String(f.obtenida_en ?? "")]),
+        );
+        return MEDALLAS.filter((m) => porId.has(m.id)).map((m) => ({
+          medalla_id: m.id,
+          obtenida_en: porId.get(m.id) ?? "",
+        }));
+      }),
+
+    revisarMedallas: (perfilId) =>
+      ejecutar((db) =>
+        db.transaction(
+          "rw",
+          [db.perfiles, db.progreso_leccion, db.sesiones, db.medallas_perfil],
+          async () => {
+            const perfil = await db.perfiles.get(perfilId);
+            if (!perfil) throw new ErrorDeRegla("perfil_inexistente");
+            return darMedallas(db, perfilId, perfil.racha_maxima, new Date().toISOString());
+          },
+        ),
+      ),
+
     obtenerHoy: (perfilId) =>
       ejecutar((db) =>
         db.transaction("r", [db.perfiles, db.sesiones, db.resultados_juego], async () => {
@@ -526,7 +605,14 @@ export function crearRepositorio(
       ejecutar((db) =>
         db.transaction(
           "rw",
-          [db.perfiles, db.progreso_leccion, db.sesiones, db.respuestas, db.resultados_juego],
+          [
+            db.perfiles,
+            db.progreso_leccion,
+            db.sesiones,
+            db.respuestas,
+            db.resultados_juego,
+            db.medallas_perfil,
+          ],
           async () => {
             const perfil = await db.perfiles.get(perfilId);
             if (!perfil) throw new ErrorDeRegla("perfil_inexistente");
@@ -585,11 +671,7 @@ export function crearRepositorio(
           .where("perfil_id")
           .equals(perfilId)
           .toArray()) as Sesion[];
-        const tests = sesiones
-          // El test final (Unidad 8) también es `es_test`: el punto de partida es el texto inicial.
-          .filter((x) => x.es_test === true && x.texto_id === TEXTO_PUNTO_DE_PARTIDA)
-          .sort((a, b) => String(b.creado_en).localeCompare(String(a.creado_en)));
-        return tests[0] ?? null;
+        return puntoDePartida(sesiones);
       }),
 
     borrarPerfil: (id) =>

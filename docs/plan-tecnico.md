@@ -258,6 +258,7 @@ Almacenamiento: **IndexedDB** con **Dexie**. Convenciones: nombres en español, 
 | `analizarRespaldo(texto)` | Lee y valida el archivo **sin escribir nada**; devuelve un informe (perfiles que contiene, conflictos, versión) o un error claro. |
 | `importarRespaldo(respaldo, decisiones)` | En una sola transacción aplica la decisión del usuario para cada perfil (reemplazar o guardar como copia). Si algo falla, no cambia nada. |
 | `guardarLectura(perfilId, sesion, respuestas, leccion)` / `obtenerPuntoDePartida(perfilId)` / `obtenerUltimaLectura(perfilId, leccionId)` | En una sola transacción guarda una lectura con sus respuestas y, si corresponde, actualiza la lección: `{ id, aprobada: true }` (o solo el id) la completa; `{ id, aprobada: false }` suma un intento y la deja en curso, salvo que ya estuviera completada, que nunca vuelve atrás (Bolt 020, D-43). `obtenerUltimaLectura` da la sesión más reciente de una lección, para no repetir el texto fallado. También devuelve el test del punto de partida guardado (Bolt 018). Es la primera parte de `guardarSesion`: XP, racha y medallas se suman en el lote C. |
+| `obtenerMedallas(perfilId)` / `revisarMedallas(perfilId)` | Las medallas ganadas (en el orden del catálogo) y, sin celebrar, las que el historial ya cumple y faltan (Bolt 025). |
 | `guardarJuego(perfilId, resultado)` / `obtenerHoy(perfilId)` | En una sola transacción guarda el resultado de un juego y completa su lección, con XP, racha y meta del día (Bolt 024). `obtenerHoy` da los minutos de hoy y la meta. |
 | `obtenerProgreso(perfilId)` / `completarLeccion(perfilId, leccionId, datos)` | Lee las filas de `progreso_leccion` del perfil y, en una sola transacción, marca una lección como completada: suma un intento, guarda la mayor comprensión y la fecha de la primera vez (Bolt 017). |
 | `reiniciarDatos()` | Borra la base completa y deja una nueva y vacía. Solo desde la pantalla de recuperación y tras una confirmación explícita (D-32). Antes de borrar comprueba que ninguna otra pestaña retenga la base; si alguna lo hace, devuelve `bloqueado` sin borrar nada. |
@@ -363,6 +364,8 @@ Cambiar una sola variable a la vez (ver [producto.md](producto.md), sección 3):
 
 ### 6.6 Medallas iniciales
 Primera lectura · **Rápido y claro** (primera vez a 300 PPM con comprensión ≥ 80 %) · Racha de 3 y de 7 días · Leí sin ayuda · Comprensión perfecta · Unidad completada · Mejora del 20 % respecto al punto de partida.
+
+Implementadas en el Bolt 025 (catálogo en `src/contenido/medallas.ts`, condiciones en la función pura `medallasGanadas`): solo cuentan las lecturas **fiables y no automáticas** para las de velocidad y comprensión; las de racha miran la **racha máxima**; «Leí sin ayuda» **no cuenta los tests** (los tests miden, no premian); «Mejora del 20 %» compara la PPM efectiva de una lectura de lección con la del punto de partida. Se dan en la misma transacción que la actividad y nunca se repiten ni se pierden; las que el historial ya cumplía se dan sin celebración al abrir la ruta o Logros (`revisarMedallas`), **con la fecha de ese día** (no la del logro original, que no se guardaba). El punto de partida de «Mejora del 20 %» es el mismo de `obtenerPuntoDePartida` (el test inicial) y debe ser una lectura fiable.
 
 ---
 

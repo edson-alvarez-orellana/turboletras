@@ -37,6 +37,8 @@ export function Ruta() {
   useEffect(() => {
     if (!activo) return;
     let vigente = true;
+    // Da, sin celebrar, las medallas que el historial ya cumple (Bolt 025, decisión 2).
+    void repositorio.revisarMedallas(activo.id);
     void repositorio.obtenerProgreso(activo.id).then((r) => {
       if (!vigente) return;
       if (r.ok) setProgreso(r.valor);

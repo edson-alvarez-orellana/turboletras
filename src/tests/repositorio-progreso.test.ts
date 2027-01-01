@@ -593,6 +593,7 @@ describe("Bolt 023: completarLeccion devuelve el premio", () => {
       racha_subio: true,
       uso_gracia: false,
       meta: { minutos_hoy: 0, meta_min: 5, cumplida_ahora: false },
+      medallas_nuevas: [],
     });
     expect(await perfilGuardado(nombre, ana.id)).toMatchObject({
       xp_total: 10,
@@ -616,6 +617,7 @@ describe("Bolt 023: completarLeccion devuelve el premio", () => {
       racha_subio: false,
       uso_gracia: false,
       meta: { minutos_hoy: 0, meta_min: 5, cumplida_ahora: false },
+      medallas_nuevas: [],
     });
     expect(await perfilGuardado(nombre, ana.id)).toMatchObject({ xp_total: 10, racha_actual: 1 });
   });
@@ -631,6 +633,7 @@ describe("Bolt 023: completarLeccion devuelve el premio", () => {
       racha_subio: true,
       uso_gracia: false,
       meta: { minutos_hoy: 0, meta_min: 5, cumplida_ahora: false },
+      medallas_nuevas: [],
     });
   });
 
@@ -672,6 +675,7 @@ describe("Bolt 023: completarLeccion devuelve el premio", () => {
       racha_subio: true,
       uso_gracia: true,
       meta: { minutos_hoy: 0, meta_min: 5, cumplida_ahora: false },
+      medallas_nuevas: [],
     });
     expect(await perfilGuardado(nombre, ana.id)).toMatchObject({
       racha_actual: 2,
@@ -699,6 +703,7 @@ describe("Bolt 023: completarLeccion devuelve el premio", () => {
       racha_subio: true,
       uso_gracia: false,
       meta: { minutos_hoy: 0, meta_min: 5, cumplida_ahora: false },
+      medallas_nuevas: ["racha-3", "racha-7"],
     });
     expect(await perfilGuardado(nombre, ana.id)).toMatchObject({
       racha_actual: 1,
@@ -751,6 +756,7 @@ describe("Bolt 023: completarLeccion devuelve el premio", () => {
         racha_subio: true,
         uso_gracia: false,
         meta: { minutos_hoy: 0, meta_min: 5, cumplida_ahora: false },
+        medallas_nuevas: [],
       },
     });
     expect((await perfilGuardado(nombre, ana.id)).gracia_usada_semana).toBeNull();

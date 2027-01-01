@@ -50,6 +50,9 @@ import { cuotaLlena, simularCuotaLlena } from "./ayudas-recuperacion";
 import {
   alertaAvance,
   anotarLineas,
+  avisoPausa as avisoPausaRenglon,
+  botonPausa as botonPausaRenglon,
+  botonSeguir as botonSeguirRenglon,
   botonTermineAntes,
   botonTrasElegir,
   botonContinuar as continuarJuego,
@@ -532,6 +535,45 @@ test.describe("Historia 2: «Encuentra tu renglón» guarda su resultado", () =>
 });
 
 // ====================================================================================
+
+test.describe("Arreglo del revisor del Bolt 024: «Encuentra tu renglón» guarda solo el tiempo activo", () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+
+  test("una pausa de 10 minutos no cuenta: la duración es la del juego activo y no cumple la meta de 5", async ({
+    page,
+  }) => {
+    const id = await mateoHoy(page);
+    // Con 4 minutos ya hechos hoy, 10 minutos de pausa contados de más cumplirían la meta.
+    await sembrarMinutos(page, id, 4 * MIN, TEMPRANO);
+    await recargarRuta(page);
+    await verMeta(page, 4, 5);
+    await abrirRenglon(page);
+    const inicio = await page.evaluate(() => Date.now());
+    await empezarRenglon(page);
+    // Pausa justo al empezar (el punto no avanzó) y 10 minutos quieto.
+    await botonPausaRenglon(page).click();
+    await expect(avisoPausaRenglon(page)).toBeVisible();
+    const PAUSA = 10 * MIN;
+    await page.clock.runFor(PAUSA);
+    await botonSeguirRenglon(page).click();
+    await expect(avisoPausaRenglon(page)).toHaveCount(0);
+    await jugarRenglon(page, datosRenglon(0), JUGADAS);
+    const fin = await page.evaluate(() => Date.now());
+    await verResultadoRenglon(page, JUGADAS);
+
+    await expect.poll(async () => (await resultadosJuego(page)).length).toBe(1);
+    const duracion = Number((await resultadosJuego(page))[0]?.duracion_ms);
+    const activo = fin - inicio - PAUSA;
+    expect(duracion, "no incluye la pausa").toBeLessThan(PAUSA);
+    expect(Math.abs(duracion - activo), "es el tiempo del juego activo").toBeLessThanOrEqual(1_500);
+    expect(4 * MIN + duracion, "con el tiempo activo no llega a 5 minutos").toBeLessThan(5 * MIN);
+    await expect(premio(page)).not.toContainText(lineaMeta);
+    expect((await perfilGuardado(page)).meta_cumplida_dia ?? null).toBeNull();
+    await continuarJuego(page).click();
+    await esperarRuta(page);
+    await verMeta(page, 4, 5);
+  });
+});
 
 test.describe("Historia 3: respaldo v2 y respaldos v1", () => {
   test("exportar después de jugar: el archivo es formato 2 y trae el resultado del juego", async ({

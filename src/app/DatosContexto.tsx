@@ -36,6 +36,7 @@ const LECTURAS = new Set([
   "obtenerPuntoDePartida",
   "obtenerUltimaLectura",
   "obtenerHoy",
+  "obtenerMedallas",
   "cerrar",
 ]);
 

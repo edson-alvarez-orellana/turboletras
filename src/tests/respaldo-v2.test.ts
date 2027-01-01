@@ -266,6 +266,15 @@ describe("resultados_juego mal formados: datos_invalidos (huella correcta)", () 
     ["puntaje como texto", (a) => (a.perfiles[0].resultados_juego[0].puntaje = "12")],
     ["juego desconocido", (a) => (a.perfiles[0].resultados_juego[0].juego = "ajedrez")],
     ["duración negativa", (a) => (a.perfiles[0].resultados_juego[0].duracion_ms = -1)],
+    // Arreglo del revisor del Bolt 024: una partida no dura más de un día.
+    [
+      "duración mayor que un día (86 400 001 ms)",
+      (a) => (a.perfiles[0].resultados_juego[0].duracion_ms = 86_400_001),
+    ],
+    [
+      "duración enorme (una semana)",
+      (a) => (a.perfiles[0].resultados_juego[0].duracion_ms = 7 * 86_400_000),
+    ],
     [
       "perfil ajeno (otro perfil del archivo)",
       (a) => (a.perfiles[0].resultados_juego[0].perfil_id = "p2"),
@@ -285,6 +294,14 @@ describe("resultados_juego mal formados: datos_invalidos (huella correcta)", () 
       alterar(a);
       expect(await errorDe(await rehuella(a))).toBe("datos_invalidos");
     });
+
+  it("arreglo del revisor del Bolt 024: una duración de justo un día (86 400 000 ms) sí se acepta", async () => {
+    const a = await archivo();
+    a.perfiles[0].resultados_juego[0].duracion_ms = 86_400_000;
+    const r = await analizar(await rehuella(a));
+    if (!r.ok) throw new Error(r.error);
+    expect(r.informe.perfiles[0]?.registros.resultados_juego[0]?.duracion_ms).toBe(86_400_000);
+  });
 
   it("las claves desconocidas de un resultado no pasan (es la salida de zod)", async () => {
     const a = await archivo();

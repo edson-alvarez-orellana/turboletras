@@ -143,7 +143,9 @@ export async function sembrarConDatosReales(page: Page, apodos: string[]) {
           correcta: i % 2 === 0,
         });
       }
-      for (const m of ["m1", "m2"]) {
+      // Bolt 025: las dos medallas que ya da este historial (sesiones sin guía fuera de un test),
+      // así `revisarMedallas` no agrega ninguna al abrir la ruta y los conteos no cambian.
+      for (const m of ["primera-lectura", "lei-sin-ayuda"]) {
         tx.objectStore("medallas_perfil").add({
           perfil_id: id,
           medalla_id: m,

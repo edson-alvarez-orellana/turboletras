@@ -1,3 +1,5 @@
+import type { MedallaId } from "../contenido/medallas";
+
 // Contratos de datos del Bolt 009 (solo tipos y constantes, sin lógica).
 // Detalle y motivos: docs/bolts/009-perfiles-guardados.md, sección 4.
 
@@ -108,6 +110,15 @@ export interface RepositorioProgreso {
   ): Promise<Resultado<Premio>>;
   /** Los minutos de hoy (día local del dispositivo) y la meta del perfil (Bolt 024). */
   obtenerHoy(perfilId: string): Promise<Resultado<{ minutos_hoy: number; meta_min: number }>>;
+  /** Las medallas ganadas, en el orden del catálogo; los ids desconocidos se ignoran (Bolt 025). */
+  obtenerMedallas(
+    perfilId: string,
+  ): Promise<Resultado<{ medalla_id: MedallaId; obtenida_en: string }[]>>;
+  /**
+   * Da, sin celebrar, las medallas que el historial ya cumple y todavía no están guardadas
+   * (perfiles de antes del lote C). Devuelve las nuevas; la segunda vez, ninguna.
+   */
+  revisarMedallas(perfilId: string): Promise<Resultado<MedallaId[]>>;
   /** La lectura más reciente de una lección, o null (checkpoint 2 del lote B: no repetir el texto fallado). */
   obtenerUltimaLectura(perfilId: string, leccionId: string): Promise<Resultado<Sesion | null>>;
   /**
@@ -230,6 +241,8 @@ export type Premio = {
   uso_gracia: boolean;
   /** La meta del día después de esta actividad (Bolt 024). */
   meta: { minutos_hoy: number; meta_min: number; cumplida_ahora: boolean };
+  /** Las medallas que ganó esta actividad, en el orden del catálogo (Bolt 025). */
+  medallas_nuevas: MedallaId[];
 };
 
 // Contratos del Bolt 024 (meta diaria y resultados de los juegos, D-44).

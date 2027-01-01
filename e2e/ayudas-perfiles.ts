@@ -112,7 +112,9 @@ export async function sembrarPerfiles(page: Page, perfiles: PerfilSembrado[]) {
         tx.objectStore("sesiones").add({ id: `${id}-s2`, perfil_id: id });
         tx.objectStore("respuestas").add({ id: `${id}-r1`, sesion_id: `${id}-s1` });
         tx.objectStore("respuestas").add({ id: `${id}-r2`, sesion_id: `${id}-s2` });
-        tx.objectStore("medallas_perfil").add({ perfil_id: id, medalla_id: "m1" });
+        // Bolt 025: la medalla sembrada es la que ya da este historial (tiene sesiones), así
+        // `revisarMedallas` no agrega ninguna al abrir la ruta y los conteos no cambian.
+        tx.objectStore("medallas_perfil").add({ perfil_id: id, medalla_id: "primera-lectura" });
       }
     });
     await new Promise<void>((ok, mal) => {

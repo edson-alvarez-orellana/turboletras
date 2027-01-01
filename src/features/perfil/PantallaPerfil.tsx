@@ -9,7 +9,7 @@ import estilos from "../perfiles/Perfiles.module.css";
 import { VistaPreviaAvatar } from "../perfiles/SelectorAvatar";
 import { ConNavegacion } from "../ruta/Navegacion";
 
-/** Pestaña Perfil (Bolt 017): lo que antes estaba en inicio. Logros y ajustes llegan en el lote C. */
+/** Pestaña Perfil (Bolt 017): lo que antes estaba en inicio. Ajustes llega en el Bolt 026. */
 export function PantallaPerfil() {
   const titulo = useFocoEnTitulo<HTMLHeadingElement>();
   const { activo, repositorio, temporal } = useDatos();

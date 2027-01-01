@@ -272,7 +272,8 @@ test.describe("Historia 2 y 3: la racha con el reloj fijado", () => {
     // El mismo día, otra vez (ya hecha, con el texto siguiente): XP sí, racha no.
     await hacerLuciernaga(page, 3, "hecha", textoConIntentos(1).id);
     await expect(premio(page)).toContainText("+10 XP");
-    await expect(premio(page)).not.toContainText(/Racha/);
+    // Bolt 025: «Nueva medalla: Racha de 3 días» no es la línea de la racha.
+    await expect(premio(page)).not.toContainText(/🔥\s*Racha:/);
     await botonContinuar(page).click();
     await esperarRuta(page);
     await verContadores(page, 4, 70);
@@ -355,7 +356,8 @@ test.describe("Historia 2 y 3: la racha con el reloj fijado", () => {
     await verContadores(page, 4, 20);
     await hacerLuciernaga(page, 4);
     await expect(premio(page)).toContainText("+15 XP");
-    await expect(premio(page)).not.toContainText(/Racha/);
+    // Bolt 025: «Nueva medalla: Racha de 3 días» no es la línea de la racha.
+    await expect(premio(page)).not.toContainText(/🔥\s*Racha:/);
     await expect.poll(async () => (await perfilGuardado(page)).xp_total).toBe(35);
     expect(await perfilGuardado(page)).toMatchObject({
       racha_actual: 4,
@@ -458,7 +460,8 @@ test.describe("diseño, tema oscuro y modo temporal", () => {
     await leerEn(page, 60_000);
     await responder(page, P1, aciertosDe(4));
     await expect(premio(page)).toContainText("+15 XP");
-    await expect(premio(page)).not.toContainText(/Racha/);
+    // Bolt 025: «Nueva medalla: Racha de 3 días» no es la línea de la racha.
+    await expect(premio(page)).not.toContainText(/🔥\s*Racha:/);
     await botonContinuar(page).click();
     await esperarRuta(page);
     await verContadores(page, 1, 45);

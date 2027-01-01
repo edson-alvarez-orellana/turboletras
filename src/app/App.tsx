@@ -1,6 +1,7 @@
 import { BrowserRouter, Navigate, Route, Routes } from "react-router";
 import { Encabezado } from "../diseno/Encabezado";
 import { LectorPrueba } from "../features/lector/LectorPrueba";
+import { Logros } from "../features/logros/Logros";
 import { PantallaPerfil } from "../features/perfil/PantallaPerfil";
 import { CrearPerfil } from "../features/perfiles/CrearPerfil";
 import { Elegir } from "../features/perfiles/Elegir";
@@ -29,6 +30,7 @@ export function App() {
             <Route path="/crear" element={<CrearPerfil />} />
             <Route path="/creado" element={<PerfilCreado />} />
             <Route path="/inicio" element={<Ruta />} />
+            <Route path="/logros" element={<Logros />} />
             <Route path="/perfil" element={<PantallaPerfil />} />
             <Route path="/leccion/:id" element={<Leccion />} />
             <Route path="/elegir" element={<Elegir />} />

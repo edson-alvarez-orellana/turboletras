@@ -1,3 +1,4 @@
+import { MEDALLAS } from "../../contenido/medallas";
 import type { Premio } from "../../datos/contratos";
 import estilos from "./FranjaPremio.module.css";
 
@@ -18,6 +19,10 @@ export function FranjaPremio({ premio, aprobo }: { premio: Premio; aprobo: boole
     lineas.push(`🔥 Racha: ${premio.racha_actual} ${premio.racha_actual === 1 ? "día" : "días"}`);
   if (premio.uso_gracia) lineas.push(GRACIA);
   if (premio.meta.cumplida_ahora) lineas.push(META_CUMPLIDA);
+  for (const id of premio.medallas_nuevas) {
+    const m = MEDALLAS.find((x) => x.id === id);
+    if (m) lineas.push(`🏅 Nueva medalla: ${m.nombre}`);
+  }
   if (lineas.length === 0) return null;
   return (
     <div className={estilos.franja} data-testid="premio">

@@ -55,6 +55,7 @@ describe("modo temporal: guardarJuego y obtenerHoy", () => {
         racha_subio: true,
         uso_gracia: false,
         meta: { minutos_hoy: 2, meta_min: 5, cumplida_ahora: false },
+        medallas_nuevas: [],
       },
     });
     expect(await r.obtenerHoy(id)).toEqual({ ok: true, valor: { minutos_hoy: 2, meta_min: 5 } });
