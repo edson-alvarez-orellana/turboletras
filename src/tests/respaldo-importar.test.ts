@@ -316,7 +316,11 @@ describe("Guardar como copia", () => {
     await sembrar(nombre, ana.id);
     const antes = await volcar(nombre);
 
-    const res = await importar(r, informe([registros("f1", "Ana")], [ana]), { f1: "copia" });
+    const delArchivo = registros("f1", "Ana");
+    // Los ids nuevos son al azar y a veces empiezan con «f1»: se comparan con los del archivo.
+    const sesionesArchivo = new Set(delArchivo.sesiones.map((s) => String(s.id)));
+    const respuestasArchivo = new Set(delArchivo.respuestas.map((x) => String(x.id)));
+    const res = await importar(r, informe([delArchivo], [ana]), { f1: "copia" });
     expect(res).toEqual([{ apodo: "Ana (copia)", como: "copia" }]);
 
     const t = await volcar(nombre);
@@ -333,11 +337,11 @@ describe("Guardar como copia", () => {
 
     const sesionesCopia = t.sesiones?.filter((s) => s.perfil_id === copia?.id) ?? [];
     expect(sesionesCopia).toHaveLength(2);
-    expect(sesionesCopia.some((s) => String(s.id).startsWith("f1"))).toBe(false);
+    expect(sesionesCopia.some((s) => sesionesArchivo.has(String(s.id)))).toBe(false);
     const idsSesion = new Set(sesionesCopia.map((s) => s.id));
     const respuestasCopia = t.respuestas?.filter((x) => idsSesion.has(x.sesion_id)) ?? [];
     expect(respuestasCopia).toHaveLength(3);
-    expect(respuestasCopia.some((x) => String(x.id).startsWith("f1"))).toBe(false);
+    expect(respuestasCopia.some((x) => respuestasArchivo.has(String(x.id)))).toBe(false);
     expect(t.progreso_leccion?.filter((f) => f.perfil_id === copia?.id)).toHaveLength(2);
     expect(t.medallas_perfil?.filter((f) => f.perfil_id === copia?.id)).toHaveLength(2);
   });
