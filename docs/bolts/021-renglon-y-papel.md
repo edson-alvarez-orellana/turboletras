@@ -3,7 +3,7 @@
 - **UT:** UT-4 (Curso y comprensión)
 - **Fase:** 6 (Unidades 0 y 1)
 - **Lote:** B, Unidad 1 (rama `lote/B-unidad-1`), segundo Bolt de tres
-- **Estado:** Terminado (en la rama del lote; se publica con el lote B)
+- **Estado:** Cerrado (publicado con el lote B el 2027-01-01, PR #15)
 - **Fecha de plan:** 2026-12-31
 - **Cierre:** *(pendiente)*
 
@@ -117,6 +117,6 @@ Casos borde: 320 px y 390 px, tema oscuro, sin conexión, CSP, `prefers-reduced-
   - Bloqueantes corregidos: el campo de líneas y los botones − y + no llegaban a 44 px (ahora usan el campo de texto de la app y botones de 44 × 44); al preguntar, el foco iba al título y no a la primera palabra, como dice el criterio; un doble toque en «Ver resultado», «Continuar» o «No llevé la cuenta» completaba la lección dos veces.
   - Sugerencias aplicadas: el foco va a «Pausa» al empezar y al seguir; el número de líneas acepta espacios a los costados; código redundante quitado.
   - Para más adelante: en la pregunta de líneas no hay «Salir» (solo «No llevé la cuenta», que completa la lección); al volver de una pausa, el punto rehace el grupo en curso.
-- **Commit en la rama del lote:** 92831aa (más a2d3373 y el del cierre del lote)
+- **Commit en la rama del lote:** 92831aa (más a2d3373 y el del cierre del lote); en `main`: 2b75bf2 (PR #15, fusión con squash)
 - **Aprobación de Edson (lote):** 2027-01-01 (checkpoint 2)
 - **PR del lote:** *(enlace)*

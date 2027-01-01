@@ -3,7 +3,7 @@
 - **UT:** UT-4 (Curso y comprensión)
 - **Fase:** 6 (Unidades 0 y 1)
 - **Lote:** B, Unidad 1 (rama `lote/B-unidad-1`), tercer Bolt de tres
-- **Estado:** Terminado (en la rama del lote; se publica con el lote B)
+- **Estado:** Cerrado (publicado con el lote B el 2027-01-01, PR #15)
 - **Fecha de plan:** 2026-12-31
 - **Cierre:** *(pendiente)*
 
@@ -109,7 +109,7 @@ Casos borde: 320 px y 390 px, tema oscuro, sin conexión, CSP, modo temporal, fa
   - «¡Terminaste la Unidad 1!» no aparece si no se pudo guardar (la ruta no avanzaría).
   - Contenido: la pregunta 3 de Ciencia ficción ahora es de inferencia de verdad; la 4 de Misterio pregunta «a quién apunta la pista» (no «sospechar»); «la alarma general» pasó a «el timbre de la mañana»; las respuestas correctas cambian de posición y no son casi nunca la opción más larga.
   - Para más adelante: que el validador compruebe que «Capítulo guiado» lista un capítulo de cada género (hoy lo cubre una prueba unitaria).
-- **Commit en la rama del lote:** 8e97a2e (más a2d3373 y el del cierre del lote)
+- **Commit en la rama del lote:** 8e97a2e (más a2d3373 y el del cierre del lote); en `main`: 2b75bf2 (PR #15, fusión con squash)
 - **Corrección del checkpoint 2 (decidida por Edson el 2027-01-01):** si se falla «Capítulo guiado» y después se cambia el género en «Mi meta», el orden de los capítulos cambia y el intento siguiente podía repetir el capítulo fallado. Ahora la lección lee la última lectura (`obtenerUltimaLectura`) y, si no aprobó y toca justo ese texto, usa el siguiente.
 - **Aprobación de Edson (lote):** 2027-01-01 (checkpoint 2; capítulos aprobados, P-04)
 - **PR del lote:** *(enlace)*
